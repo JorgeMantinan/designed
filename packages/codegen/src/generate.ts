@@ -2,17 +2,24 @@ import type { DesignSpec } from '@designed/schema';
 
 import { copyComponentSources } from './copy';
 import { staticFiles } from './static-files';
+import { workspaceFiles } from './workspace-files';
 import type { ExportedFile, ExportedProject } from './index';
 
 /**
- * DesignSpec → complete standalone Vite + React + TypeScript project.
+ * DesignSpec → complete standalone workspace: Vite + React + TypeScript
+ * frontend plus a layered Express backend and the AI brief (PROMPT.md).
  *
  * The result is a list of files ready to be zipped: the real component
- * sources (import-rewritten), baked tokens, structural types and the design
- * data. `pnpm install && pnpm dev` works with no workspace present.
+ * sources (import-rewritten), baked tokens, structural types, the design
+ * data and the server scaffold. `pnpm install && pnpm dev:all` works with
+ * no workspace present.
  */
 export async function generateProject(spec: DesignSpec): Promise<ExportedProject> {
-  const files: ExportedFile[] = [...staticFiles(spec), ...(await copyComponentSources())];
+  const files: ExportedFile[] = [
+    ...staticFiles(spec),
+    ...workspaceFiles(spec),
+    ...(await copyComponentSources()),
+  ];
 
   const seen = new Set<string>();
   for (const file of files) {

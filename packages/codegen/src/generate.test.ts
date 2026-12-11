@@ -23,8 +23,20 @@ const KEY_FILES = [
   'tsconfig.json',
   'index.html',
   'README.md',
+  'PROMPT.md',
   '.gitignore',
+  '.env.example',
   'pnpm-workspace.yaml',
+  'scripts/dev.mjs',
+  'server/package.json',
+  'server/src/index.js',
+  'server/src/config/env.js',
+  'server/src/routers/index.js',
+  'server/src/routers/contact.js',
+  'server/src/controllers/contactController.js',
+  'server/src/services/contactService.js',
+  'server/src/repositories/contactRepository.js',
+  'server/src/utils/errors.js',
   'src/main.tsx',
   'src/App.tsx',
   'src/design.ts',
@@ -97,7 +109,7 @@ describe('generateProject', () => {
   it('CERO imports de @designed en el código emitido (proyecto autónomo)', async () => {
     const files = await generateProject(parsed);
     const offenders = files
-      .filter((file) => /\.(ts|tsx|scss)$/.test(file.path))
+      .filter((file) => /\.(ts|tsx|scss|js|mjs)$/.test(file.path))
       .filter((file) => file.content.includes('@designed/'));
 
     expect(offenders.map((file) => file.path)).toEqual([]);
@@ -226,6 +238,68 @@ describe('multi-página (codegen)', () => {
 
     expect(app).not.toContain('ROUTES');
     expect(app).toContain('<DesignRenderer spec={design} />');
+  });
+});
+
+// ── Workspace: backend por capas + PROMPT.md para la IA ─────────────────────
+
+describe('workspace (backend + PROMPT.md)', () => {
+  it('la raíz declara workspaces y los scripts dev:all / start', async () => {
+    const pkg = JSON.parse(contentOf(await generateProject(parsed), 'package.json')) as {
+      workspaces?: string[];
+      scripts: Record<string, string>;
+    };
+
+    expect(pkg.workspaces).toEqual(['server']);
+    expect(pkg.scripts['dev:all']).toBe('node scripts/dev.mjs');
+    expect(pkg.scripts['dev:api']).toBe('node --watch server/src/index.js');
+    expect(pkg.scripts.start).toBe('node server/src/index.js');
+  });
+
+  it('el backend está montado por capas con una única dependencia', async () => {
+    const files = await generateProject(parsed);
+    const server = JSON.parse(contentOf(files, 'server/package.json')) as {
+      type: string;
+      dependencies: Record<string, string>;
+    };
+    expect(server.type).toBe('module');
+    expect(Object.keys(server.dependencies)).toEqual(['express']);
+
+    const router = contentOf(files, 'server/src/routers/index.js');
+    expect(router).toContain("apiRouter.use('/health'");
+    expect(router).toContain("apiRouter.use('/contact'");
+
+    const service = contentOf(files, 'server/src/services/contactService.js');
+    expect(service).toContain('contactRepository.save');
+    expect(service).toContain('ValidationError');
+
+    const repository = contentOf(files, 'server/src/repositories/contactRepository.js');
+    expect(repository).toContain('findAll');
+  });
+
+  it('PROMPT.md trae arquitectura, endpoints, páginas y el prompt listo', async () => {
+    const prompt = contentOf(await generateProject(parsed), 'PROMPT.md');
+
+    expect(prompt).toContain('routers → controllers → services → repositories');
+    expect(prompt).toContain('POST /api/contact');
+    expect(prompt).toContain('/api/health');
+    expect(prompt).toContain('MI NEGOCIO:');
+    expect(prompt).toContain('pnpm dev:all');
+    expect(prompt).toContain('Seguridad');
+    expect(prompt).toContain('| `/` | Portada |');
+  });
+
+  it('el export multipágina lista sus páginas en PROMPT.md', async () => {
+    const prompt = contentOf(await generateProject(parsedMultiPage), 'PROMPT.md');
+
+    expect(prompt).toContain('| `/tienda` | Tienda |');
+    expect(prompt).toContain('#/tienda');
+  });
+
+  it('vite hace proxy de /api al backend en desarrollo', async () => {
+    const vite = contentOf(await generateProject(parsed), 'vite.config.ts');
+
+    expect(vite).toContain("'/api': 'http://localhost:3001'");
   });
 });
 

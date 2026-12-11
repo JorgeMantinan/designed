@@ -48,7 +48,18 @@ export function ContactForm({
       style={motion.style}
       onSubmit={(event) => {
         event.preventDefault();
-        setSent(true);
+        // En el workspace con backend, el mensaje se guarda en POST
+        // /api/contact (server/src/services). Sin servidor — preview o
+        // hosting estático — el envío falla en silencio y se comporta como
+        // la simulación de siempre: nunca se pierde la respuesta al usuario.
+        const payload = Object.fromEntries(new FormData(event.currentTarget).entries());
+        void fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        })
+          .catch(() => undefined)
+          .finally(() => setSent(true));
       }}
     >
       {sent ? (

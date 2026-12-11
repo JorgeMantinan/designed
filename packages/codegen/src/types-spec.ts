@@ -114,7 +114,8 @@ export type BackgroundSpec =
         | 'sparks'
         | 'shooting-stars'
         | 'equalizer'
-        | 'shapes';
+        | 'shapes'
+        | 'bubbles';
       baseColor?: string;
       effectColor?: string;
       intensity: number;
@@ -297,14 +298,16 @@ export interface SectionSpec {
 export interface NavChild {
   id: string;
   label: string;
-  href?: string;
+  /** Always present after parse (schema default '#'). */
+  href: string;
   badge?: string;
 }
 
 export interface NavItem {
   id: string;
   label: string;
-  href?: string;
+  /** Always present after parse (schema default '#'). */
+  href: string;
   children: NavChild[];
 }
 

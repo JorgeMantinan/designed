@@ -25,10 +25,15 @@ function packageJson(spec: DesignSpec): string {
       version: '0.1.0',
       private: true,
       type: 'module',
+      // Workspace: raíz (frontend) + server (backend por capas).
+      workspaces: ['server'],
       scripts: {
         dev: 'vite',
+        'dev:api': 'node --watch server/src/index.js',
+        'dev:all': 'node scripts/dev.mjs',
         build: 'tsc --noEmit && vite build',
         preview: 'vite preview',
+        start: 'node server/src/index.js',
       },
       dependencies: {
         react: '^19.3.1',
@@ -56,6 +61,10 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // Proxy al backend del workspace (pnpm dev:api) para evitar CORS.
+    proxy: { '/api': 'http://localhost:3001' },
+  },
 });
 `;
 
@@ -86,7 +95,11 @@ dist/
 .DS_Store
 `;
 
-const PNPM_WORKSPACE = `# Aprobación de scripts de build de dependencias (pnpm 11 los bloquea
+const PNPM_WORKSPACE = `# Workspace: frontend (raíz) + backend (server/).
+packages:
+  - 'server'
+
+# Aprobación de scripts de build de dependencias (pnpm 11 los bloquea
 # por defecto). Revisa cada entrada antes de ampliarla.
 allowBuilds:
   "@parcel/watcher": true
@@ -259,31 +272,52 @@ ${spec.meta.description ?? 'Web generada con [designed](https://github.com/Jorge
 ## 🚀 Arranque rápido
 
 \`\`\`bash
-pnpm install    # o npm install
-pnpm dev        # servidor de desarrollo (Vite)
-pnpm build      # typecheck + build de producción
+pnpm install      # o npm install (instala raíz + server/)
+                  # ¿Cambias de gestor? Borra node_modules y lockfiles antes.
+pnpm dev:all      # frontend (:5173) + backend (:3001) a la vez
+pnpm dev          # solo el frontend (Vite)
+pnpm build        # typecheck + build de producción
+pnpm start        # producción: backend sirve dist/ en :3001
 \`\`\`
+
+## 🤖 Tu IA implementa la lógica de negocio
+
+Abre **[\`PROMPT.md\`](./PROMPT.md)**: tiene el prompt listo para copiar y
+pegar en tu IA (Cursor, Claude, ChatGPT…), con la arquitectura del backend
+(\`routers → controllers → services → repositories\`), los endpoints y las
+reglas de seguridad. Rellena los huecos de tu negocio y pégalo tal cual.
 
 ## 📁 Estructura
 
 \`\`\`
-src/
-├── App.tsx                  # Composición: renderiza tu diseño
-├── design.ts                # 👈 TODO tu contenido y estructura viven aquí
+src/                       # Frontend (React + TS) — tu diseño
+├── App.tsx                # Router por hash (#/tienda) + título por página
+├── design.ts              # 👈 TODO tu contenido y estructura viven aquí
 ├── components/
-│   ├── primitives/          # Button, Heading, BodyText, Image...
-│   ├── cards/               # FeatureCard, PricingCard, TestimonialCard...
-│   ├── carousel/            # Carrusel con overlays
-│   ├── sections/            # Secciones (grid de12, fondos, responsive)
-│   ├── header/              # Menú superior / esquinado / lateral
-│   ├── footer/              # Pie de página
-│   └── backgrounds/         # Fondos interactivos (spotlight, ondas...)
-├── hooks/                   # useMotion + motor de animación
-├── styles/
-│   ├── tokens.scss          # 👈 Colores, espaciados, radios y sombras
-│   ├── global.scss          # Estilos base + overlays de imágenes
-│   └── motion.scss          # Animaciones de entrada y hover
-└── types/spec.ts            # Tipos estructurales del diseño
+│   ├── primitives/        # Button, Heading, ContactForm, Countdown...
+│   ├── cards/             # FeatureCard, PricingCard, FaqList...
+│   ├── carousel/          # Carrusel con overlays
+│   ├── sections/          # Secciones (grid de 12, fondos, responsive)
+│   ├── header/            # Menú superior / esquinado / lateral
+│   ├── footer/            # Pie de página
+│   └── backgrounds/       # Fondos interactivos (spotlight, ondas...)
+├── hooks/                 # useMotion + motor de animación
+├── styles/                # tokens.scss (colores), global, motion
+└── types/spec.ts          # Tipos estructurales del diseño
+
+server/                    # Backend por capas (Node + Express, JS sin build)
+└── src/
+    ├── index.js           # Arranque + sirve dist/ en producción
+    ├── config/env.js      # Variables de entorno
+    ├── routers/           # Rutas HTTP (/api/health, /api/contact)
+    ├── controllers/       # Entrada HTTP
+    ├── services/          # 👈 Lógica de negocio (aquí trabaja tu IA)
+    ├── repositories/      # Acceso a datos (hoy en memoria)
+    └── utils/errors.js    # Errores con código HTTP
+
+scripts/dev.mjs            # pnpm dev:all
+PROMPT.md                  # 👈 Prompt para tu IA
+.env.example               # Plantilla de variables de entorno
 \`\`\`
 
 ## ✏️ Qué editar
@@ -291,6 +325,7 @@ src/
 - **Textos e imágenes** → \`src/design.ts\`
 - **Colores y espaciados** → \`src/styles/tokens.scss\` (o \`src/styles/tokens.ts\` para JS)
 - **Animaciones** → slots \`animation\` dentro de \`design.ts\` (entrada/hover)
+- **Lógica de negocio** → \`server/src/services\` (con la ayuda de tu IA)
 
 ## 🎨 Personalización
 
