@@ -56,18 +56,6 @@ function packageJson(spec: DesignSpec): string {
   )}\n`;
 }
 
-const VITE_CONFIG = `import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    // Proxy al backend del workspace (pnpm dev:api) para evitar CORS.
-    proxy: { '/api': 'http://localhost:3001' },
-  },
-});
-`;
-
 const TSCONFIG = `{
   "compilerOptions": {
     "target": "ES2022",
@@ -124,30 +112,6 @@ createRoot(container).render(
 );
 `;
 
-/**
- * Rewrites internal hrefs (`/tienda`) into hash routes (`#/tienda`) so the
- * exported multi-page app navigates client-side without needing a
- * server-side fallback for deep links. Anchors (`#seccion`) and external
- * URLs are left untouched.
- */
-function toHashRoutes(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(toHashRoutes);
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([key, entry]) => [
-        key,
-        key === 'href' &&
-        typeof entry === 'string' &&
-        entry.startsWith('/') &&
-        !entry.startsWith('//')
-          ? `#${entry}`
-          : toHashRoutes(entry),
-      ]),
-    );
-  }
-  return value;
-}
-
 function appTsx(spec: DesignSpec): string {
   // Single-page export: no router needed (keeps the generated app minimal).
   if (spec.pages.length === 0) {
@@ -167,55 +131,34 @@ export default function App() {
     })
     .join('\n');
 
-  return `import { useEffect, useState } from 'react';
-
-import { DesignRenderer } from './components/DesignRenderer';
+  // Cada página tiene SU HTML (tienda/index.html) con title/description y un
+  // window.__DSG_ROUTE__ inyectado: aquí solo se elige qué página renderizar.
+  // La navegación entre páginas son cargas completas (con sus meta propios).
+  return `import { DesignRenderer } from './components/DesignRenderer';
 import { design } from './design';
 
-// Rutas de tu web (generadas por designed). Enlaza con '#/tienda'…
 const ROUTES: Record<string, string | undefined> = {
 ${routes}
 };
 
-/** Ruta actual solo cuando el hash es de navegación ('#/tienda'). */
-function routeFromHash(): string | null {
-  const hash = window.location.hash;
-  return hash.startsWith('#/') ? hash.slice(1) : null;
+/** Ruta actual: la inyecta el HTML de cada página (window.__DSG_ROUTE__). */
+function currentRoute(): string {
+  const injected = (window as Window & { __DSG_ROUTE__?: string }).__DSG_ROUTE__;
+  return injected ?? '/';
 }
 
 export default function App() {
-  const [path, setPath] = useState<string>(() => routeFromHash() ?? '/');
-
-  useEffect(() => {
-    const onHashChange = (): void => {
-      // Los anclas internas (#funciones) no son rutas: se ignoran.
-      const route = routeFromHash();
-      if (route !== null) setPath(route);
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-
-  // Título del navegador por página (SEO y pestañas).
-  useEffect(() => {
-    const page = design.pages.find((item) => item.path === path);
-    document.title = page ? \`\${page.name} · \${design.meta.name}\` : design.meta.name;
-  }, [path]);
-
-  return <DesignRenderer spec={design} pageId={ROUTES[path]} />;
+  return <DesignRenderer spec={design} pageId={ROUTES[currentRoute()]} />;
 }
 `;
 }
 
 function designTs(spec: DesignSpec): string {
-  // Multi-page: internal hrefs become hash routes ('#/tienda') so the
-  // exported app can navigate without a server rewrite rule.
-  const data = spec.pages.length > 0 ? toHashRoutes(spec) : spec;
   return `import type { DesignSpec } from './types/spec';
 
 // Tu diseño, exportado desde designed. Todo el contenido vive aquí:
 // textos, imágenes, colores y estructura de secciones.
-export const design: DesignSpec = ${JSON.stringify(data, null, 2)};
+export const design: DesignSpec = ${JSON.stringify(spec, null, 2)};
 `;
 }
 
@@ -246,21 +189,86 @@ export type {
 `;
 }
 
-function indexHtml(spec: DesignSpec): string {
-  const title = spec.meta.name.replace(/[<>&"]/g, '');
+function indexHtml(spec: DesignSpec, page?: { name: string; path: string }): string {
+  const siteTitle = spec.meta.name.replace(/[<>&"]/g, '');
+  const title = page ? `${page.name} · ${siteTitle}` : siteTitle;
+  const description = (spec.meta.description ?? siteTitle).replace(/[<>&"]/g, '');
+  // Canonical relativo (el dominio lo define el despliegue).
+  const canonical = page ? `${page.path.replace(/\/$/, '')}/` : '/';
+  // Cada página inyecta su ruta para que App.tsx elija qué página renderizar.
+  const routeScript = page
+    ? `\n    <script>window.__DSG_ROUTE__ = ${JSON.stringify(page.path)};</script>`
+    : '';
+
   return `<!doctype html>
 <html lang="${spec.meta.lang ?? 'es'}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="${(spec.meta.description ?? title).replace(/[<>&"]/g, '')}" />
-    <title>${title}</title>
+    <meta name="description" content="${description}" />
+    <link rel="canonical" href="${canonical}" />
+    <title>${title}</title>${routeScript}
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+`;
+}
+
+/** Sitemap con una URL por página (sustituye el dominio al desplegar). */
+function sitemapXml(spec: DesignSpec): string {
+  const base = 'https://TU-DOMINIO.com';
+  const paths = ['/', ...spec.pages.map((page) => `${page.path.replace(/\/$/, '')}/`)];
+  const entries = paths
+    .map((path) => `  <url>\n    <loc>${base}${path}</loc>\n  </url>`)
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sustituye ${base} por tu dominio real antes de publicar. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries}
+</urlset>
+`;
+}
+
+const ROBOTS_TXT = `User-agent: *
+Allow: /
+
+# Sustituye el dominio por el tuyo real.
+Sitemap: https://TU-DOMINIO.com/sitemap.xml
+`;
+
+/** Config de Vite: con páginas multipágina, cada HTML es una entrada. */
+function viteConfig(spec: DesignSpec): string {
+  const pageInputs = spec.pages
+    .map((page, index) => `        'page-${index}': '${page.path.replace(/^\//, '')}/index.html',`)
+    .join('\n');
+  const buildBlock =
+    spec.pages.length > 0
+      ? `
+  build: {
+    // Cada página exportada (p. ej. tienda/index.html) es una entrada.
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+${pageInputs}
+      },
+    },
+  },`
+      : '';
+
+  return `import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    // Proxy al backend del workspace (pnpm dev:api) para evitar CORS.
+    proxy: { '/api': 'http://localhost:3001' },
+  },${buildBlock}
+});
 `;
 }
 
@@ -291,7 +299,7 @@ reglas de seguridad. Rellena los huecos de tu negocio y pégalo tal cual.
 
 \`\`\`
 src/                       # Frontend (React + TS) — tu diseño
-├── App.tsx                # Router por hash (#/tienda) + título por página
+├── App.tsx                # Elige la página según la ruta (/tienda)
 ├── design.ts              # 👈 TODO tu contenido y estructura viven aquí
 ├── components/
 │   ├── primitives/        # Button, Heading, ContactForm, Countdown...
@@ -327,6 +335,13 @@ PROMPT.md                  # 👈 Prompt para tu IA
 - **Animaciones** → slots \`animation\` dentro de \`design.ts\` (entrada/hover)
 - **Lógica de negocio** → \`server/src/services\` (con la ayuda de tu IA)
 
+## 🔎 SEO multipágina
+
+Cada página exportada tiene su **propio HTML** (\`tienda/index.html\`) con
+\`<title>\`, \`meta description\` y \`canonical\` únicos, más \`sitemap.xml\` y
+\`robots.txt\` para los buscadores. Sustituye \`https://TU-DOMINIO.com\` por tu
+dominio real en \`sitemap.xml\` y \`robots.txt\` antes de publicar.
+
 ## 🎨 Personalización
 
 Los componentes usan CSS custom properties (\`var(--color-primary)\`...), así que
@@ -348,13 +363,23 @@ MIT · Generado con designed.
 
 /** Static, spec-dependent project files. */
 export function staticFiles(spec: DesignSpec): ExportedFile[] {
+  // Cada página extra tiene SU HTML (tienda/index.html) con title,
+  // description, canonical y la ruta inyectada para App.tsx.
+  const pageHtmlFiles = spec.pages.map((page) => ({
+    path: `${page.path.replace(/^\//, '')}/index.html`,
+    content: indexHtml(spec, page),
+  }));
+
   return [
     { path: 'package.json', content: packageJson(spec) },
-    { path: 'vite.config.ts', content: VITE_CONFIG },
+    { path: 'vite.config.ts', content: viteConfig(spec) },
     { path: 'tsconfig.json', content: TSCONFIG },
     { path: '.gitignore', content: GITIGNORE },
     { path: 'pnpm-workspace.yaml', content: PNPM_WORKSPACE },
     { path: 'index.html', content: indexHtml(spec) },
+    ...pageHtmlFiles,
+    { path: 'sitemap.xml', content: sitemapXml(spec) },
+    { path: 'robots.txt', content: ROBOTS_TXT },
     { path: 'README.md', content: readme(spec) },
     { path: 'src/vite-env.d.ts', content: VITE_ENV },
     { path: 'src/main.tsx', content: MAIN_TSX },

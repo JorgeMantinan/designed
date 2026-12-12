@@ -17,7 +17,7 @@ import { slugify } from './static-files';
 function architectureTree(slug: string): string {
   return `${slug}/
 ├── src/                     # FRONTEND (React + TS) — tu diseño, no lo toques
-│   ├── App.tsx              # Router por hash (#/tienda) + título por página
+│   ├── App.tsx              # Elige la página según la ruta (/tienda)
 │   ├── design.ts            # 👈 TODO tu contenido y estructura viven aquí
 │   ├── components/          # Componentes reales (TSX + SCSS Modules)
 │   ├── hooks/               # Motor de animación (useMotion)
@@ -117,7 +117,9 @@ pnpm start          # producción: el backend sirve dist/ en :3001
 | --- | --- |
 ${pageRows}
 
-El frontend navega con hash (\`#/tienda\`): el backend no interviene en ellas.
+El frontend sirve cada página en su ruta (\`/tienda\`) con su **propio
+\`<title>\` y meta description** (más \`sitemap.xml\`): el backend solo
+sirve los estáticos y la API.
 
 ## 🔌 Endpoints del backend
 

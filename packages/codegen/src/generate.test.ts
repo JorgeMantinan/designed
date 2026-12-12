@@ -24,6 +24,8 @@ const KEY_FILES = [
   'index.html',
   'README.md',
   'PROMPT.md',
+  'sitemap.xml',
+  'robots.txt',
   '.gitignore',
   '.env.example',
   'pnpm-workspace.yaml',
@@ -212,32 +214,72 @@ const parsedMultiPage = (() => {
 })();
 
 describe('multi-página (codegen)', () => {
-  it('con páginas genera un router de hash con todas las rutas', async () => {
+  it('App elige la página según la ruta inyectada por su HTML', async () => {
     const files = await generateProject(parsedMultiPage);
     const app = contentOf(files, 'src/App.tsx');
 
     expect(app).toContain('ROUTES');
     expect(app).toContain("'/tienda': 'pagina-tienda'");
-    expect(app).toContain('pageId={ROUTES[path]}');
-    // Solo rutas de navegación ('#/…'); los anclas siguen siendo '#seccion'.
-    expect(app).toContain("hash.startsWith('#/')");
+    expect(app).toContain('pageId={ROUTES[currentRoute()]}');
+    expect(app).toContain('__DSG_ROUTE__');
+    // Sin router de hash: la navegación entre páginas son cargas con su HTML.
+    expect(app).not.toContain('hashchange');
   });
 
-  it('reescribe los href internos a rutas de hash en design.ts', async () => {
+  it('cada página exporta su HTML con title, description y canonical', async () => {
+    const files = await generateProject(parsedMultiPage);
+    const htmlFiles = files.filter((file) => file.path.endsWith('index.html'));
+
+    // Portada + una por página extra.
+    expect(htmlFiles).toHaveLength(2);
+
+    const home = contentOf(files, 'index.html');
+    expect(home).toContain('<title>Nébula Studio</title>');
+    expect(home).toContain('rel="canonical" href="/"');
+    expect(home).not.toContain('__DSG_ROUTE__');
+
+    const tienda = contentOf(files, 'tienda/index.html');
+    expect(tienda).toContain('<title>Tienda · Nébula Studio</title>');
+    expect(tienda).toContain('rel="canonical" href="/tienda/"');
+    expect(tienda).toContain('window.__DSG_ROUTE__ = "/tienda"');
+    expect(tienda).toContain('meta name="description"');
+  });
+
+  it('genera sitemap.xml y robots.txt con las rutas reales', async () => {
+    const files = await generateProject(parsedMultiPage);
+    const sitemap = contentOf(files, 'sitemap.xml');
+
+    expect(sitemap).toContain('<loc>https://TU-DOMINIO.com/</loc>');
+    expect(sitemap).toContain('<loc>https://TU-DOMINIO.com/tienda/</loc>');
+    expect(contentOf(files, 'robots.txt')).toContain('/sitemap.xml');
+  });
+
+  it('design.ts conserva los href como rutas absolutas (sin reescribir)', async () => {
     const design = contentOf(await generateProject(parsedMultiPage), 'src/design.ts');
 
     expect(design).toContain('"pages"');
     expect(design).toContain('"path": "/tienda"');
-    expect(design).toContain('"#/tienda"');
-    // Ningún href interno queda como ruta absoluta (rompería sin fallback).
-    expect(design).not.toMatch(/"href": "\/[^/]/);
+    expect(design).toContain('"href": "/tienda"');
+    // Nada de rutas convertidas a hash.
+    expect(design).not.toContain('"#/tienda"');
   });
 
-  it('sin páginas se mantiene el App simple (sin router)', async () => {
-    const app = contentOf(await generateProject(parsed), 'src/App.tsx');
+  it('vite convierte cada página en una entrada de build', async () => {
+    const vite = contentOf(await generateProject(parsedMultiPage), 'vite.config.ts');
+
+    expect(vite).toContain('rollupOptions');
+    expect(vite).toContain("main: 'index.html'");
+    expect(vite).toContain("'page-0': 'tienda/index.html'");
+  });
+
+  it('sin páginas se mantiene el App simple y un solo HTML', async () => {
+    const files = await generateProject(parsed);
+    const app = contentOf(files, 'src/App.tsx');
 
     expect(app).not.toContain('ROUTES');
     expect(app).toContain('<DesignRenderer spec={design} />');
+    expect(files.filter((file) => file.path.endsWith('index.html'))).toHaveLength(1);
+    expect(contentOf(files, 'vite.config.ts')).not.toContain('rollupOptions');
   });
 });
 
@@ -293,7 +335,8 @@ describe('workspace (backend + PROMPT.md)', () => {
     const prompt = contentOf(await generateProject(parsedMultiPage), 'PROMPT.md');
 
     expect(prompt).toContain('| `/tienda` | Tienda |');
-    expect(prompt).toContain('#/tienda');
+    // Cada página se sirve en su ruta con sus meta propios.
+    expect(prompt).toContain('El frontend sirve cada página en su ruta');
   });
 
   it('vite hace proxy de /api al backend en desarrollo', async () => {
