@@ -56,6 +56,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // No divulgar el framework en las respuestas.
   poweredByHeader: false,
+  // Recordatorios de upgrade para agentes: solo avisos de seguridad
+  // (nunca actualiza solo; ver `next upgrade --agent`).
+  experimental: {
+    agentUpgrade: 'security',
+  },
   // Los paquetes del monorepo se consumen en TypeScript fuente (sin build previo)
   transpilePackages: [
     '@designed/schema',

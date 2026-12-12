@@ -19,7 +19,7 @@
     "@designed/schema": "workspace:*",
     "@designed/tokens": "workspace:*",
     "archiver": "^7",
-    "next": "^16.4.3",
+    "next": "^16.5.1",
     "react": "^19",
     "react-dom": "^19"
   },
