@@ -1,6 +1,12 @@
 import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+/** La preview vive en un iframe: los localizadores deben entrar en él. */
+function preview(page: Page) {
+  return page.frameLocator('#dsg-preview-frame');
+}
 
 test('galería: plantillas filtrables y tira de paletas', async ({ page }) => {
   await page.goto('/builder');
@@ -36,7 +42,7 @@ test('flujo completo: template → editor → propiedades → deshacer', async (
   await expect(page.getByRole('button', { name: /Plantillas/ })).toBeVisible();
   await expect(page.getByText('☰ Menú superior')).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Tu idea merece una web increíble' }),
+    preview(page).getByRole('heading', { name: 'Tu idea merece una web increíble' }),
   ).toBeVisible();
 
   // Seleccionar una sección en el árbol → panel de propiedades contextual.
@@ -119,24 +125,30 @@ test('multi-página: starter con páginas y cambio entre ellas', async ({ page }
   await expect(page.getByRole('button', { name: /Planes y precios/ })).toBeVisible();
 
   // La portada se muestra primero (home del starter ecommerce).
-  await expect(page.getByRole('heading', { name: 'Tu tienda, lista para vender' })).toBeVisible();
+  await expect(
+    preview(page).getByRole('heading', { name: 'Tu tienda, lista para vender' }),
+  ).toBeVisible();
 
   // Cambiar de página actualiza árbol y preview.
   await page.getByRole('button', { name: /📄 Tienda/ }).click();
   await expect(page.getByText('Secciones · Tienda')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Descubre nuestros productos' })).toBeVisible();
+  await expect(
+    preview(page).getByRole('heading', { name: 'Descubre nuestros productos' }),
+  ).toBeVisible();
   await expect(page.getByText('Página · Tienda')).toBeVisible();
   await expect(page.getByText('/tienda', { exact: true })).toBeVisible();
 
   // Volver a la portada.
   await page.getByRole('button', { name: /🏠 Inicio/ }).click();
-  await expect(page.getByRole('heading', { name: 'Tu tienda, lista para vender' })).toBeVisible();
+  await expect(
+    preview(page).getByRole('heading', { name: 'Tu tienda, lista para vender' }),
+  ).toBeVisible();
 
   // Añadir una página nueva desde el catálogo de presets.
   await page.getByRole('button', { name: /Añadir página/ }).click();
   await page.getByRole('button', { name: /Galería/ }).click();
   await expect(page.getByRole('button', { name: /Galería/ })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Galería', exact: true })).toBeVisible();
+  await expect(preview(page).getByRole('heading', { name: 'Galería', exact: true })).toBeVisible();
 
   // La página nueva queda seleccionada con su formulario (nombre y ruta).
   await expect(page.getByText('Página · Galería')).toBeVisible();
@@ -167,18 +179,57 @@ test('componentes nuevos: formulario de contacto y cuenta atrás', async ({ page
   await page.getByRole('button', { name: /Formulario de contacto/ }).click();
   await expect(page.getByText(/Sección \d+ · Contacto/)).toBeVisible();
 
-  // Se renderiza en la preview y, relleno, su envío muestra la confirmación.
-  await page.locator('input[name="name"]').fill('Ana');
-  await page.locator('input[name="email"]').fill('ana@ejemplo.com');
-  await page.locator('textarea[name="message"]').fill('Hola, quiero información.');
-  await page.getByRole('button', { name: 'Enviar mensaje', exact: true }).click();
-  // (los sliders del panel también son role=status: filtramos por texto).
-  await expect(page.locator('[role="status"]').filter({ hasText: 'Gracias' })).toBeVisible();
+  // Se renderiza en la preview (iframe) y, relleno, su envío muestra la confirmación.
+  await preview(page).locator('input[name="name"]').fill('Ana');
+  await preview(page).locator('input[name="email"]').fill('ana@ejemplo.com');
+  await preview(page).locator('textarea[name="message"]').fill('Hola, quiero información.');
+  await preview(page).getByRole('button', { name: 'Enviar mensaje', exact: true }).click();
+  await expect(preview(page).getByRole('status')).toContainText('Gracias');
 
   // Cuenta atrás: reloj en vivo con las cuatro unidades.
   await page.getByRole('button', { name: /Añadir sección/ }).click();
   await page.getByRole('button', { name: /Cuenta atrás/ }).click();
-  await expect(page.getByRole('timer')).toBeVisible();
-  await expect(page.getByText('Días', { exact: true })).toBeVisible();
-  await expect(page.getByText('Seg', { exact: true })).toBeVisible();
+  await expect(preview(page).getByRole('timer')).toBeVisible();
+  await expect(preview(page).getByText('Días', { exact: true })).toBeVisible();
+  await expect(preview(page).getByText('Seg', { exact: true })).toBeVisible();
+});
+
+test.describe('viewport de la preview', () => {
+  // Ventana ancha para que quepan los768px del tablet dentro del editor.
+  test.use({ viewport: { width: 1600, height: 900 } });
+
+  test('tablet y móvil cambian el ancho REAL (las media queries responden al iframe)', async ({
+    page,
+  }) => {
+    await page.goto('/builder');
+    await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+    const frame = page.locator('#dsg-preview-frame');
+    await expect(frame).toBeVisible();
+    await expect(frame).toHaveAttribute('data-viewport', 'desktop');
+    const desktop = Math.round((await frame.boundingBox())!.width);
+
+    await page.getByRole('button', { name: /Tablet/ }).click();
+    await expect(frame).toHaveAttribute('data-viewport', 'tablet');
+    // La transición de ancho dura250ms: esperamos al valor estabilizado.
+    await expect
+      .poll(async () => Math.round((await frame.boundingBox())!.width))
+      .toBe(Math.min(768, desktop));
+
+    await page.getByRole('button', { name: /Móvil/ }).click();
+    await expect(frame).toHaveAttribute('data-viewport', 'mobile');
+    await expect
+      .poll(async () => Math.round((await frame.boundingBox())!.width))
+      .toBe(Math.min(375, desktop));
+
+    // Prueba de fidelidad: a375px DENTRO del iframe aparece la hamburguesa
+    // (breakpoint ≤1023px). Si las media queries miraran la ventana del
+    // navegador (1600px), seguiría oculta: eso demuestra emulación real.
+    await expect(preview(page).getByRole('button', { name: 'Abrir menú' })).toBeVisible();
+
+    // Y el contenido sigue vivo dentro del iframe.
+    await expect(
+      preview(page).getByRole('heading', { name: 'Tu idea merece una web increíble' }),
+    ).toBeVisible();
+  });
 });

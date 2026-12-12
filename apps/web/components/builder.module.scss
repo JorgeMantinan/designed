@@ -149,51 +149,80 @@
 }
 
 // ── Preview ──────────────────────────────────────────────────────────────────
+// La preview vive en un IFRAME (/builder/preview): el ancho del marco es el
+// viewport real del dispositivo, así que las media queries del diseño
+// responden al tamaño elegido (escritorio/tablet/móvil) y el scroll, el
+// sticky y el position:fixed se comportan como en el export.
 
 .previewArea {
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  overflow: hidden;
   height: 100%;
-  padding: 1.5rem;
+  padding: 0.75rem 1.5rem 1.5rem;
   background:
     radial-gradient(circle at 30% 20%, rgb(108 92 231 / 6%), transparent 40%), var(--ui-bg);
 }
 
+.viewportRow {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.35rem;
+  justify-content: flex-end;
+}
+
 .previewFrame {
-  // Sin overflow (hidden/clip rompen position:sticky del menú). Para que
-  // position:fixed (menú lateral/inferior) no se escape al viewport del
-  // builder, translateZ convierte el marco en su containing block.
-  transform: translateZ(0);
+  flex: 1;
+  min-height: 0;
+  width: 100%;
   max-width: 72rem;
   margin-inline: auto;
   background: #ffffff;
   border: 1px solid var(--ui-border);
   border-radius: 10px;
   box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+  transition: width 0.25s ease;
 }
 
-// ── Guías de edición: cada nodo modificable muestra su contorno al
-// pasar el ratón y selecciona su panel al hacer clic (ver Preview.tsx).
-.previewFrame [data-node] {
+.previewFrame[data-viewport='tablet'] {
+  width: min(768px, 100%);
+}
+
+.previewFrame[data-viewport='mobile'] {
+  width: min(375px, 100%);
+}
+
+// ── Guías de edición (dentro del documento del iframe): cada nodo
+// modificable muestra su contorno al pasar el ratón y selecciona su panel
+// al hacer clic (ver app/builder/preview/page.tsx).
+
+.previewCanvas {
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+.previewCanvas [data-node] {
   cursor: pointer;
 }
 
-.previewFrame [data-node='component']:hover > * {
+.previewCanvas [data-node='component']:hover > * {
   outline: 2px dashed color-mix(in srgb, var(--ui-accent) 65%, transparent);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
-.previewFrame [data-node='column']:hover {
+.previewCanvas [data-node='column']:hover {
   outline: 1.5px dotted color-mix(in srgb, var(--ui-accent) 45%, transparent);
   outline-offset: 2px;
 }
 
-.previewFrame [data-node='row']:hover {
+.previewCanvas [data-node='row']:hover {
   outline: 1.5px dotted color-mix(in srgb, var(--ui-accent) 30%, transparent);
   outline-offset: 2px;
 }
 
-.previewFrame [data-node='section']:hover {
+.previewCanvas [data-node='section']:hover {
   outline: 1px dotted color-mix(in srgb, var(--ui-accent) 22%, transparent);
   outline-offset: -1px;
 }

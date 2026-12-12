@@ -12,7 +12,10 @@ const isHttps = siteUrl.startsWith('https://');
  * - `unsafe-eval` only in dev (bundlers/HMR), never in production.
  * - HSTS is only emitted for https deployments (never for localhost).
  */
-function securityHeaders(): Array<{ key: string; value: string }> {
+function securityHeaders(options?: {
+  allowSelfFrame?: boolean;
+}): Array<{ key: string; value: string }> {
+  const allowSelfFrame = options?.allowSelfFrame === true;
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${isProduction ? '' : " 'unsafe-eval'"}`,
@@ -25,14 +28,15 @@ function securityHeaders(): Array<{ key: string; value: string }> {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    // La preview del builder se sirve en un iframe del MISMO origen.
+    allowSelfFrame ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
     ...(isHttps ? ['upgrade-insecure-requests'] : []),
   ].join('; ');
 
   const headers: Array<{ key: string; value: string }> = [
     { key: 'Content-Security-Policy', value: csp },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
-    { key: 'X-Frame-Options', value: 'DENY' },
+    { key: 'X-Frame-Options', value: allowSelfFrame ? 'SAMEORIGIN' : 'DENY' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     {
       key: 'Permissions-Policy',
@@ -71,7 +75,12 @@ const nextConfig: NextConfig = {
     '@designed/codegen',
   ],
   async headers() {
-    return [{ source: '/(.*)', headers: securityHeaders() }];
+    return [
+      { source: '/(.*)', headers: securityHeaders() },
+      // Excepción (la última regla gana): la preview del builder se carga
+      // en un iframe del mismo origen. Solo frame-ancestors 'self' aquí.
+      { source: '/builder/preview', headers: securityHeaders({ allowSelfFrame: true }) },
+    ];
   },
 };
 

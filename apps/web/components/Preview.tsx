@@ -1,91 +1,118 @@
 'use client';
 
-import { DesignRenderer } from '@designed/components';
-import type { Selection } from '../lib/store';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { PREVIEW_FRAME_TITLE, isPreviewMessage } from '../lib/preview-messages';
+import type { SpecMessage, ViewportMode } from '../lib/preview-messages';
 import { useBuilder } from '../lib/store';
 
 import s from './builder.module.scss';
 
+const VIEWPORTS: ReadonlyArray<{ mode: ViewportMode; label: string }> = [
+  { mode: 'desktop', label: '🖥 Escritorio' },
+  { mode: 'tablet', label: '📋 Tablet' },
+  { mode: 'mobile', label: '📱 Móvil' },
+];
+
 /**
- * Live preview of the current design. Anchor clicks are intercepted so
- * navigation never leaves the builder, while hovers/animations stay active.
- * Every editable node (section/row/column/component) carries data-node
- * attributes so clicking it selects it directly in the panels — no need to
- * hunt for the element in the left tree. `previewKey` remounts the page to
- * replay entrance animations on demand.
+ * Live preview rendered inside an IFRAME (`/builder/preview`).
+ *
+ * Why an iframe: the design's media queries must respond to the PREVIEW
+ * width, not to the browser window — otherwise "tablet/mobile" would be a
+ * lie. The iframe viewport is real, so `position: fixed`, sticky menus and
+ * breakpoints behave exactly as in the exported site. The spec travels by
+ * postMessage; clicks inside the iframe select nodes and page links switch
+ * the active page, just like before.
  */
 export function Preview() {
   const { state, dispatch } = useBuilder();
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [viewport, setViewport] = useState<ViewportMode>('desktop');
+
+  // Último estado para poder reenviarlo cuando el iframe pide el handshake.
+  const latest = useRef<SpecMessage>({
+    source: 'dsg-builder',
+    type: 'spec',
+    spec: state.spec,
+    pageId: state.activePageId,
+    previewKey: state.previewKey,
+  });
+
+  // Se actualiza en un effect (nunca durante el render, según react-hooks/refs)
+  // y ANTES del effect de envío: ambos corren en orden de declaración.
+  useEffect(() => {
+    latest.current = {
+      source: 'dsg-builder',
+      type: 'spec',
+      spec: state.spec,
+      pageId: state.activePageId,
+      previewKey: state.previewKey,
+    };
+  }, [state.spec, state.activePageId, state.previewKey]);
+
+  const send = useCallback(() => {
+    frameRef.current?.contentWindow?.postMessage(latest.current, window.location.origin);
+  }, []);
+
+  // Envía el spec al iframe en cada cambio (diseño, página activa, replay).
+  useEffect(() => {
+    send();
+  }, [send, state.spec, state.activePageId, state.previewKey]);
+
+  // Handshake + mensajes de vuelta (selección y navegación).
+  useEffect(() => {
+    const onMessage = (event: MessageEvent): void => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data;
+      if (!isPreviewMessage(data)) return;
+
+      if (data.type === 'ready') {
+        send();
+        return;
+      }
+      if (data.type === 'select') {
+        dispatch({ type: 'select', selection: data.selection });
+        return;
+      }
+      if (data.type === 'navigate') {
+        // '/tienda' o '#/tienda' → cambia la página activa en el editor.
+        const path = data.path.startsWith('#/') ? data.path.slice(1) : data.path;
+        if (path === '/') dispatch({ type: 'page', pageId: null });
+        else {
+          const page = latest.current.spec.pages.find((item) => item.path === path);
+          if (page) dispatch({ type: 'page', pageId: page.id });
+        }
+      }
+    };
+
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [dispatch, send]);
 
   return (
-    <div
-      className={s.previewArea}
-      onClickCapture={(event) => {
-        const target = event.target as HTMLElement;
-        const anchor = target.closest('a');
-        if (anchor) event.preventDefault();
-
-        // Navegación entre páginas del diseño: un enlace a /tienda (o #/tienda)
-        // cambia la página activa en el propio editor, sin salir de la preview.
-        if (anchor) {
-          const href = anchor.getAttribute('href') ?? '';
-          const path = href.startsWith('#/') ? href.slice(1) : href.startsWith('/') ? href : null;
-          if (path !== null) {
-            const page = state.spec.pages.find((item) => item.path === path);
-            event.stopPropagation();
-            if (path === '/') dispatch({ type: 'page', pageId: null });
-            else if (page) dispatch({ type: 'page', pageId: page.id });
-            return;
-          }
-        }
-
-        // Los controles interactivos (burger del menú, flechas del carrusel,
-        // preguntas del FAQ...) conservan SU clic: el click-to-select no los
-        // intercepta (antes les robaba el evento y no abrían nada).
-        if (target.closest('button, input, select, textarea, summary, label')) return;
-
-        // Click-to-edit: map the closest data-node to a builder selection.
-        const node = target.closest('[data-node]');
-        if (!node) return;
-        const kind = node.getAttribute('data-node');
-        const nodeId = node.getAttribute('data-id');
-        const sectionId = node.getAttribute('data-section');
-
-        // Header/footer are single editable zones (no ids needed).
-        if (kind === 'header') {
-          event.stopPropagation();
-          dispatch({ type: 'select', selection: { kind: 'header' } });
-          return;
-        }
-        if (kind === 'footer') {
-          event.stopPropagation();
-          dispatch({ type: 'select', selection: { kind: 'footer' } });
-          return;
-        }
-        if (!nodeId) return;
-
-        let selection: Selection | null = null;
-        if (kind === 'section') selection = { kind: 'section', id: nodeId };
-        else if (kind === 'row' && sectionId) selection = { kind: 'row', sectionId, id: nodeId };
-        else if (kind === 'column' && sectionId)
-          selection = { kind: 'column', sectionId, id: nodeId };
-        else if (kind === 'component' && sectionId)
-          selection = { kind: 'component', sectionId, id: nodeId };
-
-        if (selection) {
-          event.stopPropagation();
-          dispatch({ type: 'select', selection });
-        }
-      }}
-    >
-      <div className={s.previewFrame}>
-        <DesignRenderer
-          key={state.previewKey}
-          spec={state.spec}
-          pageId={state.activePageId ?? undefined}
-        />
+    <div className={s.previewArea}>
+      <div className={s.viewportRow} role="group" aria-label="Tamaño de la vista previa">
+        {VIEWPORTS.map((item) => (
+          <button
+            key={item.mode}
+            type="button"
+            className={viewport === item.mode ? s.tabActive : s.tab}
+            aria-pressed={viewport === item.mode}
+            onClick={() => setViewport(item.mode)}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
+
+      <iframe
+        ref={frameRef}
+        id="dsg-preview-frame"
+        title={PREVIEW_FRAME_TITLE}
+        data-viewport={viewport}
+        className={s.previewFrame}
+        src="/builder/preview"
+      />
     </div>
   );
 }
