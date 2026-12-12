@@ -29,6 +29,8 @@ test('galería: plantillas filtrables y tira de paletas', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Negocio local/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Restaurante/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Curso online/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Agencia digital/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Evento/ })).toBeVisible();
 
   // Tira de paletas (catálogo amplio).
   expect(await page.getByRole('option').count()).toBeGreaterThan(40);

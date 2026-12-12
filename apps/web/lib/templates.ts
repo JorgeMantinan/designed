@@ -3,6 +3,8 @@ import { PALETTES } from '@designed/palettes';
 import { parseDesignSpec } from '@designed/schema';
 import type { ComponentType, DesignSpec, DesignSpecInput } from '@designed/schema';
 
+import { inDays } from './fields';
+
 /**
  * Template gallery: the designs offered the moment the user opens the
  * builder, filtered by preference tags (4×2 grid, vertical story, top menu,
@@ -1915,6 +1917,502 @@ export const TEMPLATES: readonly TemplateDefinition[] = [
           ),
         ],
         footer: footer('© 2026 Aula Nova'),
+      }),
+  },
+  {
+    id: 'agencia-digital',
+    name: 'Agencia digital',
+    description: 'Hero de estudio, clientes, servicios, cifras, proyectos y contacto.',
+    tags: ['menu-superior', 'hero-centrado', 'contacto'],
+    build: (palette) =>
+      withTheme(palette, {
+        version: 1,
+        meta: { name: 'Estudio Delta' },
+        header: {
+          layout: 'floating',
+          brand: { name: 'Estudio Delta', href: '/' },
+          items: [
+            { id: 'nav-servicios', label: 'Servicios', href: '#servicios' },
+            { id: 'nav-proyectos', label: 'Proyectos', href: '#proyectos' },
+            { id: 'nav-contacto', label: 'Contacto', href: '#contacto' },
+          ],
+          cta: { id: 'nav-cta', label: 'Presupuesto', href: '#contacto', variant: 'gradient' },
+        },
+        sections: [
+          section('ag-hero', 'hero', [
+            row('ag-hero-fila', [
+              col(
+                'ag-hero-col',
+                [
+                  comp('badge', 'ag-hero-badge', { label: 'Estudio creativo', tone: 'accent' }),
+                  comp('heading', 'ag-hero-titulo', {
+                    level: 1,
+                    text: 'Marcas que la gente recuerda',
+                    size: 'display',
+                    align: 'center',
+                    animation: { entrance: { type: 'fade-in', delayMs: 100 } },
+                  }),
+                  comp('text', 'ag-hero-texto', {
+                    text: 'Estrategia, diseño y desarrollo para que tu negocio se vea y se venda mejor.',
+                    align: 'center',
+                    maxWidthPx: 560,
+                  }),
+                  comp('buttonGroup', 'ag-hero-botones', {
+                    buttons: [
+                      {
+                        id: 'ag-cta-1',
+                        label: 'Ver proyectos',
+                        href: '#proyectos',
+                        variant: 'gradient',
+                      },
+                      { id: 'ag-cta-2', label: 'Hablemos', href: '#contacto', variant: 'outline' },
+                    ],
+                    align: 'center',
+                  }),
+                ],
+                12,
+                { contentAlign: 'center' },
+              ),
+            ]),
+          ]),
+          section(
+            'ag-clientes',
+            'logos',
+            [
+              row('ag-clientes-fila', [
+                col('ag-clientes-col', [
+                  comp('logoCloud', 'ag-logos', {
+                    logos: [
+                      { src: 'https://placehold.co/120x40?text=Norte', alt: 'Norte' },
+                      { src: 'https://placehold.co/120x40?text=Vela', alt: 'Vela' },
+                      { src: 'https://placehold.co/120x40?text=Kioto', alt: 'Kioto' },
+                      { src: 'https://placehold.co/120x40?text=Bruma', alt: 'Bruma' },
+                    ],
+                  }),
+                ]),
+              ]),
+            ],
+            { animation: { entrance: { type: 'fade-in' } } },
+          ),
+          section(
+            'ag-servicios',
+            'features',
+            [
+              row('ag-servicios-fila', [
+                col(
+                  'ag-servicios-col-1',
+                  [
+                    comp('featureCard', 'ag-servicio-1', {
+                      icon: 'sparkles',
+                      title: 'Identidad de marca',
+                      text: 'Logo, paleta, tipografía y manual de uso.',
+                      animation: { hover: { type: 'lift', intensity: 0.6 } },
+                    }),
+                  ],
+                  4,
+                ),
+                col(
+                  'ag-servicios-col-2',
+                  [
+                    comp('featureCard', 'ag-servicio-2', {
+                      icon: 'layout',
+                      title: 'Diseño web',
+                      text: 'Webs rápidas, accesibles y fáciles de mantener.',
+                      animation: { hover: { type: 'lift', intensity: 0.6 } },
+                    }),
+                  ],
+                  4,
+                ),
+                col(
+                  'ag-servicios-col-3',
+                  [
+                    comp('featureCard', 'ag-servicio-3', {
+                      icon: 'zap',
+                      title: 'Campañas',
+                      text: 'Publicidad y contenido que trae clientes reales.',
+                      animation: { hover: { type: 'lift', intensity: 0.6 } },
+                    }),
+                  ],
+                  4,
+                ),
+              ]),
+            ],
+            { animation: { entrance: { type: 'slide-up' } } },
+          ),
+          section(
+            'ag-cifras',
+            'stats',
+            [
+              row('ag-cifras-fila', [
+                col(
+                  'ag-cifra-1',
+                  [comp('stat', 'ag-stat-1', { value: '120', label: 'Proyectos' })],
+                  3,
+                ),
+                col('ag-cifra-2', [comp('stat', 'ag-stat-2', { value: '9', label: 'Años' })], 3),
+                col(
+                  'ag-cifra-3',
+                  [comp('stat', 'ag-stat-3', { value: '98%', label: 'Satisfacción' })],
+                  3,
+                ),
+                col(
+                  'ag-cifra-4',
+                  [comp('stat', 'ag-stat-4', { value: '14', label: 'Premios' })],
+                  3,
+                ),
+              ]),
+            ],
+            {
+              background: { type: 'interactive', effect: 'spotlight', intensity: 0.5, speed: 0.5 },
+              animation: { entrance: { type: 'slide-down' } },
+            },
+          ),
+          section(
+            'ag-proyectos',
+            'carousel',
+            [
+              row('ag-proyectos-fila', [
+                col('ag-proyectos-col', [
+                  comp('carousel', 'ag-carrusel', {
+                    slides: [
+                      {
+                        src: 'https://placehold.co/1200x675?text=Proyecto+uno',
+                        alt: 'Proyecto uno',
+                        title: 'Rediseño Vela',
+                      },
+                      {
+                        src: 'https://placehold.co/1200x675?text=Proyecto+dos',
+                        alt: 'Proyecto dos',
+                        title: 'Lanzamiento Kioto',
+                      },
+                      {
+                        src: 'https://placehold.co/1200x675?text=Proyecto+tres',
+                        alt: 'Proyecto tres',
+                        title: 'Campaña Bruma',
+                      },
+                    ],
+                    overlay: { direction: 'to-bottom', intensity: 0.5 },
+                    autoplay: true,
+                  }),
+                ]),
+              ]),
+            ],
+            { width: 'full', animation: { entrance: { type: 'slide-up' } } },
+          ),
+          section(
+            'ag-testimonios',
+            'testimonials',
+            [
+              row('ag-testimonios-fila', [
+                col(
+                  'ag-testi-col-1',
+                  [
+                    comp('testimonialCard', 'ag-testi-1', {
+                      quote: 'Entendieron nuestra marca a la primera y el resultado habla solo.',
+                      author: 'Marta Ibáñez',
+                      role: 'CEO, Vela',
+                      rating: 5,
+                    }),
+                  ],
+                  6,
+                ),
+                col(
+                  'ag-testi-col-2',
+                  [
+                    comp('testimonialCard', 'ag-testi-2', {
+                      quote: 'Web nueva, leads duplicados en dos meses. Sin humo.',
+                      author: 'Andrés Robles',
+                      role: 'Fundador, Kioto',
+                      rating: 5,
+                    }),
+                  ],
+                  6,
+                ),
+              ]),
+            ],
+            { animation: { entrance: { type: 'slide-up' } } },
+          ),
+          section(
+            'ag-contacto',
+            'contact',
+            [
+              row('ag-contacto-fila', [
+                col(
+                  'ag-contacto-col',
+                  [
+                    comp('heading', 'ag-contacto-titulo', {
+                      level: 2,
+                      text: '¿Empezamos?',
+                      align: 'center',
+                      animation: { entrance: { type: 'fade-in' } },
+                    }),
+                    comp('text', 'ag-contacto-texto', {
+                      text: 'Cuéntanos tu proyecto y te enviamos una propuesta en48 horas.',
+                      align: 'center',
+                    }),
+                    comp('buttonGroup', 'ag-contacto-botones', {
+                      buttons: [
+                        {
+                          id: 'ag-cta-mail',
+                          label: 'Escríbenos',
+                          href: 'mailto:hola@ejemplo.com',
+                          variant: 'solid',
+                          icon: 'mail',
+                        },
+                      ],
+                      align: 'center',
+                    }),
+                  ],
+                  12,
+                  { contentAlign: 'center' },
+                ),
+              ]),
+            ],
+            { animation: { entrance: { type: 'blur-in' } } },
+          ),
+        ],
+        footer: footer('© 2026 Estudio Delta'),
+      }),
+  },
+  {
+    id: 'evento',
+    name: 'Evento',
+    description: 'Fecha con cuenta atrás, charlas, ponentes, entradas y FAQ.',
+    tags: ['hero-centrado', 'pricing', 'faq'],
+    build: (palette) =>
+      withTheme(palette, {
+        version: 1,
+        meta: { name: 'Convergencia' },
+        header: {
+          layout: 'top',
+          brand: { name: 'Convergencia', href: '/' },
+          items: [
+            { id: 'nav-charlas', label: 'Charlas', href: '#charlas' },
+            { id: 'nav-ponentes', label: 'Ponentes', href: '#ponentes' },
+            { id: 'nav-entradas', label: 'Entradas', href: '#entradas' },
+          ],
+          cta: { id: 'nav-cta', label: 'Comprar entrada', href: '#entradas', variant: 'gradient' },
+        },
+        sections: [
+          section(
+            'ev-hero',
+            'hero',
+            [
+              row('ev-hero-fila', [
+                col(
+                  'ev-hero-col',
+                  [
+                    comp('badge', 'ev-hero-badge', {
+                      label: '12–14 septiembre · Madrid',
+                      tone: 'accent',
+                    }),
+                    comp('heading', 'ev-hero-titulo', {
+                      level: 1,
+                      text: 'El evento que no te puedes perder',
+                      size: 'display',
+                      align: 'center',
+                      animation: { entrance: { type: 'fade-in', delayMs: 100 } },
+                    }),
+                    comp('text', 'ev-hero-texto', {
+                      text: 'Tres días de charlas prácticas, talleres y gente que hace cosas de verdad.',
+                      align: 'center',
+                      maxWidthPx: 560,
+                    }),
+                  ],
+                  12,
+                  { contentAlign: 'center' },
+                ),
+              ]),
+              row('ev-cuenta-fila', [
+                col(
+                  'ev-cuenta-col',
+                  [comp('countdown', 'ev-cuenta-atras', { target: inDays(45), label: 'Faltan' })],
+                  12,
+                  { contentAlign: 'center' },
+                ),
+              ]),
+            ],
+            { animation: { entrance: { type: 'fade-in' } } },
+          ),
+          section(
+            'ev-charlas',
+            'features',
+            [
+              row('ev-charlas-fila', [
+                col(
+                  'ev-charlas-col-1',
+                  [
+                    comp('featureCard', 'ev-charla-1', {
+                      icon: 'zap',
+                      title: 'Charlas de20 minutos',
+                      text: 'Ideas concretas sin relleno, de gente que lo está haciendo.',
+                      animation: { hover: { type: 'lift', intensity: 0.6 } },
+                    }),
+                  ],
+                  4,
+                ),
+                col(
+                  'ev-charlas-col-2',
+                  [
+                    comp('featureCard', 'ev-charla-2', {
+                      icon: 'component',
+                      title: 'Talleres prácticos',
+                      text: 'Grupos pequeños, manos a la obra desde el minuto uno.',
+                      animation: { hover: { type: 'lift', intensity: 0.6 } },
+                    }),
+                  ],
+                  4,
+                ),
+                col(
+                  'ev-charlas-col-3',
+                  [
+                    comp('featureCard', 'ev-charla-3', {
+                      icon: 'users',
+                      title: 'Networking real',
+                      text: 'Cenas, cafés y un canal privado antes y después del evento.',
+                      animation: { hover: { type: 'lift', intensity: 0.6 } },
+                    }),
+                  ],
+                  4,
+                ),
+              ]),
+            ],
+            { animation: { entrance: { type: 'slide-up' } } },
+          ),
+          section(
+            'ev-ponentes',
+            'team',
+            [
+              row('ev-ponentes-fila', [
+                col(
+                  'ev-ponente-1',
+                  [
+                    comp('featureCard', 'ev-ponente-c-1', {
+                      icon: 'users',
+                      title: 'Lucía Prat',
+                      text: 'Directora de producto en Norte.',
+                      animation: { hover: { type: 'scale', intensity: 0.5 } },
+                    }),
+                  ],
+                  4,
+                ),
+                col(
+                  'ev-ponente-2',
+                  [
+                    comp('featureCard', 'ev-ponente-c-2', {
+                      icon: 'users',
+                      title: 'Iván Serra',
+                      text: 'Fundador de Bruma Studio.',
+                      animation: { hover: { type: 'scale', intensity: 0.5 } },
+                    }),
+                  ],
+                  4,
+                ),
+                col(
+                  'ev-ponente-3',
+                  [
+                    comp('featureCard', 'ev-ponente-c-3', {
+                      icon: 'users',
+                      title: 'Nerea Campos',
+                      text: 'Lead engineer en Kioto.',
+                      animation: { hover: { type: 'scale', intensity: 0.5 } },
+                    }),
+                  ],
+                  4,
+                ),
+              ]),
+            ],
+            { animation: { entrance: { type: 'slide-up' } } },
+          ),
+          section(
+            'ev-entradas',
+            'pricing',
+            [
+              row('ev-entradas-fila', [
+                col(
+                  'ev-entrada-col-1',
+                  [
+                    comp('pricingCard', 'ev-entrada-general', {
+                      planName: 'General',
+                      price: '49',
+                      currency: '€',
+                      period: ' únicas',
+                      features: ['3 días', 'Talleres', 'Cena networking'],
+                      cta: { id: 'ev-entrada-1-cta', label: 'Comprar', variant: 'outline' },
+                    }),
+                  ],
+                  4,
+                ),
+                col(
+                  'ev-entrada-col-2',
+                  [
+                    comp('pricingCard', 'ev-entrada-pro', {
+                      planName: 'Pro',
+                      price: '99',
+                      currency: '€',
+                      period: ' únicas',
+                      highlighted: true,
+                      features: ['Todo lo General', 'Taller avanzado', 'Grabaciones'],
+                      cta: { id: 'ev-entrada-2-cta', label: 'Comprar', variant: 'gradient' },
+                    }),
+                  ],
+                  4,
+                ),
+                col(
+                  'ev-entrada-col-3',
+                  [
+                    comp('pricingCard', 'ev-entrada-equipo', {
+                      planName: 'Equipo (×5)',
+                      price: '399',
+                      currency: '€',
+                      period: ' únicas',
+                      features: ['5 pases', 'Factura única', 'Aula privada'],
+                      cta: { id: 'ev-entrada-3-cta', label: 'Reservar', variant: 'solid' },
+                    }),
+                  ],
+                  4,
+                ),
+              ]),
+            ],
+            { animation: { entrance: { type: 'fade-in' } } },
+          ),
+          section(
+            'ev-faq',
+            'faq',
+            [
+              row('ev-faq-fila', [
+                col('ev-faq-col', [
+                  comp('heading', 'ev-faq-titulo', {
+                    level: 2,
+                    text: 'Preguntas frecuentes',
+                    align: 'center',
+                  }),
+                  comp('faqList', 'ev-faq-lista', {
+                    items: [
+                      {
+                        question: '¿Puedo pedir devolución?',
+                        answer: 'Sí, hasta7 días antes del evento.',
+                      },
+                      {
+                        question: '¿Hay descuento para estudiantes?',
+                        answer: 'Sí,50% con credencial.',
+                      },
+                      {
+                        question: '¿Se graban las charlas?',
+                        answer: 'Sí, para los inscritos Pro.',
+                      },
+                    ],
+                  }),
+                ]),
+              ]),
+            ],
+            {
+              background: { type: 'color', color: palette.colors.surface },
+              animation: { entrance: { type: 'fade-in' } },
+            },
+          ),
+        ],
+        footer: footer('© 2026 Convergencia'),
       }),
   },
 ];
