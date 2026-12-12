@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react';
 import { cx } from './cx';
 import { Footer } from './footer/Footer';
 import { Header } from './header/Header';
+import { DesignLangProvider } from './lang';
 import { Section } from './sections/Section';
 
 export interface DesignRendererProps {
@@ -40,18 +41,20 @@ export function DesignRenderer({ spec, pageId }: DesignRendererProps) {
   );
 
   return (
-    <div className={cx('dsg-root', layoutClasses)} style={cssVariables}>
-      {/* El menú inferior se renderiza DESPUÉS del contenido: así
-          position:sticky funciona (anclado al final del flujo). */}
-      {/* Ruta pública de la página mostrada: resalta el enlace activo del menú. */}
-      {spec.header.layout !== 'bottom' && <Header {...spec.header} activePath={activePath} />}
-      <main className="dsg-main">
-        {sections.map((section) => (
-          <Section key={section.id} {...section} />
-        ))}
-      </main>
-      {spec.header.layout === 'bottom' && <Header {...spec.header} activePath={activePath} />}
-      <Footer {...spec.footer} />
-    </div>
+    <DesignLangProvider lang={spec.meta.lang}>
+      <div className={cx('dsg-root', layoutClasses)} style={cssVariables}>
+        {/* El menú inferior se renderiza DESPUÉS del contenido: así
+            position:sticky funciona (anclado al final del flujo). */}
+        {/* Ruta pública de la página mostrada: resalta el enlace activo del menú. */}
+        {spec.header.layout !== 'bottom' && <Header {...spec.header} activePath={activePath} />}
+        <main className="dsg-main">
+          {sections.map((section) => (
+            <Section key={section.id} {...section} />
+          ))}
+        </main>
+        {spec.header.layout === 'bottom' && <Header {...spec.header} activePath={activePath} />}
+        <Footer {...spec.footer} />
+      </div>
+    </DesignLangProvider>
   );
 }

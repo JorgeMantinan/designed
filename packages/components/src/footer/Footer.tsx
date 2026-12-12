@@ -6,6 +6,7 @@ import type { FooterSpec } from '@designed/schema';
 import { backgroundToStyle } from '../background-style';
 import { cx } from '../cx';
 import { Icon } from '../icons';
+import { useDesignLang } from '../lang';
 
 import s from './Footer.module.scss';
 
@@ -31,6 +32,11 @@ export function Footer({
   const hasTop = columns.length > 0 || Boolean(brandText) || newsletter;
   const linkHover = hoverAttribute({ hover: itemAnimation ?? undefined });
   const linkStyle = motionStyle({ hover: itemAnimation ?? undefined });
+  // Textos de la newsletter según el idioma del sitio (meta.lang).
+  const lang = useDesignLang();
+  const newsLabel = lang === 'en' ? 'Get updates' : 'Recibe novedades';
+  const newsPlaceholder = lang === 'en' ? 'you@email.com' : 'tu@email.com';
+  const newsSubmit = lang === 'en' ? 'Subscribe' : 'Suscribirme';
   // 'auto' = flex clásico; un número fuerza filas de N columnas (grid).
   const rowsClass = columnsPerRow === 'auto' ? undefined : s[`rows${columnsPerRow}`];
 
@@ -92,18 +98,18 @@ export function Footer({
                 }}
               >
                 <label className={s.newsletterLabel} htmlFor="dsg-newsletter">
-                  Recibe novedades
+                  {newsLabel}
                 </label>
                 <div className={s.newsletterRow}>
                   <input
                     id="dsg-newsletter"
                     className={s.input}
                     type="email"
-                    placeholder="tu@email.com"
+                    placeholder={newsPlaceholder}
                     required
                   />
                   <button className={s.submit} type="submit">
-                    Suscribirme
+                    {newsSubmit}
                   </button>
                 </div>
               </form>

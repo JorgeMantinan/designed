@@ -31,6 +31,8 @@ export type { ClassValue } from './cx';
 export { Icon, ICON_NAMES } from './icons';
 export type { IconProps } from './icons';
 export { backgroundToStyle } from './background-style';
+export { DesignLangProvider, useDesignLang } from './lang';
+export type { DesignLang } from './lang';
 
 export { Button } from './primitives/Button';
 export type { ButtonProps, ButtonSize, ButtonVariant } from './primitives/Button';

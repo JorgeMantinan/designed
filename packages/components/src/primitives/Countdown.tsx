@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AnimationInput } from '@designed/schema';
 
 import { cx } from '../cx';
+import { useDesignLang } from '../lang';
 
 import s from './Countdown.module.scss';
 
@@ -13,6 +14,7 @@ export interface CountdownProps {
   /** Local target: '2026-12-31T23:59'. Invalid or past → expired state. */
   target: string;
   label?: string;
+  /** Default: '¡Ha terminado!' / "It's over!" según meta.lang. */
   expiredText?: string;
   animation?: AnimationInput;
   className?: string;
@@ -47,12 +49,13 @@ export function Countdown({
   id,
   target,
   label,
-  expiredText = '¡Ha terminado!',
+  expiredText,
   animation,
   className,
 }: CountdownProps) {
   const ref = useRef<HTMLDivElement>(null);
   const motion = useMotion(animation, ref);
+  const lang = useDesignLang();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -61,6 +64,18 @@ export function Countdown({
   }, []);
 
   const left = remaining(target, now);
+  // Unidades y textos del reloj según el idioma del sitio (meta.lang).
+  const units =
+    lang === 'en'
+      ? [
+          { key: 'd', text: 'Days' },
+          { key: 'h', text: 'Hours' },
+          { key: 'm', text: 'Min' },
+          { key: 's', text: 'Sec' },
+        ]
+      : UNITS;
+  const endText = expiredText ?? (lang === 'en' ? "It's over!" : '¡Ha terminado!');
+  const timerLabel = lang === 'en' ? 'Countdown' : 'Cuenta atrás';
 
   return (
     <div
@@ -73,11 +88,11 @@ export function Countdown({
       {label && <p className={s.label}>{label}</p>}
       {left === null ? (
         <p className={s.expired} role="status">
-          {expiredText}
+          {endText}
         </p>
       ) : (
-        <div className={s.clock} role="timer" aria-label={label ?? 'Cuenta atrás'}>
-          {UNITS.map((unit, index) => (
+        <div className={s.clock} role="timer" aria-label={label ?? timerLabel}>
+          {units.map((unit, index) => (
             <div key={unit.key} className={s.block}>
               <span className={s.value}>
                 {index === 0 ? String(left[index]) : pad(left[index] ?? 0)}

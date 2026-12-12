@@ -216,6 +216,22 @@ function DesignSettingsPanel() {
 
   return (
     <>
+      <PanelSection title="Idioma del sitio">
+        <SelectField
+          label="Idioma (meta.lang)"
+          value={state.spec.meta.lang ?? 'es'}
+          options={[
+            { value: 'es', label: 'Español' },
+            { value: 'en', label: 'English' },
+          ]}
+          onChange={(value) => update((draft) => void (draft.meta.lang = value as 'es' | 'en'))}
+        />
+        <p className={s.hint}>
+          Idioma de los textos internos (cuenta atrás, menú, newsletter) y del{' '}
+          <code>&lt;html lang&gt;</code> exportado.
+        </p>
+      </PanelSection>
+
       <PanelSection title="Tipografía">
         <FontField
           label="Fuente de títulos"

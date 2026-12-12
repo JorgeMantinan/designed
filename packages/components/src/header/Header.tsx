@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { cx } from '../cx';
 import { Icon } from '../icons';
+import { useDesignLang } from '../lang';
 
 import { Button } from '../primitives/Button';
 
@@ -50,6 +51,11 @@ export function Header({
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const lang = useDesignLang();
+  // Textos accesibles del menú según el idioma del sitio (meta.lang).
+  const openLabel = lang === 'en' ? 'Open menu' : 'Abrir menú';
+  const closeLabel = lang === 'en' ? 'Close menu' : 'Cerrar menú';
+  const navLabel = lang === 'en' ? 'Main' : 'Principal';
 
   useEffect(() => {
     if (!transparentOnTop) return;
@@ -122,7 +128,7 @@ export function Header({
             className={s.burger}
             aria-expanded={menuOpen}
             aria-controls="dsg-nav"
-            aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-label={menuOpen ? closeLabel : openLabel}
             onClick={() => setMenuOpen((open) => !open)}
           >
             <Icon name={menuOpen ? 'x' : 'menu'} size={22} />
@@ -133,7 +139,7 @@ export function Header({
           id="dsg-nav"
           className={cx(s.nav, mobileMenu === 'hidden' && s.navHidden)}
           data-open={mobileMenu !== 'hidden' ? menuOpen : undefined}
-          aria-label="Principal"
+          aria-label={navLabel}
         >
           <ul className={s.list}>
             {items.map((item) => {

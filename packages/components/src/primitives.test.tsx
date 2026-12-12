@@ -12,6 +12,8 @@ import { Heading } from './primitives/Heading';
 import { Icon } from './icons';
 import { Image } from './primitives/Image';
 import { Spacer } from './primitives/Spacer';
+import { DesignLangProvider } from './lang';
+import { Header } from './header/Header';
 
 describe('Button', () => {
   it('renderiza enlace, etiqueta y atributos por defecto', () => {
@@ -214,5 +216,51 @@ describe('Countdown', () => {
 
     const invalid = renderToStaticMarkup(<Countdown target="mañana sin hora" />);
     expect(invalid).toContain('¡Ha terminado!');
+  });
+});
+
+describe('i18n (meta.lang)', () => {
+  it('con lang="en" el reloj usa unidades y expiración en inglés', () => {
+    const target = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16);
+    const html = renderToStaticMarkup(
+      <DesignLangProvider lang="en">
+        <Countdown target={target} />
+      </DesignLangProvider>,
+    );
+
+    expect(html).toContain('Days');
+    expect(html).toContain('Hours');
+    expect(html).not.toContain('Días');
+
+    const expired = renderToStaticMarkup(
+      <DesignLangProvider lang="en">
+        <Countdown target="2020-01-01T00:00" />
+      </DesignLangProvider>,
+    );
+    expect(expired).toContain('It&#x27;s over!');
+  });
+
+  it('con lang="en" el menú hamburguesa se etiqueta en inglés', () => {
+    const header = renderToStaticMarkup(
+      <DesignLangProvider lang="en">
+        <Header
+          layout="top"
+          sidebarPosition="left"
+          sticky
+          transparentOnTop
+          brand={{ name: 'Delta', href: '/' }}
+          items={[{ id: 'nav', label: 'Home', href: '/', children: [] }]}
+          mobileMenu="hamburger-overlay"
+        />
+      </DesignLangProvider>,
+    );
+    expect(header).toContain('aria-label="Open menu"');
+    expect(header).toContain('aria-label="Main"');
+    expect(header).not.toContain('Abrir menú');
+  });
+
+  it('por defecto (sin provider) todo queda en español', () => {
+    const html = renderToStaticMarkup(<Countdown target="2020-01-01T00:00" />);
+    expect(html).toContain('¡Ha terminado!');
   });
 });
