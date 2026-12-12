@@ -110,6 +110,96 @@ createRoot(container).render(
     <App />
   </StrictMode>,
 );
+
+// PWA: solo en build de producción (evita cachés molestas en desarrollo).
+if ('serviceWorker' in navigator && import.meta.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+  });
+}
+`;
+
+/** Icono SVG generado (para instalador/atajo: añade PNGs en producción). */
+function iconSvg(spec: DesignSpec): string {
+  const initial =
+    spec.meta.name
+      .replace(/[<>&"]/g, '')
+      .trim()
+      .charAt(0)
+      .toUpperCase() || 'W';
+  const { primary, accent } = spec.theme.palette;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="${initial}">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${primary}" />
+      <stop offset="1" stop-color="${accent}" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#g)" />
+  <text x="256" y="336" font-family="system-ui, sans-serif" font-size="260" font-weight="800" fill="#ffffff" text-anchor="middle">${initial}</text>
+</svg>
+`;
+}
+
+/** Manifest PWA con los colores de la paleta del diseño. */
+function webManifest(spec: DesignSpec): string {
+  return `${JSON.stringify(
+    {
+      name: spec.meta.name,
+      short_name: spec.meta.name.slice(0, 30),
+      description: spec.meta.description ?? spec.meta.name,
+      start_url: '/',
+      scope: '/',
+      display: 'standalone',
+      background_color: spec.theme.palette.background,
+      theme_color: spec.theme.palette.primary,
+      lang: spec.meta.lang ?? 'es',
+      icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+    },
+    null,
+    2,
+  )}\n`;
+}
+
+/**
+ * Service worker mínimo y seguro: navegaciones en red (con fallback a la
+ * portada offline) y assets en caché — Vite firma los ficheros con hash, así
+ * que un redeploy siempre trae URLs nuevas y nada queda obsoleto.
+ */
+const SERVICE_WORKER = `const CACHE = 'designed-v1';
+
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Navegaciones: red primero, con la portada como fallback sin conexión.
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(() => caches.match('/')));
+    return;
+  }
+
+  // Assets: caché primero (los nombres llevan hash, no se quedan obsoletos).
+  event.respondWith(
+    caches.open(CACHE).then(async (cache) => {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok) cache.put(request, response.clone());
+      return response;
+    }),
+  );
+});
 `;
 
 function appTsx(spec: DesignSpec): string {
@@ -206,6 +296,9 @@ function indexHtml(spec: DesignSpec, page?: { name: string; path: string }): str
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="${description}" />
+    <meta name="theme-color" content="${spec.theme.palette.primary}" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="canonical" href="${canonical}" />
     <title>${title}</title>${routeScript}
   </head>
@@ -343,6 +436,14 @@ Cada página exportada tiene su **propio HTML** (\`tienda/index.html\`) con
 \`robots.txt\` para los buscadores. Sustituye \`https://TU-DOMINIO.com\` por tu
 dominio real en \`sitemap.xml\` y \`robots.txt\` antes de publicar.
 
+## 📲 PWA (instalable)
+
+El export incluye \`manifest.webmanifest\`, \`icon.svg\` (generado con tu
+paleta) y \`sw.js\`: la web se puede instalar como app y funciona **sin
+conexión** en las navegaciones. Para el icono del instalador de Chrome,
+sustituye \`icon.svg\` por \`icon-192.png\`/\`icon-512.png\` y actualiza el
+\`manifest\`.
+
 ## 🎨 Personalización
 
 Los componentes usan CSS custom properties (\`var(--color-primary)\`...), así que
@@ -379,8 +480,12 @@ export function staticFiles(spec: DesignSpec): ExportedFile[] {
     { path: 'pnpm-workspace.yaml', content: PNPM_WORKSPACE },
     { path: 'index.html', content: indexHtml(spec) },
     ...pageHtmlFiles,
-    { path: 'sitemap.xml', content: sitemapXml(spec) },
-    { path: 'robots.txt', content: ROBOTS_TXT },
+    // Vite solo copia public/ a dist: los estáticos viven ahí.
+    { path: 'public/manifest.webmanifest', content: webManifest(spec) },
+    { path: 'public/icon.svg', content: iconSvg(spec) },
+    { path: 'public/sw.js', content: SERVICE_WORKER },
+    { path: 'public/sitemap.xml', content: sitemapXml(spec) },
+    { path: 'public/robots.txt', content: ROBOTS_TXT },
     { path: 'README.md', content: readme(spec) },
     { path: 'src/vite-env.d.ts', content: VITE_ENV },
     { path: 'src/main.tsx', content: MAIN_TSX },

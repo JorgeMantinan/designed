@@ -24,8 +24,11 @@ const KEY_FILES = [
   'index.html',
   'README.md',
   'PROMPT.md',
-  'sitemap.xml',
-  'robots.txt',
+  'public/manifest.webmanifest',
+  'public/icon.svg',
+  'public/sw.js',
+  'public/sitemap.xml',
+  'public/robots.txt',
   '.gitignore',
   '.env.example',
   'pnpm-workspace.yaml',
@@ -247,11 +250,11 @@ describe('multi-página (codegen)', () => {
 
   it('genera sitemap.xml y robots.txt con las rutas reales', async () => {
     const files = await generateProject(parsedMultiPage);
-    const sitemap = contentOf(files, 'sitemap.xml');
+    const sitemap = contentOf(files, 'public/sitemap.xml');
 
     expect(sitemap).toContain('<loc>https://TU-DOMINIO.com/</loc>');
     expect(sitemap).toContain('<loc>https://TU-DOMINIO.com/tienda/</loc>');
-    expect(contentOf(files, 'robots.txt')).toContain('/sitemap.xml');
+    expect(contentOf(files, 'public/robots.txt')).toContain('/sitemap.xml');
   });
 
   it('design.ts conserva los href como rutas absolutas (sin reescribir)', async () => {
@@ -339,6 +342,33 @@ describe('workspace (backend + PROMPT.md)', () => {
     expect(prompt).toContain('PostgreSQL');
     expect(prompt).toContain('/api/private');
     expect(prompt).toContain('rate-limit');
+  });
+
+  it('el export es PWA: manifest, icono, service worker y tags', async () => {
+    const files = await generateProject(parsed);
+
+    const manifest = JSON.parse(contentOf(files, 'public/manifest.webmanifest')) as {
+      name: string;
+      theme_color: string;
+      icons: Array<{ src: string }>;
+    };
+    expect(manifest.name).toBe('Nébula Studio');
+    // theme_color = primario de la paleta del diseño.
+    expect(manifest.theme_color).toBe(parsed.theme.palette.primary);
+    expect(manifest.icons[0]?.src).toBe('/icon.svg');
+
+    const html = contentOf(files, 'index.html');
+    expect(html).toContain('rel="manifest" href="/manifest.webmanifest"');
+    expect(html).toContain('name="theme-color"');
+
+    const main = contentOf(files, 'src/main.tsx');
+    expect(main).toContain('serviceWorker.register');
+    // Solo en build de producción (import.meta.PROD).
+    expect(main).toContain('import.meta.PROD');
+
+    const sw = contentOf(files, 'public/sw.js');
+    expect(sw).toContain("'navigate'");
+    expect(sw).toContain('caches.match');
   });
 
   it('PROMPT.md trae arquitectura, endpoints, páginas y el prompt listo', async () => {
