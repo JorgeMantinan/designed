@@ -186,7 +186,8 @@ test('componentes nuevos: formulario de contacto y cuenta atrás', async ({ page
   await preview(page).locator('input[name="email"]').fill('ana@ejemplo.com');
   await preview(page).locator('textarea[name="message"]').fill('Hola, quiero información.');
   await preview(page).getByRole('button', { name: 'Enviar mensaje', exact: true }).click();
-  await expect(preview(page).getByRole('status')).toContainText('Gracias');
+  // (también aparece el role=status "Compiling…" de Next en dev: filtramos).
+  await expect(preview(page).getByRole('status').filter({ hasText: 'Gracias' })).toBeVisible();
 
   // Cuenta atrás: reloj en vivo con las cuatro unidades.
   await page.getByRole('button', { name: /Añadir sección/ }).click();
