@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import type { ReactNode } from 'react';
+import type { DragEvent, ReactNode } from 'react';
 
+import { cx } from '@designed/components';
 import type { ComponentSpec } from '@designed/schema';
 
 import { reassignIds } from '../lib/fields';
@@ -200,6 +201,60 @@ export function LayersTree() {
     else if (selection.kind === 'page' && selection.id === id) select({ kind: 'global' });
   };
 
+  // ── Drag & drop (progresivo: los botones ↑↓ siguen siendo el camino
+  // accesible para reordenar sin ratón) ──────────────────────────────────
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
+
+  /** Handlers HTML5 de arrastre para una lista del árbol. */
+  const dragProps = (id: string, list: 'sections' | 'pages') => ({
+    draggable: true,
+    onDragStart: (event: DragEvent<HTMLDivElement>) => {
+      event.dataTransfer.setData('text/plain', id);
+      event.dataTransfer.effectAllowed = 'move';
+      setDraggingId(id);
+    },
+    onDragEnd: (): void => {
+      setDraggingId(null);
+      setDragOverId(null);
+    },
+    onDragOver: (event: DragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      if (dragOverId !== id) setDragOverId(id);
+    },
+    onDrop: (event: DragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      const sourceId = event.dataTransfer.getData('text/plain');
+      setDragOverId(null);
+      if (!sourceId || sourceId === id) return;
+
+      // Mueve el arrastrado a la posición del objetivo (después de él).
+      const apply = (items: Array<{ id: string }>): void => {
+        const from = items.findIndex((item) => item.id === sourceId);
+        const to = items.findIndex((item) => item.id === id);
+        if (from < 0 || to < 0 || from === to) return;
+        const [moved] = items.splice(from, 1);
+        if (moved) items.splice(to, 0, moved);
+      };
+
+      if (list === 'sections') mutateSections((sections) => apply(sections));
+      else
+        dispatch({
+          type: 'update',
+          mutate: (draft) => apply(draft.pages),
+        });
+    },
+  });
+
+  /** Clase del elemento: selección + estados visuales del arrastre. */
+  const itemClass = (selected: boolean, id: string): string =>
+    cx(
+      selected ? s.treeItemActive : s.treeItem,
+      draggingId === id && s.treeItemDragging,
+      dragOverId === id && s.treeItemDragOver,
+    );
+
   return (
     <nav className={s.tree} aria-label="Estructura del diseño">
       <button
@@ -229,12 +284,13 @@ export function LayersTree() {
               key={page.id}
               role="button"
               tabIndex={0}
-              className={pageSelected ? s.treeItemActive : s.treeItem}
+              className={itemClass(pageSelected, page.id)}
               title={`${page.name} — ${page.path}`}
               onClick={goToPage}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') goToPage();
               }}
+              {...dragProps(page.id, 'pages')}
             >
               <span>
                 📄 {page.name} <span className={s.treeGroupLabel}>{page.path}</span>
@@ -293,11 +349,12 @@ export function LayersTree() {
               <div
                 role="button"
                 tabIndex={0}
-                className={sectionSelected ? s.treeItemActive : s.treeItem}
+                className={itemClass(sectionSelected, section.id)}
                 onClick={() => select({ kind: 'section', id: section.id })}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') select({ kind: 'section', id: section.id });
                 }}
+                {...dragProps(section.id, 'sections')}
               >
                 <span title={section.id}>Sección {index + 1}</span>
                 <span className={s.treeMiniRow}>

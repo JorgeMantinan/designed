@@ -194,6 +194,28 @@ test('componentes nuevos: formulario de contacto y cuenta atrás', async ({ page
   await expect(preview(page).getByText('Seg', { exact: true })).toBeVisible();
 });
 
+test('drag & drop reordena secciones en el árbol', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Ojo: las etiquetas "Sección N" son posicionales (siempre renumeran), así
+  // que la prueba comprueba el TIPO de la sección que ocupa cada posición.
+  // Antes: el hero es la primera entrada.
+  await page.getByRole('button', { name: /^Sección 1/ }).click();
+  await expect(page.getByText('Sección 1 · Hero')).toBeVisible();
+
+  // Arrastrar el hero sobre la tercera entrada (Precios): queda a su lado.
+  await page
+    .getByRole('button', { name: /^Sección 1/ })
+    .dragTo(page.getByRole('button', { name: /^Sección 3/ }));
+
+  // Después: la primera es Funciones y el hero ocupa la tercera posición.
+  await page.getByRole('button', { name: /^Sección 1/ }).click();
+  await expect(page.getByText('Sección 1 · Funciones')).toBeVisible();
+  await page.getByRole('button', { name: /^Sección 3/ }).click();
+  await expect(page.getByText('Sección 3 · Hero')).toBeVisible();
+});
+
 test.describe('viewport de la preview', () => {
   // Ventana ancha para que quepan los768px del tablet dentro del editor.
   test.use({ viewport: { width: 1600, height: 900 } });

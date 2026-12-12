@@ -229,6 +229,16 @@
 
 // ── Layers tree ──────────────────────────────────────────────────────────────
 
+// Estados visuales del drag & drop (reordenar con el ratón).
+.treeItemDragging {
+  opacity: 0.45;
+}
+
+.treeItemDragOver {
+  outline: 1.5px dashed var(--ui-accent);
+  outline-offset: -1px;
+}
+
 .tree {
   display: flex;
   flex-direction: column;

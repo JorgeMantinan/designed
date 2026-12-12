@@ -15,14 +15,16 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://localhost:3000',
+    // Puerto3100: en3000 puede haber otros proyectos del entorno (p. ej.
+    // MantiInmobiliaria con `next start`), y reuseExistingServer los reutilizaría.
+    baseURL: 'http://localhost:3100',
     trace: 'on-first-retry',
     locale: 'es-ES',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'pnpm dev',
-    url: 'http://localhost:3000',
+    command: 'pnpm dev -p 3100',
+    url: 'http://localhost:3100',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
