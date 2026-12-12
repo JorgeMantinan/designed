@@ -32,6 +32,7 @@ function architectureTree(slug: string): string {
 │       ├── controllers/     # Entrada HTTP: parsea request, llama al service
 │       ├── services/        # 👈 LÓGICA DE NEGOCIO (aquí trabaja la IA)
 │       ├── repositories/    # Acceso a datos (hoy en memoria; luego tu BD)
+│       ├── middleware/      # rateLimit.js (activo) + auth.js (Bearer API_KEY)
 │       └── utils/errors.js  # Errores con código HTTP
 ├── scripts/dev.mjs          # \`pnpm dev:all\` arranca frontend + backend
 ├── PROMPT.md                # 👈 Este archivo: el prompt para tu IA
@@ -126,9 +127,25 @@ sirve los estáticos y la API.
 | Método | Ruta | Archivo | Estado |
 | --- | --- | --- | --- |
 | GET | \`/api/health\` | \`server/src/routers/health.js\` | ✅ funciona |
-| POST | \`/api/contact\` | \`server/src/routers/contact.js\` | 🟡 guarda en memoria: sustitúyelo por tu lógica |
+| POST | \`/api/contact\` | \`server/src/routers/contact.js\` | 🟡 guarda en memoria + rate-limit10/min: sustitúyelo por tu lógica |
+| GET | \`/api/private\` | \`server/src/routers/private.js\` | 🔑 ejemplo protegido con \`Authorization: Bearer <API_KEY>\` |
 
 El formulario de contacto del frontend ya envía \`POST /api/contact\`.
+
+## 🗄️ Antes de empezar: elige tu base de datos
+
+Pregunta al usuario (o pregúntate en voz alta si es un ejercicio) **qué motor
+de datos** quiere antes de escribir nada de persistencia:
+
+1. **SQLite** (cero instalación, ideal para empezar) — \`better-sqlite3\`.
+2. **PostgreSQL** (producción de verdad) — \`pg\`.
+3. **MongoDB** — \`mongodb\`.
+
+Cuando elija: instala SOLO ese driver, crea \`server/src/db/\` con la conexión
+(leerá \`DATABASE_URL\` de \`server/src/config/env.js\`), define el esquema y
+migra \`repositories/\` para hablar con la BD **sin cambiar sus firmas**. Añade
+también las variables que falten a \`.env.example\` (nunca a \`.env\`, que ya
+está en \`.gitignore\`).
 
 ## ✨ El prompt — cópialo tal cual
 
@@ -141,7 +158,9 @@ ${promptBlock()}
 - Valida y sanitiza **toda** entrada del servidor antes de tocar datos.
 - Secrets solo en \`.env\` (ya está en \`.gitignore\`); léelos en
   \`server/src/config/env.js\` y jamás los devuelvas al cliente.
-- Rate-limit y autenticación antes de exponer endpoints de escritura reales.
+- **Ya hay rate-limit** en \`POST /api/contact\` (\`middleware/rateLimit.js\`)
+  y **auth Bearer** listo en \`middleware/auth.js\`: actívalo en cada endpoint
+  de escritura antes de exponerlo; cambia \`API_KEY\` en \`.env\`.
 - Sin stack traces ni \`NODE_ENV=production\` con errores detallados al cliente.
 
 ## ✅ Checklist antes de darlo por terminado
@@ -149,6 +168,8 @@ ${promptBlock()}
 - [ ] \`pnpm dev:all\` arranca sin errores.
 - [ ] \`curl http://localhost:3001/api/health\` responde \`{"status":"ok"}\`.
 - [ ] El formulario de contacto guarda y lo ves en tus datos.
+- [ ] \`curl -H "Authorization: Bearer TU_API_KEY" http://localhost:3001/api/private\`
+      responde \`{"ok":true}\` (y \`401\` sin la cabecera).
 - [ ] La IA **no** ha tocado \`src/\` ni renombrado carpetas.
 - [ ] Tus secrets solo están en \`.env\` y no se han subido a git.
 - [ ] Has probado el flujo principal de tu negocio de principio a fin.
@@ -222,21 +243,103 @@ const SERVER_ENV = `/** Variables de entorno (usa .env o el shell; ver .env.exam
 export const env = {
   port: Number(process.env.PORT ?? 3001),
   isProduction: process.env.NODE_ENV === 'production',
+  /** Clave del endpoint protegido /api/private (Authorization: Bearer …). */
+  apiKey: process.env.API_KEY ?? '',
   /** Añade tu cadena de conexión cuando la IA instale la base de datos. */
   databaseUrl: process.env.DATABASE_URL ?? '',
 };
+`;
+
+const RATE_LIMIT = `/**
+ * Rate limit en memoria por IP (ventana deslizante, sin dependencias).
+ * Para producción con varios procesos/instancias, sustitúyelo por Redis o
+ * por una tabla en tu base de datos manteniendo la MISMA interfaz.
+ */
+export function rateLimit({ windowMs = 60000, max = 10, message } = {}) {
+  const hits = new Map();
+  const text = message ?? 'Demasiadas peticiones. Inténtalo en unos segundos.';
+
+  return (request, response, next) => {
+    const now = Date.now();
+    const ip = request.ip || 'desconocida';
+    const stamps = (hits.get(ip) ?? []).filter((stamp) => now - stamp < windowMs);
+
+    if (stamps.length >= max) {
+      const retryAfter = Math.max(1, Math.ceil((windowMs - (now - stamps[0])) / 1000));
+      response.set('Retry-After', String(retryAfter));
+      return response.status(429).json({ error: text });
+    }
+
+    stamps.push(now);
+    hits.set(ip, stamps);
+
+    // Limpieza perezosa: borra ventanas caducadas cuando el mapa crece.
+    if (hits.size > 1000) {
+      for (const [key, values] of hits) {
+        if (values.every((stamp) => now - stamp >= windowMs)) hits.delete(key);
+      }
+    }
+    return next();
+  };
+}
+`;
+
+const AUTH_MIDDLEWARE = `import { env } from '../config/env.js';
+
+/**
+ * Protege un endpoint con Authorization: Bearer <API_KEY>.
+ * Si API_KEY no está configurada responde503 (nunca deja todo abierto).
+ * Ejemplo de uso: router.get('/', requireApiKey, controller.getDatos).
+ */
+export function requireApiKey(request, response, next) {
+  if (!env.apiKey) {
+    return response.status(503).json({
+      error: 'API_KEY no configurada: añádela a .env (ver .env.example) y reinicia.',
+    });
+  }
+
+  const header = request.get('authorization') || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  if (token !== env.apiKey) {
+    return response
+      .status(401)
+      .json({ error: 'Falta o no es válida la cabecera Authorization: Bearer <API_KEY>.' });
+  }
+  return next();
+}
+`;
+
+const PRIVATE_ROUTER = `import { Router } from 'express';
+
+import { requireApiKey } from '../middleware/auth.js';
+
+export const privateRouter = Router();
+
+/**
+ * Ejemplo de endpoint PROTEGIDO: pide Authorization: Bearer <API_KEY>.
+ * Úsalo como plantilla para tus rutas privadas (panel, pedidos, admin…).
+ */
+privateRouter.get('/', requireApiKey, (request, response) => {
+  response.json({
+    ok: true,
+    message: 'Endpoint protegido funcionando. Añade aquí tu lógica de negocio.',
+  });
+});
 `;
 
 const SERVER_ROUTER_INDEX = `import { Router } from 'express';
 
 import { contactRouter } from './contact.js';
 import { healthRouter } from './health.js';
+import { privateRouter } from './private.js';
 
 /** Monta todos los endpoints bajo /api. */
 export const apiRouter = Router();
 
 apiRouter.use('/health', healthRouter);
 apiRouter.use('/contact', contactRouter);
+// Ejemplo de rutas protegidas con API_KEY (ver middleware/auth.js).
+apiRouter.use('/private', privateRouter);
 `;
 
 const HEALTH_ROUTER = `import { Router } from 'express';
@@ -251,11 +354,15 @@ healthRouter.get('/', healthController.getHealth);
 const CONTACT_ROUTER = `import { Router } from 'express';
 
 import { contactController } from '../controllers/contactController.js';
+import { rateLimit } from '../middleware/rateLimit.js';
 
 export const contactRouter = Router();
 
-/** Recibe el envío del formulario de contacto del frontend. */
-contactRouter.post('/', contactController.create);
+/**
+ * Recibe el envío del formulario de contacto del frontend.
+ * Rate limit:10 envíos por minuto por IP (ajusta en rateLimit({ max })).
+ */
+contactRouter.post('/', rateLimit({ windowMs: 60000, max: 10 }), contactController.create);
 `;
 
 const HEALTH_CONTROLLER = `import { uptime } from 'node:process';
@@ -379,6 +486,9 @@ const ENV_EXAMPLE = `# Copia a .env y ajusta. NUNCA subas .env a git (ya está e
 PORT=3001
 NODE_ENV=development
 
+# Clave del endpoint protegido /api/private (cámbiala por una larga y única).
+API_KEY=cambia-esta-clave-por-una-segura
+
 # Cuando la IA instale la base de datos:
 DATABASE_URL=postgresql://usuario:contraseña@localhost:5432/mi_web
 `;
@@ -397,10 +507,13 @@ export function workspaceFiles(spec: DesignSpec): ExportedFile[] {
     { path: 'server/src/routers/index.js', content: SERVER_ROUTER_INDEX },
     { path: 'server/src/routers/health.js', content: HEALTH_ROUTER },
     { path: 'server/src/routers/contact.js', content: CONTACT_ROUTER },
+    { path: 'server/src/routers/private.js', content: PRIVATE_ROUTER },
     { path: 'server/src/controllers/healthController.js', content: HEALTH_CONTROLLER },
     { path: 'server/src/controllers/contactController.js', content: CONTACT_CONTROLLER },
     { path: 'server/src/services/contactService.js', content: CONTACT_SERVICE },
     { path: 'server/src/repositories/contactRepository.js', content: CONTACT_REPOSITORY },
+    { path: 'server/src/middleware/rateLimit.js', content: RATE_LIMIT },
+    { path: 'server/src/middleware/auth.js', content: AUTH_MIDDLEWARE },
     { path: 'server/src/utils/errors.js', content: SERVER_ERRORS },
   ];
 }

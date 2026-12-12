@@ -316,11 +316,12 @@ src/                       # Frontend (React + TS) — tu diseño
 server/                    # Backend por capas (Node + Express, JS sin build)
 └── src/
     ├── index.js           # Arranque + sirve dist/ en producción
-    ├── config/env.js      # Variables de entorno
-    ├── routers/           # Rutas HTTP (/api/health, /api/contact)
+    ├── config/env.js      # Variables de entorno (PORT, API_KEY, DATABASE_URL…)
+    ├── routers/           # Rutas HTTP (health, contact, private)
     ├── controllers/       # Entrada HTTP
     ├── services/          # 👈 Lógica de negocio (aquí trabaja tu IA)
     ├── repositories/      # Acceso a datos (hoy en memoria)
+    ├── middleware/         # rateLimit (activo) + auth Bearer (API_KEY)
     └── utils/errors.js    # Errores con código HTTP
 
 scripts/dev.mjs            # pnpm dev:all

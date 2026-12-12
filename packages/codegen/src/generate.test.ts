@@ -319,6 +319,28 @@ describe('workspace (backend + PROMPT.md)', () => {
     expect(repository).toContain('findAll');
   });
 
+  it('el scaffold endurecido incluye rate-limit, auth y endpoint protegido', async () => {
+    const files = await generateProject(parsed);
+
+    expect(contentOf(files, 'server/src/routers/contact.js')).toContain('rateLimit(');
+    expect(contentOf(files, 'server/src/middleware/rateLimit.js')).toContain('429');
+    expect(contentOf(files, 'server/src/middleware/auth.js')).toContain('Bearer');
+    expect(contentOf(files, 'server/src/routers/private.js')).toContain('requireApiKey');
+    expect(contentOf(files, '.env.example')).toContain('API_KEY=');
+    // El endpoint de ejemplo está montado en /api.
+    expect(contentOf(files, 'server/src/routers/index.js')).toContain("'/private'");
+  });
+
+  it('PROMPT.md incluye la guía para elegir base de datos', async () => {
+    const prompt = contentOf(await generateProject(parsed), 'PROMPT.md');
+
+    expect(prompt).toContain('elige tu base de datos');
+    expect(prompt).toContain('SQLite');
+    expect(prompt).toContain('PostgreSQL');
+    expect(prompt).toContain('/api/private');
+    expect(prompt).toContain('rate-limit');
+  });
+
   it('PROMPT.md trae arquitectura, endpoints, páginas y el prompt listo', async () => {
     const prompt = contentOf(await generateProject(parsed), 'PROMPT.md');
 
