@@ -88,6 +88,11 @@ jobs:
       - name: Tests E2E
         run: pnpm --filter @designed/web exec playwright test
 
+      - name: Verificación visual del export (genera + compila + captura)
+        # Comprueba que el proyecto exportado se ve como lo diseñado:
+        # genera con codegen, pnpm install + build, vite preview y navegador.
+        run: EXPORT_VERIFY=1 pnpm --filter @designed/web exec playwright test e2e/visual.e2e.ts
+
       - name: Subir reporte de fallos
         if: failure()
         uses: actions/upload-artifact@v7

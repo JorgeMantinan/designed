@@ -238,12 +238,12 @@ describe('multi-página (codegen)', () => {
 
     const home = contentOf(files, 'index.html');
     expect(home).toContain('<title>Nébula Studio</title>');
-    expect(home).toContain('rel="canonical" href="/"');
+    expect(home).toContain('rel="canonical" href="https://TU-DOMINIO.com/"');
     expect(home).not.toContain('__DSG_ROUTE__');
 
     const tienda = contentOf(files, 'tienda/index.html');
     expect(tienda).toContain('<title>Tienda · Nébula Studio</title>');
-    expect(tienda).toContain('rel="canonical" href="/tienda/"');
+    expect(tienda).toContain('rel="canonical" href="https://TU-DOMINIO.com/tienda/"');
     expect(tienda).toContain('window.__DSG_ROUTE__ = "/tienda"');
     expect(tienda).toContain('meta name="description"');
   });
@@ -363,8 +363,8 @@ describe('workspace (backend + PROMPT.md)', () => {
 
     const main = contentOf(files, 'src/main.tsx');
     expect(main).toContain('serviceWorker.register');
-    // Solo en build de producción (import.meta.PROD).
-    expect(main).toContain('import.meta.PROD');
+    // Solo en build de producción (import.meta.env.PROD de Vite).
+    expect(main).toContain('import.meta.env.PROD');
 
     const sw = contentOf(files, 'public/sw.js');
     expect(sw).toContain("'navigate'");

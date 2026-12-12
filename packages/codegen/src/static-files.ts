@@ -112,7 +112,7 @@ createRoot(container).render(
 );
 
 // PWA: solo en build de producción (evita cachés molestas en desarrollo).
-if ('serviceWorker' in navigator && import.meta.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => undefined);
   });
@@ -283,8 +283,10 @@ function indexHtml(spec: DesignSpec, page?: { name: string; path: string }): str
   const siteTitle = spec.meta.name.replace(/[<>&"]/g, '');
   const title = page ? `${page.name} · ${siteTitle}` : siteTitle;
   const description = (spec.meta.description ?? siteTitle).replace(/[<>&"]/g, '');
-  // Canonical relativo (el dominio lo define el despliegue).
-  const canonical = page ? `${page.path.replace(/\/$/, '')}/` : '/';
+  // Canonical absoluto con el dominio placeholder (mismo string que el
+  // sitemap: reemplázalo al desplegar). Absoluto además evita que Vite
+  // intente resolverlo como asset durante el build (EISDIR en '/').
+  const canonical = `https://TU-DOMINIO.com${page ? `${page.path.replace(/\/$/, '')}/` : '/'}`;
   // Cada página inyecta su ruta para que App.tsx elija qué página renderizar.
   const routeScript = page
     ? `\n    <script>window.__DSG_ROUTE__ = ${JSON.stringify(page.path)};</script>`
@@ -433,8 +435,9 @@ PROMPT.md                  # 👈 Prompt para tu IA
 
 Cada página exportada tiene su **propio HTML** (\`tienda/index.html\`) con
 \`<title>\`, \`meta description\` y \`canonical\` únicos, más \`sitemap.xml\` y
-\`robots.txt\` para los buscadores. Sustituye \`https://TU-DOMINIO.com\` por tu
-dominio real en \`sitemap.xml\` y \`robots.txt\` antes de publicar.
+\`robots.txt\` para los buscadores. **Busca y reemplaza \`TU-DOMINIO.com\`**
+(en \`sitemap.xml\`, \`robots.txt\` y los \`index.html\`) por tu dominio real
+antes de publicar.
 
 ## 📲 PWA (instalable)
 
