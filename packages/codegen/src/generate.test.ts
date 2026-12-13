@@ -24,6 +24,7 @@ const KEY_FILES = [
   'index.html',
   'README.md',
   'PROMPT.md',
+  '.github/workflows/deploy.yml',
   'public/manifest.webmanifest',
   'public/icon.svg',
   'public/sw.js',
@@ -350,12 +351,17 @@ describe('workspace (backend + PROMPT.md)', () => {
     const manifest = JSON.parse(contentOf(files, 'public/manifest.webmanifest')) as {
       name: string;
       theme_color: string;
+      start_url: string;
+      scope: string;
       icons: Array<{ src: string }>;
     };
     expect(manifest.name).toBe('Nébula Studio');
     // theme_color = primario de la paleta del diseño.
     expect(manifest.theme_color).toBe(parsed.theme.palette.primary);
-    expect(manifest.icons[0]?.src).toBe('/icon.svg');
+    // Rutas relativas al manifest: válidas en la raíz y en /mi-repo/ (Pages).
+    expect(manifest.icons[0]?.src).toBe('icon.svg');
+    expect(manifest.start_url).toBe('.');
+    expect(manifest.scope).toBe('.');
 
     const html = contentOf(files, 'index.html');
     expect(html).toContain('rel="manifest" href="/manifest.webmanifest"');
@@ -365,10 +371,33 @@ describe('workspace (backend + PROMPT.md)', () => {
     expect(main).toContain('serviceWorker.register');
     // Solo en build de producción (import.meta.env.PROD de Vite).
     expect(main).toContain('import.meta.env.PROD');
+    // El SW se registra bajo BASE_URL (subrutas como GitHub Pages).
+    expect(main).toContain('import.meta.env.BASE_URL');
 
     const sw = contentOf(files, 'public/sw.js');
     expect(sw).toContain("'navigate'");
     expect(sw).toContain('caches.match');
+  });
+
+  it('el export se puede publicar en GitHub Pages (subrutas)', async () => {
+    const files = await generateProject(parsedMultiPage);
+
+    // vite.config permite cambiar la base con VITE_BASE (sin él: raíz).
+    const vite = contentOf(files, 'vite.config.ts');
+    expect(vite).toContain('base: process.env.VITE_BASE');
+    expect(vite).toContain('declare const process');
+
+    // Workflow que compila con la base del repo y publica dist/ en Pages.
+    const workflow = contentOf(files, '.github/workflows/deploy.yml');
+    expect(workflow).toContain('actions/deploy-pages@v5');
+    expect(workflow).toContain('VITE_BASE=');
+    expect(workflow).toContain('path: dist');
+
+    // El service worker resuelve la portada desde su scope (raíz o /repo/).
+    expect(contentOf(files, 'public/sw.js')).toContain('self.registration.scope');
+
+    // El README documenta los pasos de publicación.
+    expect(contentOf(files, 'README.md')).toContain('GitHub Pages');
   });
 
   it('PROMPT.md trae arquitectura, endpoints, páginas y el prompt listo', async () => {

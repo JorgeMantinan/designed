@@ -112,9 +112,10 @@ createRoot(container).render(
 );
 
 // PWA: solo en build de producción (evita cachés molestas en desarrollo).
+// BASE_URL contempla subrutas (p. ej. GitHub Pages: /mi-repo/).
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+    navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => undefined);
   });
 }
 `;
@@ -148,13 +149,15 @@ function webManifest(spec: DesignSpec): string {
       name: spec.meta.name,
       short_name: spec.meta.name.slice(0, 30),
       description: spec.meta.description ?? spec.meta.name,
-      start_url: '/',
-      scope: '/',
+      // Relativos al manifest: funcionan en la raíz y en subrutas
+      // (GitHub Pages publica en /mi-repo/).
+      start_url: '.',
+      scope: '.',
       display: 'standalone',
       background_color: spec.theme.palette.background,
       theme_color: spec.theme.palette.primary,
       lang: spec.meta.lang ?? 'es',
-      icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+      icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
     },
     null,
     2,
@@ -184,8 +187,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Navegaciones: red primero, con la portada como fallback sin conexión.
+  // La portada se resuelve desde el scope del SW (raíz o subruta /mi-repo/).
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(() => caches.match('/')));
+    event.respondWith(fetch(request).catch(() => caches.match(self.registration.scope)));
     return;
   }
 
@@ -357,8 +361,14 @@ ${pageInputs}
   return `import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// Node provee \`process\` al cargar esta config (no hay @types/node en el repo).
+declare const process: { env: Record<string, string | undefined> };
+
 export default defineConfig({
   plugins: [react()],
+  // Subrutas de despliegue: VITE_BASE=/mi-repo/ pnpm build (GitHub Pages).
+  // Sin definir, todo se publica en la raíz del dominio.
+  base: process.env.VITE_BASE || '/',
   server: {
     // Proxy al backend del workspace (pnpm dev:api) para evitar CORS.
     proxy: { '/api': 'http://localhost:3001' },
@@ -366,6 +376,65 @@ export default defineConfig({
 });
 `;
 }
+
+/**
+ * GitHub Pages: compila con VITE_BASE=/NOMBRE-REPO/ y publica dist/.
+ * Requiere Settings → Pages → Source: GitHub Actions en el repo.
+ */
+const DEPLOY_WORKFLOW = `name: Deploy a GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Mínimo permiso: leer el repo y publicar en Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: \${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build (VITE_BASE = ruta del sitio en Pages)
+        run: VITE_BASE=/\${{ github.event.repository.name }}/ pnpm build
+
+      - name: Subir artefacto
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+      - name: Desplegar
+        id: deployment
+        uses: actions/deploy-pages@v5
+`;
 
 function readme(spec: DesignSpec): string {
   return `# ${spec.meta.name}
@@ -447,6 +516,19 @@ conexión** en las navegaciones. Para el icono del instalador de Chrome,
 sustituye \`icon.svg\` por \`icon-192.png\`/\`icon-512.png\` y actualiza el
 \`manifest\`.
 
+## 🌐 Despliegue en GitHub Pages
+
+1. Sube el proyecto a GitHub.
+2. En **Settings → Pages → Source** elige **GitHub Actions**.
+3. El workflow \`.github/workflows/deploy.yml\` compila con
+   \`VITE_BASE=/NOMBRE-REPO/\` y publica \`dist/\` en
+   \`https://USUARIO.github.io/NOMBRE-REPO/\` (cada push a \`main\` republica).
+4. Sustituye \`TU-DOMINIO.com\` por esa URL en los \`index.html\`
+   (canonical), \`public/sitemap.xml\` y \`public/robots.txt\`.
+
+En cualquier otro hosting (Vercel, Netlify, tu servidor) no hace falta
+\`VITE_BASE\`: se publica en la raíz del dominio tal cual \`pnpm build\`.
+
 ## 🎨 Personalización
 
 Los componentes usan CSS custom properties (\`var(--color-primary)\`...), así que
@@ -483,6 +565,8 @@ export function staticFiles(spec: DesignSpec): ExportedFile[] {
     { path: 'pnpm-workspace.yaml', content: PNPM_WORKSPACE },
     { path: 'index.html', content: indexHtml(spec) },
     ...pageHtmlFiles,
+    // Despliegue opcional en GitHub Pages (ver README).
+    { path: '.github/workflows/deploy.yml', content: DEPLOY_WORKFLOW },
     // Vite solo copia public/ a dist: los estáticos viven ahí.
     { path: 'public/manifest.webmanifest', content: webManifest(spec) },
     { path: 'public/icon.svg', content: iconSvg(spec) },
