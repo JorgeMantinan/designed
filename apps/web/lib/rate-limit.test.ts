@@ -4,6 +4,23 @@ import { clientIp, rateLimit, resetRateLimits } from './rate-limit';
 
 const OPTIONS = { windowMs: 60_000, max: 3 };
 
+describe('clientIp', () => {
+  const request = (headers: Record<string, string>): Request =>
+    new Request('http://localhost', { headers });
+
+  it('toma la ÚLTIMA IP de X-Forwarded-For (la primera la controla el cliente)', () => {
+    // Cada proxy añade al final el peer que recibió: la última es la real.
+    expect(clientIp(request({ 'x-forwarded-for': '1.2.3.4, 10.0.0.7' }))).toBe('10.0.0.7');
+    // Spoof: prependar una IP falsa ya no cambia la clave del rate limit.
+    expect(clientIp(request({ 'x-forwarded-for': 'evil, 203.0.113.9, 10.0.0.7' }))).toBe(
+      '10.0.0.7',
+    );
+    expect(clientIp(request({ 'x-real-ip': '198.51.100.2' }))).toBe('198.51.100.2');
+    expect(clientIp(request({}))).toBe('local');
+    expect(clientIp(request({ 'x-forwarded-for': ' , ' }))).toBe('local');
+  });
+});
+
 describe('rateLimit', () => {
   beforeEach(() => resetRateLimits());
 
@@ -31,23 +48,5 @@ describe('rateLimit', () => {
     expect(rateLimit('ip-c', OPTIONS, 1_002)).toBe(true);
     expect(rateLimit('ip-c', OPTIONS, 1_003)).toBe(false);
     expect(rateLimit('ip-d', OPTIONS, 1_003)).toBe(true);
-  });
-});
-
-describe('clientIp', () => {
-  it('usa la primera IP de x-forwarded-for', () => {
-    const request = new Request('http://localhost', {
-      headers: { 'x-forwarded-for': '203.0.113.7, 10.0.0.1' },
-    });
-    expect(clientIp(request)).toBe('203.0.113.7');
-  });
-
-  it('usa x-real-ip como alternativa', () => {
-    const request = new Request('http://localhost', { headers: { 'x-real-ip': '198.51.100.2' } });
-    expect(clientIp(request)).toBe('198.51.100.2');
-  });
-
-  it('cae a local sin cabeceras', () => {
-    expect(clientIp(new Request('http://localhost'))).toBe('local');
   });
 });

@@ -14,10 +14,24 @@ export interface RateLimitOptions {
 
 const hits = new Map<string, number[]>();
 
-/** Extracts the client IP, preferring the proxy chain set by the platform. */
+/**
+ * Extracts the client IP, preferring the proxy chain set by the platform.
+ *
+ * With a trusted proxy that APPENDS the peer it got the connection from, the
+ * LAST hop of `X-Forwarded-For` is the real client; the FIRST one is
+ * client-controlled (an attacker could spoof it to bypass per-IP rate limits
+ * or to exhaust another user's quota).
+ */
 export function clientIp(request: Request): string {
   const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0]!.trim();
+  if (forwarded) {
+    const hops = forwarded
+      .split(',')
+      .map((hop) => hop.trim())
+      .filter(Boolean);
+    const last = hops[hops.length - 1];
+    if (last) return last;
+  }
   const realIp = request.headers.get('x-real-ip');
   if (realIp) return realIp;
   return 'local';

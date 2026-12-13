@@ -2,6 +2,12 @@ packages:
   - 'apps/*'
   - 'packages/*'
 
+# Dependencias forzadas a versiones parcheadas (advisories de seguridad).
+# pnpm 11 lee los overrides de ESTE fichero, no de package.json.
+overrides:
+  cross-spawn: '^7.1.1'
+  minimatch: '^11.0.8'
+
 # Scripts de construcción de dependencias aprobados (pnpm 11 los bloquea por defecto).
 # Revisar cada uno antes de añadirlo: solo paquetes de confianza.
 allowBuilds:

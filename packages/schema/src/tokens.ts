@@ -37,9 +37,29 @@ export const paletteSchema = z.object({
 export const FONT_STACK =
   "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
+/**
+ * Charset allowlist for font stacks and shadows: they are emitted verbatim
+ * into the generated SCSS (`$font_heading: <valor>;`), so CSS/SCSS
+ * metacharacters (`;{}<>`) would allow a crafted design JSON to inject rules
+ * into the exported stylesheet. Everything real font/shadow syntax needs is
+ * allowed (letters, digits, quotes, commas, parens, `#`, `/`, `.`).
+ */
+const FONT_STACK_PATTERN = /^[A-Za-z0-9\s,'"%#()+\-.[\]_]+$/;
+const SHADOW_PATTERN = /^[A-Za-z0-9\s,#%()+\-./]+$/;
+
 export const typographySchema = z.object({
-  headingFont: z.string().min(1).max(300).default(FONT_STACK),
-  bodyFont: z.string().min(1).max(300).default(FONT_STACK),
+  headingFont: z
+    .string()
+    .min(1)
+    .max(300)
+    .regex(FONT_STACK_PATTERN, 'pila de fuentes no válida (sin ;{}<>)')
+    .default(FONT_STACK),
+  bodyFont: z
+    .string()
+    .min(1)
+    .max(300)
+    .regex(FONT_STACK_PATTERN, 'pila de fuentes no válida (sin ;{}<>)')
+    .default(FONT_STACK),
   baseFontSizePx: z.number().int().min(12).max(32).default(16),
   headingWeight: z.number().int().min(100).max(900).default(700),
   bodyWeight: z.number().int().min(100).max(900).default(400),
@@ -68,9 +88,24 @@ export const radiusSchema = z.object({
 });
 
 export const shadowSchema = z.object({
-  sm: z.string().min(1).max(200).default('0 1px 2px rgb(0 0 0 / 0.08)'),
-  md: z.string().min(1).max(200).default('0 4px 12px rgb(0 0 0 / 0.10)'),
-  lg: z.string().min(1).max(200).default('0 12px 32px rgb(0 0 0 / 0.14)'),
+  sm: z
+    .string()
+    .min(1)
+    .max(200)
+    .regex(SHADOW_PATTERN, 'sombra no válida (sin ;{}<>)')
+    .default('0 1px 2px rgb(0 0 0 / 0.08)'),
+  md: z
+    .string()
+    .min(1)
+    .max(200)
+    .regex(SHADOW_PATTERN, 'sombra no válida (sin ;{}<>)')
+    .default('0 4px 12px rgb(0 0 0 / 0.10)'),
+  lg: z
+    .string()
+    .min(1)
+    .max(200)
+    .regex(SHADOW_PATTERN, 'sombra no válida (sin ;{}<>)')
+    .default('0 12px 32px rgb(0 0 0 / 0.14)'),
 });
 
 /**

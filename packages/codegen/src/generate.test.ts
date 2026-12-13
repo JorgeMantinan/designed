@@ -335,6 +335,19 @@ describe('workspace (backend + PROMPT.md)', () => {
     expect(contentOf(files, 'server/src/routers/index.js')).toContain("'/private'");
   });
 
+  it('el scaffold del backend endurece cabeceras y oculta el framework', async () => {
+    const files = await generateProject(parsed);
+    const server = contentOf(files, 'server/src/index.js');
+
+    expect(server).toContain("app.disable('x-powered-by')");
+    expect(server).toContain("'X-Content-Type-Options': 'nosniff'");
+    expect(server).toContain("'X-Frame-Options': 'DENY'");
+    expect(server).toContain("'Referrer-Policy'");
+    // Body acotado y errores sin stack traces.
+    expect(server).toContain("limit: '1mb'");
+    expect(server).toContain('nunca stack traces al cliente');
+  });
+
   it('PROMPT.md incluye la guía para elegir base de datos', async () => {
     const prompt = contentOf(await generateProject(parsed), 'PROMPT.md');
 

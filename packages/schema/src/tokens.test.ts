@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { paletteSchema, themeSchema } from './tokens';
+import { FONT_STACK, paletteSchema, themeSchema } from './tokens';
 
 const validPalette = {
   primary: '#6C5CE7',
@@ -75,5 +75,35 @@ describe('themeSchema', () => {
       radius: { sm: -1 },
     });
     expect(result.success).toBe(false);
+  });
+
+  it('rechaza fuentes y sombras con metacaracteres de CSS/SCSS', () => {
+    // Vector de inyección: estos strings se emiten tal cual en tokens.scss.
+    const injected = 'Arial; } body { background: url(https://evil.example)';
+    expect(
+      themeSchema.safeParse({ palette: validPalette, typography: { headingFont: injected } })
+        .success,
+    ).toBe(false);
+    expect(
+      themeSchema.safeParse({ palette: validPalette, typography: { bodyFont: 'x{y}' } }).success,
+    ).toBe(false);
+    expect(
+      themeSchema.safeParse({ palette: validPalette, shadow: { sm: '1px; } * {' } }).success,
+    ).toBe(false);
+
+    // Pilas de fuentes y sombras reales siguen siendo válidas.
+    expect(
+      themeSchema.safeParse({ palette: validPalette, typography: { headingFont: FONT_STACK } })
+        .success,
+    ).toBe(true);
+    expect(
+      themeSchema.safeParse({
+        palette: validPalette,
+        shadow: { md: '0 4px 12px rgb(0 0 0 / 0.10)' },
+      }).success,
+    ).toBe(true);
+    expect(themeSchema.safeParse({ palette: validPalette, shadow: { lg: 'none' } }).success).toBe(
+      true,
+    );
   });
 });

@@ -1,6 +1,6 @@
 import { generateProject, slugify } from '@designed/codegen';
 import { parseDesignSpec } from '@designed/schema';
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 import { PassThrough, Readable } from 'node:stream';
 
 import { clientIp, rateLimit } from '../../../lib/rate-limit';
@@ -12,6 +12,31 @@ export const dynamic = 'force-dynamic';
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 /** Expensive endpoint:10 exports/minute/IP. */
 const RATE = { windowMs: 60_000, max: 10 };
+
+/**
+ * Reads the request body as UTF-8, aborting as soon as it exceeds `max`
+ * bytes (returns null). Bodies without Content-Length (chunked) would
+ * otherwise be fully buffered in memory before any size check.
+ */
+async function readBodyCapped(request: Request, max: number): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return '';
+
+  const decoder = new TextDecoder();
+  let text = '';
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
+}
 
 /**
  * POST the design spec, receive a ZIP with the standalone Vite project.
@@ -33,14 +58,15 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ errors: ['El diseño es demasiado grande.'] }, { status: 413 });
   }
 
-  let raw: string;
+  let raw: string | null;
   try {
-    raw = await request.text();
+    // Lectura acotada: sin ella, un body chunked (sin Content-Length) podría
+    // agotar la memoria antes de que corra la comprobación de tamaño.
+    raw = await readBodyCapped(request, MAX_BODY_BYTES);
   } catch {
     return Response.json({ errors: ['No se pudo leer el cuerpo.'] }, { status: 400 });
   }
-  // Bypass-proof: also enforce the cap after reading (chunked bodies omit the header).
-  if (raw.length > MAX_BODY_BYTES) {
+  if (raw === null) {
     return Response.json({ errors: ['El diseño es demasiado grande.'] }, { status: 413 });
   }
 
@@ -69,7 +95,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const passthrough = new PassThrough();
-  const archive = archiver('zip', { zlib: { level: 9 } });
+  const archive = new ZipArchive({ zlib: { level: 9 } });
   archive.on('warning', (error) => console.warn('[export]', error.message));
   archive.on('error', (error) => {
     passthrough.destroy(error);

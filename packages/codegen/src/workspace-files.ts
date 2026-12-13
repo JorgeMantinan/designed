@@ -213,6 +213,19 @@ import { apiRouter } from './routers/index.js';
 const app = express();
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
+// Endurecimiento básico: sin huella del framework y con cabeceras duras
+// para el frontend estático que se sirve más abajo.
+app.disable('x-powered-by');
+app.use((request, response, next) => {
+  response.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  });
+  next();
+});
+
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', apiRouter);
 
