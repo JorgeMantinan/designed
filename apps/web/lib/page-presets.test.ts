@@ -19,6 +19,10 @@ describe('PAGE_PRESETS', () => {
     expect(PAGE_PRESETS.length).toBeGreaterThanOrEqual(10);
     const ids = PAGE_PRESETS.map((preset) => preset.id);
     expect(new Set(ids).size).toBe(ids.length);
+    // Catálogo ampliado: evento, curso y producto.
+    for (const extra of ['evento', 'curso', 'producto']) {
+      expect(ids, extra).toContain(extra);
+    }
     for (const preset of PAGE_PRESETS) {
       expect(preset.path, preset.id).toMatch(/^\/[a-z0-9-]+$/);
       expect(preset.description.length, preset.id).toBeGreaterThan(10);

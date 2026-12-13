@@ -10,6 +10,7 @@ interface IconDefinition {
 
 const ICONS: Record<string, IconDefinition> = {
   'arrow-right': { path: 'M5 12h14M12 5l7 7-7 7' },
+  play: { path: 'M8 5v14l11-7z', filled: true },
   'arrow-left': { path: 'M19 12H5M12 19l-7-7 7-7' },
   'chevron-down': { path: 'm6 9 6 6 6-6' },
   'chevron-left': { path: 'm15 18-6-6 6-6' },

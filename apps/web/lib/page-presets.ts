@@ -318,6 +318,60 @@ export const PAGE_PRESETS: readonly PagePreset[] = [
       ],
     }),
   },
+  {
+    id: 'evento',
+    label: 'Evento',
+    icon: '🎟️',
+    description: 'Fecha con cuenta atrás, ponentes, entradas y dudas frecuentes.',
+    path: '/evento',
+    build: () => ({
+      name: 'Evento',
+      sections: [
+        hero(
+          'Techfest 2026',
+          'Tres días de charlas prácticas, talleres y networking. Reserva tu plaza antes de que se agote.',
+          '12–14 septiembre · Madrid',
+        ),
+        ...fromPresets(['cuenta-atras', 'features', 'team', 'pricing', 'faq']),
+      ],
+    }),
+  },
+  {
+    id: 'curso',
+    label: 'Curso online',
+    icon: '🎓',
+    description: 'Qué aprenderás y en qué orden, opiniones, precio y preguntas típicas.',
+    path: '/curso',
+    build: () => ({
+      name: 'Curso',
+      sections: [
+        hero(
+          'Domina el diseño web en8 semanas',
+          'Curso práctico con proyectos reales, mentoría en directo y certificado al terminar.',
+          'Curso online',
+        ),
+        ...fromPresets(['pasos', 'features', 'testimonials', 'pricing', 'faq', 'cta']),
+      ],
+    }),
+  },
+  {
+    id: 'producto',
+    label: 'Producto / SaaS',
+    icon: '🚀',
+    description: 'Landing de producto: ventajas, cifras, clientes, precio y cierre.',
+    path: '/producto',
+    build: () => ({
+      name: 'Producto',
+      sections: [
+        hero(
+          'La herramienta que tu equipo estaba esperando',
+          'Automatiza lo tedioso, centraliza lo importante y dedícate a lo que de verdad importa.',
+          'Nuevo',
+        ),
+        ...fromPresets(['features', 'stats', 'logos', 'testimonials', 'pricing', 'cta']),
+      ],
+    }),
+  },
 ];
 
 export interface NewPage {

@@ -40,6 +40,10 @@ describe('SECTION_PRESETS', () => {
     }
     // Preset extra más allá de los kinds: fondo interactivo (issue del usuario).
     expect(presetIds).toContain('fondo-interactivo');
+    // Nuevos presets del catálogo ampliado.
+    for (const extra of ['video', 'descarga', 'ventajas', 'llamada', 'destacado']) {
+      expect(presetIds, extra).toContain(extra);
+    }
     // Sin duplicados en el catálogo.
     expect(new Set(presetIds).size).toBe(presetIds.length);
   });

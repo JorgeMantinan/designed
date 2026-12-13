@@ -941,6 +941,238 @@ export const SECTION_PRESETS: readonly SectionPreset[] = [
         { animation: { entrance: { type: 'fade-in' } } },
       ),
   },
+  {
+    id: 'video',
+    label: 'Vídeo destacado',
+    description: 'Miniatura16:9 con sombra, texto de apoyo y botón de reproducción.',
+    icon: '🎬',
+    build: () =>
+      makeSection(
+        'generic',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'Míralo en acción',
+                  align: 'center',
+                  animation: { entrance: { type: 'fade-in' } },
+                }),
+                comp('text', newId('texto'), {
+                  text: 'Un vídeo vale más que mil capturas: muestra tu producto funcionando de verdad.',
+                  align: 'center',
+                }),
+                comp('image', newId('video'), {
+                  src: 'https://placehold.co/1280x720?text=%E2%96%B6+V%C3%ADdeo',
+                  alt: 'Miniatura del vídeo destacado',
+                  ratio: '16:9',
+                  radius: 'lg',
+                  shadow: 'lg',
+                  animation: { entrance: { type: 'blur-in' } },
+                }),
+                comp('buttonGroup', newId('botones'), {
+                  buttons: [
+                    { id: newId('cta'), label: 'Ver tráiler', variant: 'gradient', icon: 'play' },
+                  ],
+                  align: 'center',
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'slide-up' } } },
+      ),
+  },
+  {
+    id: 'descarga',
+    label: 'Descarga la app',
+    description: 'Antetítulo, mensaje y botones hacia las tiendas de aplicaciones.',
+    icon: '📲',
+    build: () =>
+      makeSection(
+        'cta',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('badge', newId('badge'), { label: 'Gratis', tone: 'primary' }),
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'Llévate tu web en el bolsillo',
+                  align: 'center',
+                  animation: { entrance: { type: 'fade-in' } },
+                }),
+                comp('text', newId('texto'), {
+                  text: 'Instálala en un toque y sigue funcionando aunque estés sin conexión.',
+                  align: 'center',
+                  maxWidthPx: 560,
+                }),
+                comp('buttonGroup', newId('botones'), {
+                  buttons: [
+                    { id: newId('cta-1'), label: 'App Store', variant: 'solid', icon: 'external' },
+                    {
+                      id: newId('cta-2'),
+                      label: 'Google Play',
+                      variant: 'outline',
+                      icon: 'external',
+                    },
+                  ],
+                  align: 'center',
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'slide-down' } } },
+      ),
+  },
+  {
+    id: 'ventajas',
+    label: 'Lista de ventajas',
+    description: 'featureList con iconos: hasta seis puntos en dos columnas.',
+    icon: '✅',
+    build: () =>
+      makeSection(
+        'features',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'Por qué nos eligen',
+                  align: 'center',
+                  animation: { entrance: { type: 'fade-in' } },
+                }),
+                comp('featureList', newId('ventajas'), {
+                  columns: 2,
+                  items: [
+                    {
+                      icon: 'zap',
+                      title: 'Resultados rápidos',
+                      text: 'Primeros avances en la primera semana.',
+                    },
+                    {
+                      icon: 'shield',
+                      title: 'Sin sorpresas',
+                      text: 'Presupuesto cerrado y plazos por escrito.',
+                    },
+                    {
+                      icon: 'sparkles',
+                      title: 'Diseño a medida',
+                      text: 'Nada de plantillas genéricas para tu marca.',
+                    },
+                    {
+                      icon: 'users',
+                      title: 'Soporte humano',
+                      text: 'Hablas con quien ejecuta el proyecto.',
+                    },
+                    {
+                      icon: 'check',
+                      title: 'Accesible',
+                      text: 'Contraste AA y navegación con teclado.',
+                    },
+                    {
+                      icon: 'star',
+                      title: 'Garantía30 días',
+                      text: 'Si no convierte, lo revisamos gratis.',
+                    },
+                  ],
+                  animation: { entrance: { type: 'slide-up' } },
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'slide-up' } } },
+      ),
+  },
+  {
+    id: 'llamada',
+    label: 'Llamada directa',
+    description: 'CTA con teléfono y correo: para negocios que cierran por teléfono.',
+    icon: '📞',
+    build: () =>
+      makeSection(
+        'cta',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: '¿Prefieres hablarlo?',
+                  align: 'center',
+                  animation: { entrance: { type: 'fade-in' } },
+                }),
+                comp('text', newId('texto'), {
+                  text: 'Llámanos y te atendemos en menos de dos minutos, sin formularios.',
+                  align: 'center',
+                  maxWidthPx: 520,
+                }),
+                comp('buttonGroup', newId('botones'), {
+                  buttons: [
+                    {
+                      id: newId('cta-llamar'),
+                      label: 'Llamar ahora',
+                      href: 'tel:+34600000000',
+                      variant: 'gradient',
+                      icon: 'phone',
+                    },
+                    {
+                      id: newId('cta-mail'),
+                      label: 'Escríbenos',
+                      href: 'mailto:hola@ejemplo.com',
+                      variant: 'outline',
+                      icon: 'mail',
+                    },
+                  ],
+                  align: 'center',
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'blur-in' } } },
+      ),
+  },
+  {
+    id: 'destacado',
+    label: 'Testimonio destacado',
+    description: 'Una cita grande de cliente centrada, ideal para cerrar bloques.',
+    icon: '💬',
+    build: () =>
+      makeSection(
+        'testimonials',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('testimonialCard', newId('testimonio'), {
+                  quote:
+                    'Llevábamos dos años posponiéndolo y en tres semanas teníamos la web nueva funcionando.',
+                  author: 'Laura Méndez',
+                  role: 'Directora, Estudio Norte',
+                  rating: 5,
+                }),
+              ],
+              8,
+              'center',
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'slide-up' } } },
+      ),
+  },
 ];
 
 /** Builds a fresh section for a preset id (null when unknown). */
