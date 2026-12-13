@@ -376,13 +376,21 @@ export interface ThemeSpec {
 
 export interface DesignSpec {
   version: 1;
-  meta: { name: string; description?: string; lang?: 'es' | 'en' };
+  meta: {
+    name: string;
+    description?: string;
+    lang?: 'es' | 'en';
+    /** Idioma del contenido original (los demás idiomas van en translations). */
+    baseLang?: 'es' | 'en';
+  };
   theme: ThemeSpec;
   header: HeaderSpec;
   sections: SectionSpec[];
   footer: FooterSpec;
   /** Extra pages beyond the home page (which lives at the spec root). */
   pages: PageSpec[];
+  /** Textos traducidos: idioma → id del nodo → ruta de campo → texto. */
+  translations?: Record<string, Record<string, Record<string, string>>>;
 }
 
 /** Extra page of a multi-page design; chrome comes from the spec root. */

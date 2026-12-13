@@ -31,6 +31,7 @@ export type { ClassValue } from './cx';
 export { Icon, ICON_NAMES } from './icons';
 export type { IconProps } from './icons';
 export { backgroundToStyle } from './background-style';
+export { applyTranslations, syncViewIntoSource, TRANSLATABLE_FIELDS } from './translations';
 export { DesignLangProvider, useDesignLang } from './lang';
 export type { DesignLang } from './lang';
 

@@ -24,9 +24,28 @@ export type DesignSpecVersion = typeof DESIGN_SPEC_VERSION;
 export const designMetaSchema = z.object({
   name: z.string().min(1).max(80),
   description: z.string().max(300).optional(),
-  /** UI language of the builder for this design. */
+  /** UI/site language of this design (also `<html lang>` in the export). */
   lang: z.enum(['es', 'en']).default('es'),
+  /**
+   * Language the original content was written in. Editing in any other
+   * language stores the texts in `spec.translations` instead of the base.
+   */
+  baseLang: z.enum(['es', 'en']).default('es'),
 });
+
+/**
+ * Translated content: language → node id → field path → text.
+ *
+ * Only TEXT fields are stored here (structure, colors, links and images are
+ * shared by every language). Field paths may index into id-less arrays:
+ * `{ "faq": { "items.0.question": "Why?" } }`.
+ */
+export const translationsSchema = z
+  .partialRecord(
+    z.enum(['es', 'en']),
+    z.record(idSchema, z.record(z.string().min(1).max(80), z.string().max(2000))),
+  )
+  .default({});
 
 /**
  * Public URL path of an extra page: `/tienda`, `/sobre-mi`… Never a fragment
@@ -65,6 +84,8 @@ export const designSpecSchema = z.object({
   footer: footerSchema.default({ ...DEFAULT_FOOTER }),
   /** Extra pages beyond the home page. Empty for single-page designs. */
   pages: z.array(pageSchema).max(50).default([]),
+  /** Texts translated per language (see `translationsSchema`). */
+  translations: translationsSchema,
 });
 
 export type DesignSpec = z.infer<typeof designSpecSchema>;

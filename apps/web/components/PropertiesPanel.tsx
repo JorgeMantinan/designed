@@ -204,7 +204,7 @@ function HistoryPanel() {
   // (así los pasos "deshechos" siguen visibles y se puede re-saltar a ellos).
   const timeline = [
     ...state.past,
-    { spec: state.spec, label: state.label, at: state.labelAt },
+    { source: state.source, label: state.label, at: state.labelAt },
     ...state.future,
   ];
   const current = state.past.length;
@@ -360,7 +360,7 @@ function DesignSettingsPanel() {
     <>
       <PanelSection title="Idioma del sitio">
         <SelectField
-          label="Idioma (meta.lang)"
+          label="Idioma del sitio"
           value={state.spec.meta.lang ?? 'es'}
           options={[
             { value: 'es', label: 'Español' },
@@ -369,8 +369,10 @@ function DesignSettingsPanel() {
           onChange={(value) => update((draft) => void (draft.meta.lang = value as 'es' | 'en'))}
         />
         <p className={s.hint}>
-          Idioma de los textos internos (cuenta atrás, menú, newsletter) y del{' '}
-          <code>&lt;html lang&gt;</code> exportado.
+          Cambia a <strong>English</strong> para traducir: los campos de texto que edites se guardan
+          como traducción (el contenido original en español queda intacto) y la vista, el{' '}
+          <code>&lt;html lang&gt;</code> y el export pasan a ese idioma. La estructura, colores e
+          imágenes son comunes a todos los idiomas.
         </p>
       </PanelSection>
 

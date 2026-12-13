@@ -250,6 +250,40 @@ test('historial visual: pasos etiquetados y salto a cualquier estado', async ({ 
   await expect(page.getByRole('button', { name: /^Sección 7/ })).toBeVisible();
 });
 
+test('i18n de contenido: traducir un título sin perder el original', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  const original = 'Tu idea merece una web increíble';
+  const translated = 'You will love this website';
+
+  //1. Seleccionar el título del hero en la preview.
+  await preview(page).getByRole('heading', { name: original }).click();
+
+  //2. Cambiar el idioma del sitio a English (panel global → Diseño).
+  await page.getByRole('button', { name: /Diseño —/ }).click();
+  await page.getByRole('combobox', { name: 'Idioma del sitio' }).selectOption('en');
+
+  //3. Editar el texto del título en inglés.
+  await preview(page).getByRole('heading', { name: original }).click();
+  const campo = page.getByRole('textbox', { name: 'Texto', exact: true });
+  await campo.fill(translated);
+  // El textarea confirma al perder el foco (onBlur).
+  await campo.press('Tab');
+
+  // La preview muestra la traducción…
+  await expect(preview(page).getByRole('heading', { name: translated })).toBeVisible();
+
+  //4. Volver al español: reaparece el contenido original.
+  await page.getByRole('button', { name: /Diseño —/ }).click();
+  await page.getByRole('combobox', { name: 'Idioma del sitio' }).selectOption('es');
+  await expect(preview(page).getByRole('heading', { name: original })).toBeVisible();
+
+  //5. Y reentrando en English conserva la traducción.
+  await page.getByRole('combobox', { name: 'Idioma del sitio' }).selectOption('en');
+  await expect(preview(page).getByRole('heading', { name: translated })).toBeVisible();
+});
+
 test('visor de CSS: variables del tema, copiar y descargar', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();

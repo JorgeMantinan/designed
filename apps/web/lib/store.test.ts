@@ -313,3 +313,151 @@ describe('multi-página (store)', () => {
     expect(after.spec.pages).toHaveLength(1);
   });
 });
+
+describe('i18n en el store (contenido por idioma)', () => {
+  /** Primer heading del template de prueba (texto editable de ejemplo). */
+  const heading = (state: BuilderState): { id: string; text: string } => {
+    for (const section of state.spec.sections) {
+      for (const row of section.rows) {
+        for (const column of row.columns) {
+          for (const component of column.components) {
+            if (component.type === 'heading' && 'text' in component) {
+              return { id: component.id, text: component.text };
+            }
+          }
+        }
+      }
+    }
+    throw new Error('el template de prueba no tiene heading');
+  };
+
+  /** Igual que `heading` pero sobre un spec concreto (origen o vista). */
+  const headingText = (state: BuilderState, id: string): string => {
+    for (const section of state.spec.sections) {
+      for (const row of section.rows) {
+        for (const column of row.columns) {
+          for (const component of column.components) {
+            if (component.id === id && 'text' in component) return component.text as string;
+          }
+        }
+      }
+    }
+    throw new Error(`heading "${id}" no encontrado`);
+  };
+
+  const sourceHeadingText = (state: BuilderState, id: string): string => {
+    for (const section of state.source.sections) {
+      for (const row of section.rows) {
+        for (const column of row.columns) {
+          for (const component of column.components) {
+            if (component.id === id && 'text' in component) return component.text as string;
+          }
+        }
+      }
+    }
+    throw new Error(`heading "${id}" no encontrado en el origen`);
+  };
+
+  const setLang = (state: BuilderState, lang: 'es' | 'en'): BuilderState =>
+    builderReducer(state, {
+      type: 'update',
+      label: 'Idioma',
+      mutate: (draft) => void (draft.meta.lang = lang),
+    });
+
+  it('editar en inglés guarda la traducción y el original queda intacto', () => {
+    const initial = createInitialState(spec);
+    const original = heading(initial).text;
+
+    let state = setLang(initial, 'en');
+    expect(state.spec.meta.lang).toBe('en');
+    expect(state.source.meta.lang).toBe('en');
+    expect(state.source.meta.baseLang).toBe('es');
+
+    const target = heading(state);
+    const translated = 'Hello, wonderful world';
+    state = builderReducer(state, {
+      type: 'update',
+      label: 'Componente',
+      mutate: (draft) => {
+        for (const section of draft.sections) {
+          for (const row of section.rows) {
+            for (const column of row.columns) {
+              for (const component of column.components) {
+                if (component.id === target.id && 'text' in component) {
+                  component.text = translated;
+                }
+              }
+            }
+          }
+        }
+      },
+    });
+
+    // Traducción en la tabla; base intacta; vista traducida.
+    expect(state.source.translations.en?.[target.id]?.text).toBe(translated);
+    expect(sourceHeadingText(state, target.id)).toBe(original);
+    expect(headingText(state, target.id)).toBe(translated);
+
+    // Volver al español recupera el contenido original…
+    state = setLang(state, 'es');
+    expect(headingText(state, target.id)).toBe(original);
+
+    // …y reentrar en inglés muestra la traducción.
+    state = setLang(state, 'en');
+    expect(headingText(state, target.id)).toBe(translated);
+  });
+
+  it('en un idioma ajeno la estructura y los colores se comparten', () => {
+    let state = setLang(createInitialState(spec), 'en');
+
+    state = builderReducer(state, {
+      type: 'update',
+      label: 'Ajustes del diseño',
+      mutate: (draft) => {
+        draft.theme.palette.primary = '#123456';
+      },
+    });
+
+    expect(state.source.theme.palette.primary).toBe('#123456');
+    expect(state.spec.theme.palette.primary).toBe('#123456');
+    // Nada de traducciones por un cambio estructural.
+    expect(state.source.translations.en ?? {}).toEqual({});
+  });
+
+  it('el historial guarda el origen: deshacer/restaurar no pierde traducciones', () => {
+    const initial = createInitialState(spec);
+    const original = heading(initial).text;
+    const target = heading(initial);
+
+    let state = setLang(initial, 'en');
+    state = builderReducer(state, {
+      type: 'update',
+      label: 'Componente',
+      mutate: (draft) => {
+        for (const section of draft.sections) {
+          for (const row of section.rows) {
+            for (const column of row.columns) {
+              for (const component of column.components) {
+                if (component.id === target.id && 'text' in component) {
+                  component.text = 'Traducido';
+                }
+              }
+            }
+          }
+        }
+      },
+    });
+    expect(state.source.translations.en?.[target.id]?.text).toBe('Traducido');
+
+    // Deshacer la traducción…
+    const undone = builderReducer(state, { type: 'undo' });
+    expect(undone.source.translations.en ?? {}).toEqual({});
+    expect(sourceHeadingText(undone, target.id)).toBe(original);
+
+    // …y rehacerla la recupera.
+    const redone = builderReducer(undone, { type: 'redo' });
+    expect(redone.source.translations.en?.[target.id]?.text).toBe('Traducido');
+    expect(headingText(redone, target.id)).toBe('Traducido');
+  });
+});

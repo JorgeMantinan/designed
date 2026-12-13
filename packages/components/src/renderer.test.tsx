@@ -78,3 +78,33 @@ describe('DesignRenderer', () => {
     expect(minimalHtml).toContain('--color-primary');
   });
 });
+
+describe('DesignRenderer i18n (contenido por idioma)', () => {
+  it('con meta.lang="en" renderiza los textos de translations', () => {
+    const spec: typeof exampleSpec = {
+      ...exampleSpec,
+      meta: { ...exampleSpec.meta, lang: 'en' as const, baseLang: 'es' as const },
+      translations: {
+        en: {
+          'hero-titulo': { text: 'Design without limits' },
+          header: { 'brand.name': 'Nebula Studio EN' },
+        },
+      },
+    };
+
+    const translated = renderToStaticMarkup(<DesignRenderer spec={spec} />);
+    expect(translated).toContain('Design without limits');
+    expect(translated).toContain('Nebula Studio EN');
+    expect(translated).not.toContain('Diseña tu web sin límites');
+    // Los textos internos (menú) siguen el idioma del sitio.
+    expect(translated).toContain('aria-label="Open menu"');
+  });
+
+  it('sin traducciones, el idioma ajeno conserva el contenido base', () => {
+    const spec = { ...exampleSpec, meta: { ...exampleSpec.meta, lang: 'en' as const } };
+    const html = renderToStaticMarkup(<DesignRenderer spec={spec} />);
+
+    expect(html).toContain('Diseña tu web sin límites');
+    expect(html).not.toContain('Design without limits');
+  });
+});

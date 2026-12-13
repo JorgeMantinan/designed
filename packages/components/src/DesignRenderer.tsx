@@ -7,6 +7,7 @@ import { Footer } from './footer/Footer';
 import { Header } from './header/Header';
 import { DesignLangProvider } from './lang';
 import { Section } from './sections/Section';
+import { applyTranslations } from './translations';
 
 export interface DesignRendererProps {
   spec: DesignSpec;
@@ -22,38 +23,44 @@ export interface DesignRendererProps {
  * Multi-page: `pageId` selects an entry of `spec.pages`; chrome (header +
  * footer) always comes from the spec root, so every page shares the menu.
  *
+ * i18n: `spec.translations[meta.lang]` overrides the text fields for the
+ * active language (structure stays shared); with no translations the spec
+ * renders as-is.
+ *
  * Load the global stylesheets once in the app entry (tokens, base y motion).
  */
 export function DesignRenderer({ spec, pageId }: DesignRendererProps) {
-  const page = pageId ? spec.pages.find((item) => item.id === pageId) : undefined;
-  const sections = page?.sections ?? spec.sections;
+  const design = applyTranslations(spec);
+  const page = pageId ? design.pages.find((item) => item.id === pageId) : undefined;
+  const sections = page?.sections ?? design.sections;
   /** Public path of the rendered page ('/' = home): drives the active menu link. */
   const activePath = page ? page.path : '/';
-  const tokens = flattenTokens(spec.theme);
+  const tokens = flattenTokens(design.theme);
   const cssVariables = Object.fromEntries(
     Object.entries(tokens).map(([name, value]) => [`--${name}`, value]),
   ) as CSSProperties;
 
   // Layout-aware root classes: fixed sidebars/bottom bar reserve space.
   const layoutClasses = cx(
-    `dsg-nav-${spec.header.layout}`,
-    spec.header.layout === 'sidebar' && `dsg-nav-sidebar-${spec.header.sidebarPosition ?? 'left'}`,
+    `dsg-nav-${design.header.layout}`,
+    design.header.layout === 'sidebar' &&
+      `dsg-nav-sidebar-${design.header.sidebarPosition ?? 'left'}`,
   );
 
   return (
-    <DesignLangProvider lang={spec.meta.lang}>
+    <DesignLangProvider lang={design.meta.lang}>
       <div className={cx('dsg-root', layoutClasses)} style={cssVariables}>
         {/* El menú inferior se renderiza DESPUÉS del contenido: así
             position:sticky funciona (anclado al final del flujo). */}
         {/* Ruta pública de la página mostrada: resalta el enlace activo del menú. */}
-        {spec.header.layout !== 'bottom' && <Header {...spec.header} activePath={activePath} />}
+        {design.header.layout !== 'bottom' && <Header {...design.header} activePath={activePath} />}
         <main className="dsg-main">
           {sections.map((section) => (
             <Section key={section.id} {...section} />
           ))}
         </main>
-        {spec.header.layout === 'bottom' && <Header {...spec.header} activePath={activePath} />}
-        <Footer {...spec.footer} />
+        {design.header.layout === 'bottom' && <Header {...design.header} activePath={activePath} />}
+        <Footer {...design.footer} />
       </div>
     </DesignLangProvider>
   );

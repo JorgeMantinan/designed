@@ -1,3 +1,4 @@
+import { applyTranslations, syncViewIntoSource } from '@designed/components';
 import { parseDesignSpec } from '@designed/schema';
 import type { DesignSpec } from '@designed/schema';
 
@@ -8,6 +9,13 @@ import type { DesignSpec } from '@designed/schema';
  * Every mutation goes through `update`, which clones the spec, runs the
  * mutation and RE-VALIDATES with parseDesignSpec — a bug in the UI can never
  * corrupt the stored design (invalid mutations are rejected silently).
+ *
+ * i18n: the state keeps TWO views of the design:
+ *   - `source` is the truth: base-language content + `translations` table.
+ *   - `spec` is the VIEW for `meta.lang` (what forms and the preview show).
+ * When the user edits in a non-base language, `update` runs the mutation on
+ * the view and `syncViewIntoSource` writes texts into the translation table
+ * while structure/colors/links stay shared in the source.
  */
 
 export type Selection =
@@ -22,7 +30,8 @@ export type Selection =
 
 /** One snapshot of the history with the human label of what produced it. */
 export interface HistoryEntry {
-  spec: DesignSpec;
+  /** Source spec (base + translations) of that moment. */
+  source: DesignSpec;
   /** e.g. 'Añadir sección', 'Sección' — shown in the history panel. */
   label: string;
   /** Epoch ms when the entry was created. */
@@ -30,6 +39,9 @@ export interface HistoryEntry {
 }
 
 export interface BuilderState {
+  /** Truth: base content + per-language translation table. */
+  source: DesignSpec;
+  /** View for `source.meta.lang` (texts already translated). */
   spec: DesignSpec;
   /** Label (and timestamp) of the action that produced the current spec. */
   label: string;
@@ -58,7 +70,8 @@ const HISTORY_LIMIT = 60;
 
 export function createInitialState(spec: DesignSpec): BuilderState {
   return {
-    spec,
+    source: spec,
+    spec: applyTranslations(spec),
     label: 'Estado inicial',
     labelAt: Date.now(),
     past: [],
@@ -86,19 +99,25 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
       return createInitialState(action.spec);
 
     case 'update': {
-      const draft = structuredClone(state.spec);
-      action.mutate(draft);
-      const parsed = parseDesignSpec(draft);
+      // Se edita la VISTA (idioma actual) y se vuelca sobre el origen:
+      // textos → traducciones (o al base si es el idioma original),
+      // estructura/colores/enlaces → origen compartido.
+      const source = structuredClone(state.source);
+      const view = applyTranslations(source);
+      action.mutate(view);
+      syncViewIntoSource(source, view, state.spec.meta.lang, source.meta.baseLang);
+      const parsed = parseDesignSpec(source);
       // Reject invalid mutations instead of corrupting the design.
       if (!parsed.success) return state;
       return withClampedPage({
         ...state,
-        spec: parsed.data,
+        source: parsed.data,
+        spec: applyTranslations(parsed.data),
         label: action.label ?? 'Cambio',
         labelAt: Date.now(),
         past: [
           ...state.past.slice(-(HISTORY_LIMIT - 1)),
-          { spec: state.spec, label: state.label, at: state.labelAt },
+          { source: state.source, label: state.label, at: state.labelAt },
         ],
         future: [],
       });
@@ -109,12 +128,13 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
       if (!previous) return state;
       return withClampedPage({
         ...state,
-        spec: previous.spec,
+        source: previous.source,
+        spec: applyTranslations(previous.source),
         label: previous.label,
         labelAt: previous.at,
         past: state.past.slice(0, -1),
         future: [
-          { spec: state.spec, label: state.label, at: state.labelAt },
+          { source: state.source, label: state.label, at: state.labelAt },
           ...state.future,
         ].slice(0, HISTORY_LIMIT),
       });
@@ -125,12 +145,13 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
       if (!next) return state;
       return withClampedPage({
         ...state,
-        spec: next.spec,
+        source: next.source,
+        spec: applyTranslations(next.source),
         label: next.label,
         labelAt: next.at,
         past: [
           ...state.past.slice(-(HISTORY_LIMIT - 1)),
-          { spec: state.spec, label: state.label, at: state.labelAt },
+          { source: state.source, label: state.label, at: state.labelAt },
         ],
         future: state.future.slice(1),
       });

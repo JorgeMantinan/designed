@@ -33,7 +33,7 @@ export function Preview() {
   const latest = useRef<SpecMessage>({
     source: 'dsg-builder',
     type: 'spec',
-    spec: state.spec,
+    spec: state.source,
     pageId: state.activePageId,
     previewKey: state.previewKey,
   });
@@ -44,11 +44,11 @@ export function Preview() {
     latest.current = {
       source: 'dsg-builder',
       type: 'spec',
-      spec: state.spec,
+      spec: state.source,
       pageId: state.activePageId,
       previewKey: state.previewKey,
     };
-  }, [state.spec, state.activePageId, state.previewKey]);
+  }, [state.source, state.activePageId, state.previewKey]);
 
   const send = useCallback(() => {
     frameRef.current?.contentWindow?.postMessage(latest.current, window.location.origin);
@@ -57,7 +57,7 @@ export function Preview() {
   // Envía el spec al iframe en cada cambio (diseño, página activa, replay).
   useEffect(() => {
     send();
-  }, [send, state.spec, state.activePageId, state.previewKey]);
+  }, [send, state.source, state.activePageId, state.previewKey]);
 
   // Handshake + mensajes de vuelta (selección y navegación).
   useEffect(() => {

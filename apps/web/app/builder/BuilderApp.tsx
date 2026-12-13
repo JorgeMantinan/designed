@@ -53,11 +53,12 @@ function downloadJson(spec: DesignSpec): void {
 function EditorShell({ onGallery }: { onGallery: () => void }) {
   const { state, dispatch } = useBuilder();
 
-  // Autosave (debounced) through the external store.
+  // Autosave (debounced) through the external store: se guarda el ORIGEN
+  // (contenido base + traducciones), no la vista traducida.
   useEffect(() => {
-    const timer = window.setTimeout(() => writeSaved(state.spec), 300);
+    const timer = window.setTimeout(() => writeSaved(state.source), 300);
     return () => window.clearTimeout(timer);
-  }, [state.spec]);
+  }, [state.source]);
 
   // Undo / redo / replay shortcuts.
   useEffect(() => {
@@ -103,14 +104,14 @@ function EditorShell({ onGallery }: { onGallery: () => void }) {
     [dispatch],
   );
 
-  const handleExportJson = useCallback(() => downloadJson(state.spec), [state.spec]);
+  const handleExportJson = useCallback(() => downloadJson(state.source), [state.source]);
 
   const handleExportZip = useCallback(async () => {
     try {
       const response = await fetch('/api/export', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(state.spec),
+        body: JSON.stringify(state.source),
       });
 
       if (!response.ok) {
@@ -121,11 +122,11 @@ function EditorShell({ onGallery }: { onGallery: () => void }) {
       }
 
       const blob = await response.blob();
-      downloadBlob(blob, `${downloadSlug(state.spec.meta.name)}.zip`);
+      downloadBlob(blob, `${downloadSlug(state.source.meta.name)}.zip`);
     } catch {
       window.alert('Error de red al generar el ZIP. Inténtalo de nuevo.');
     }
-  }, [state.spec]);
+  }, [state.source]);
 
   return (
     <div className={s.builder}>
