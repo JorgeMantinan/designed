@@ -232,6 +232,38 @@ function DesignSettingsPanel() {
         </p>
       </PanelSection>
 
+      <PanelSection title="Estados (feedback)">
+        <ColorField
+          label="Éxito"
+          value={theme.states.success}
+          onCommit={(value) => {
+            if (typeof value !== 'string') return;
+            update((draft) => void (draft.theme.states.success = value));
+          }}
+        />
+        <ColorField
+          label="Aviso"
+          value={theme.states.warning}
+          onCommit={(value) => {
+            if (typeof value !== 'string') return;
+            update((draft) => void (draft.theme.states.warning = value));
+          }}
+        />
+        <ColorField
+          label="Error"
+          value={theme.states.error}
+          onCommit={(value) => {
+            if (typeof value !== 'string') return;
+            update((draft) => void (draft.theme.states.error = value));
+          }}
+        />
+        <p className={s.hint}>
+          Se emiten como <code>--color-success</code>, <code>--color-warning</code> y{' '}
+          <code>--color-error</code>: los usa el formulario (campo inválido, confirmación) y la
+          cuenta atrás expirada.
+        </p>
+      </PanelSection>
+
       <PanelSection title="Tipografía">
         <FontField
           label="Fuente de títulos"

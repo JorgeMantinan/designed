@@ -55,7 +55,7 @@
   padding: var(--space-sm, 0.5rem) var(--space-lg, 1.5rem);
   font-weight: 700;
   color: var(--color-text, inherit);
-  background-color: color-mix(in srgb, var(--color-accent, #fd79a8) 16%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-accent, #fd79a8) 45%, transparent);
+  background-color: color-mix(in srgb, var(--color-warning, #d97706) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 45%, transparent);
   border-radius: var(--radius-pill, 999px);
 }

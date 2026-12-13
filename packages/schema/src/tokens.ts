@@ -73,6 +73,17 @@ export const shadowSchema = z.object({
   lg: z.string().min(1).max(200).default('0 12px 32px rgb(0 0 0 / 0.14)'),
 });
 
+/**
+ * Semantic state colors: success / warning / error. Emitted as
+ * `--color-success|warning|error` and used by forms, alerts, countdown
+ * expiry and badges so every design ships a consistent feedback palette.
+ */
+export const statesSchema = z.object({
+  success: hexColorSchema.default('#16A34A'),
+  warning: hexColorSchema.default('#D97706'),
+  error: hexColorSchema.default('#DC2626'),
+});
+
 export const DEFAULT_TYPOGRAPHY = {
   headingFont: FONT_STACK,
   bodyFont: FONT_STACK,
@@ -106,6 +117,12 @@ export const DEFAULT_SHADOW = {
   lg: '0 12px 32px rgb(0 0 0 / 0.14)',
 } as const satisfies z.input<typeof shadowSchema>;
 
+export const DEFAULT_STATES = {
+  success: '#16A34A',
+  warning: '#D97706',
+  error: '#DC2626',
+} as const satisfies z.input<typeof statesSchema>;
+
 /** Global theme of a design. Only `palette` is mandatory. */
 export const themeSchema = z.object({
   palette: paletteSchema,
@@ -113,6 +130,7 @@ export const themeSchema = z.object({
   spacing: spacingSchema.default({ ...DEFAULT_SPACING }),
   radius: radiusSchema.default({ ...DEFAULT_RADIUS }),
   shadow: shadowSchema.default({ ...DEFAULT_SHADOW }),
+  states: statesSchema.default({ ...DEFAULT_STATES }),
 });
 
 export type PaletteSpec = z.infer<typeof paletteSchema>;
@@ -120,4 +138,5 @@ export type TypographySpec = z.infer<typeof typographySchema>;
 export type SpacingSpec = z.infer<typeof spacingSchema>;
 export type RadiusSpec = z.infer<typeof radiusSchema>;
 export type ShadowSpec = z.infer<typeof shadowSchema>;
+export type StatesSpec = z.infer<typeof statesSchema>;
 export type ThemeSpec = z.infer<typeof themeSchema>;

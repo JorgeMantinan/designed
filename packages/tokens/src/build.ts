@@ -66,7 +66,7 @@ function toRem(px: number, factor: number): string {
  * they are derived from the background with WCAG-aware contrast.
  */
 export function flattenTokens(theme: ThemeSpec): Record<string, string> {
-  const { palette, typography, spacing, radius, shadow } = theme;
+  const { palette, typography, spacing, radius, shadow, states } = theme;
   const derived = deriveTextColors(palette.background);
   const factor = SCALE_FACTORS[typography.scale];
   const base = typography.baseFontSizePx;
@@ -80,6 +80,10 @@ export function flattenTokens(theme: ThemeSpec): Record<string, string> {
     'color-primary': palette.primary,
     'color-secondary': palette.secondary,
     'color-accent': palette.accent,
+    // Semantic feedback colors (forms, alerts, badges).
+    'color-success': states.success,
+    'color-warning': states.warning,
+    'color-error': states.error,
     'color-background': palette.background,
     'color-surface': palette.surface,
     'color-text': palette.text ?? derived.text,

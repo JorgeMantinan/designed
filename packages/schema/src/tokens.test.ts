@@ -42,6 +42,10 @@ describe('themeSchema', () => {
     expect(theme.spacing.xs).toBe(4);
     expect(theme.radius.pill).toBe(999);
     expect(theme.shadow.lg).toContain('12px');
+    // Colores semánticos de estado con valores por defecto.
+    expect(theme.states.success).toBe('#16A34A');
+    expect(theme.states.warning).toBe('#D97706');
+    expect(theme.states.error).toBe('#DC2626');
   });
 
   it('permite sobreescribir tokens parciales', () => {
