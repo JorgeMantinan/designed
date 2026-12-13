@@ -4,7 +4,8 @@ import { BACKGROUND_EFFECTS } from '@designed/animations';
 import { Button } from '@designed/components';
 import { SECTION_KINDS } from '@designed/schema';
 import type { DesignSpec, ImageOverlayInput, NavItem } from '@designed/schema';
-import { useState } from 'react';
+import { toCssVariables } from '@designed/tokens';
+import { useMemo, useState } from 'react';
 
 import {
   createDefaultComponent,
@@ -150,7 +151,7 @@ function moveItem<T>(items: T[], index: number, delta: number): void {
 // ── Global: diseño visual + paletas ─────────────────────────────────────────
 
 function GlobalPanel() {
-  const [tab, setTab] = useState<'diseno' | 'paletas' | 'historial'>('diseno');
+  const [tab, setTab] = useState<'diseno' | 'paletas' | 'historial' | 'css'>('diseno');
 
   return (
     <>
@@ -176,11 +177,19 @@ function GlobalPanel() {
         >
           Historial
         </button>
+        <button
+          type="button"
+          className={tab === 'css' ? s.tabActive : s.tab}
+          onClick={() => setTab('css')}
+        >
+          CSS
+        </button>
       </div>
 
       {tab === 'diseno' && <DesignSettingsPanel />}
       {tab === 'paletas' && <PalettePanel />}
       {tab === 'historial' && <HistoryPanel />}
+      {tab === 'css' && <CssPanel />}
     </>
   );
 }
@@ -253,6 +262,56 @@ function HistoryPanel() {
       <p className={s.hint}>
         Cada cambio guarda una instantánea (hasta60 pasos). Haz clic en un paso para volver a él; el
         punto ● marca el estado actual.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Visor del CSS generado: bloque `:root` con las variables del tema actual,
+ * idéntico al que emite el export (`src/styles/tokens.scss`) y al que usa la
+ * preview en vivo. Copiable y descargable para pegarlo donde haga falta.
+ */
+function CssPanel() {
+  const { state } = useBuilder();
+  const css = useMemo(() => toCssVariables(state.spec.theme), [state.spec.theme]);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+
+  const copy = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(css);
+      setStatus('copied');
+    } catch {
+      setStatus('error');
+    }
+    window.setTimeout(() => setStatus('idle'), 1600);
+  };
+
+  const download = (): void => {
+    const url = URL.createObjectURL(new Blob([css], { type: 'text/css' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'tokens.css';
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  return (
+    <div className={s.cssPanel}>
+      <div className={s.historyActions}>
+        <button type="button" className={s.tab} onClick={() => void copy()}>
+          {status === 'copied' ? '✓ Copiado' : status === 'error' ? 'Copia manual' : 'Copiar CSS'}
+        </button>
+        <button type="button" className={s.tab} onClick={download}>
+          ⬇ Descargar tokens.css
+        </button>
+      </div>
+
+      <pre className={s.cssCode}>{css}</pre>
+
+      <p className={s.hint}>
+        Variables CSS del tema actual: es exactamente lo que se emite en el export (
+        <code>src/styles/tokens.scss</code>) y lo que aplica la preview en vivo.
       </p>
     </div>
   );

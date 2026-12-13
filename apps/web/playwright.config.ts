@@ -20,6 +20,8 @@ export default defineConfig({
     baseURL: 'http://localhost:3100',
     trace: 'on-first-retry',
     locale: 'es-ES',
+    // El visor de CSS copia al portapapeles: sin este permiso la API rechaza.
+    permissions: ['clipboard-read', 'clipboard-write'],
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

@@ -250,6 +250,27 @@ test('historial visual: pasos etiquetados y salto a cualquier estado', async ({ 
   await expect(page.getByRole('button', { name: /^Sección 7/ })).toBeVisible();
 });
 
+test('visor de CSS: variables del tema, copiar y descargar', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+  await page.getByRole('button', { name: /Diseño —/ }).click();
+
+  await page.getByRole('button', { name: 'CSS', exact: true }).click();
+
+  const code = page.locator('pre');
+  await expect(code).toContainText(':root {');
+  await expect(code).toContainText('--color-primary:');
+  // Los tokens nuevos de estado también se emiten.
+  await expect(code).toContainText('--color-success:');
+  await expect(code).toContainText('--space-md:');
+  await expect(code).toContainText('--font-heading:');
+
+  // Copiar (portapapeles) y descarga del fichero.
+  await page.getByRole('button', { name: 'Copiar CSS' }).click();
+  await expect(page.getByRole('button', { name: '✓ Copiado' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Descargar tokens.css/ })).toBeVisible();
+});
+
 test.describe('viewport de la preview', () => {
   // Ventana ancha para que quepan los768px del tablet dentro del editor.
   test.use({ viewport: { width: 1600, height: 900 } });
