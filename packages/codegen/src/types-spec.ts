@@ -370,6 +370,8 @@ export interface ThemeSpec {
   spacing?: Record<string, number>;
   radius?: Record<string, number>;
   shadow?: Record<string, string>;
+  /** Semantic state colors: --color-success / --color-warning / --color-error. */
+  states?: Record<string, string>;
 }
 
 export interface DesignSpec {
