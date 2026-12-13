@@ -45,6 +45,7 @@ const KEY_FILES = [
   'server/src/utils/errors.js',
   'src/main.tsx',
   'src/App.tsx',
+  'src/components/LangSwitcher.tsx',
   'src/design.ts',
   'src/vite-env.d.ts',
   'src/styles/tokens.ts',
@@ -390,6 +391,25 @@ describe('workspace (backend + PROMPT.md)', () => {
     const sw = contentOf(files, 'public/sw.js');
     expect(sw).toContain("'navigate'");
     expect(sw).toContain('caches.match');
+  });
+
+  it('con traducciones el App lleva el conmutador de idioma (y sin ellas, no)', async () => {
+    const translated: typeof parsedMultiPage = {
+      ...parsedMultiPage,
+      translations: { en: { 'hero-titulo': { text: 'Design without limits' } } },
+    };
+
+    const app = contentOf(await generateProject(translated), 'src/App.tsx');
+    expect(app).toContain('LangSwitcher');
+    expect(app).toContain('document.documentElement.lang');
+    expect(app).toContain('const LANGS = ["es","en"]');
+    expect(app).toContain('pageId={ROUTES[currentRoute()]}');
+
+    // Sin traducciones la app se queda en su forma mínima (sin react hooks).
+    const plain = contentOf(await generateProject(parsedMultiPage), 'src/App.tsx');
+    expect(plain).not.toContain('LangSwitcher');
+    expect(plain).not.toContain('useState');
+    expect(plain).toContain('<DesignRenderer spec={design} pageId=');
   });
 
   it('el export se puede publicar en GitHub Pages (subrutas)', async () => {

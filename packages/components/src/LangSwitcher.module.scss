@@ -1,0 +1,48 @@
+// Píldora fija de idioma del sitio exportado. Usa los tokens del diseño
+// (--color-*, --radius-*, --shadow-*) para respetar la paleta elegida.
+
+.switcher {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 50;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--color-text, #000000) 15%, transparent);
+  border-radius: var(--radius-pill, 999px);
+  box-shadow: var(--shadow-md, 0 4px 12px rgb(0 0 0 / 0.1));
+}
+
+.item,
+.active {
+  padding: 0.3rem 0.75rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted, #666666);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill, 999px);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.active {
+  color: var(--color-on-primary, #ffffff);
+  background: var(--color-primary, #6c5ce7);
+}
+
+.item:hover {
+  color: var(--color-primary-text, inherit);
+}
+
+.item:focus-visible,
+.active:focus-visible {
+  outline: 2px solid var(--color-primary, #6c5ce7);
+  outline-offset: 2px;
+}

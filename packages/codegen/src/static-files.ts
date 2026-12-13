@@ -206,7 +206,21 @@ self.addEventListener('fetch', (event) => {
 });
 `;
 
+/** Idiomas disponibles en el diseño: el base + los traducidos, sin duplicados. */
+function designLangs(spec: DesignSpec): string[] {
+  const base = spec.meta.baseLang ?? spec.meta.lang ?? 'es';
+  return [...new Set([base, ...Object.keys(spec.translations ?? {})])];
+}
+
 function appTsx(spec: DesignSpec): string {
+  const langs = designLangs(spec);
+
+  // Con traducciones la app gana un conmutador de idioma en caliente; sin
+  // ellas se emite la versión mínima de siempre (sin imports de react).
+  if (langs.length > 1) {
+    return appTsxI18n(spec, langs);
+  }
+
   // Single-page export: no router needed (keeps the generated app minimal).
   if (spec.pages.length === 0) {
     return `import { DesignRenderer } from './components/DesignRenderer';
@@ -243,6 +257,83 @@ function currentRoute(): string {
 
 export default function App() {
   return <DesignRenderer spec={design} pageId={ROUTES[currentRoute()]} />;
+}
+`;
+}
+
+/**
+ * App con conmutador de idioma (solo cuando hay traducciones): cambia
+ * `meta.lang` y el renderer deriva la vista con la tabla correspondiente;
+ * el `<html lang>` sigue el idioma activo.
+ */
+function appTsxI18n(spec: DesignSpec, langs: string[]): string {
+  const langConst = `/** Idiomas del sitio: el original y los traducidos. */\nconst LANGS = ${JSON.stringify(langs)} as const;\n`;
+  const hooks = `
+  const [lang, setLang] = useState<'es' | 'en'>(design.meta.lang ?? 'es');
+
+  // El <html lang> sigue al conmutador (SEO y lectores de pantalla).
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  // Cambiar de idioma solo sustituye meta.lang: el renderer aplica la
+  // tabla de traducciones correspondiente (la estructura no cambia).
+  const spec = useMemo(
+    () => (lang === design.meta.lang ? design : { ...design, meta: { ...design.meta, lang } }),
+    [lang],
+  );
+`;
+  const switcher = `      <LangSwitcher
+        langs={LANGS}
+        value={lang}
+        onChange={(next) => setLang(next as 'es' | 'en')}
+      />
+`;
+  const header = `import { useEffect, useMemo, useState } from 'react';
+
+import { DesignRenderer } from './components/DesignRenderer';
+import { LangSwitcher } from './components/LangSwitcher';
+import { design } from './design';
+
+${langConst}
+`;
+
+  if (spec.pages.length === 0) {
+    return `${header}
+export default function App() {${hooks}
+  return (
+    <>
+      <DesignRenderer spec={spec} />
+${switcher}    </>
+  );
+}
+`;
+  }
+
+  const routes = ['/', ...spec.pages.map((page) => page.path)]
+    .map((path) => {
+      const pageId = spec.pages.find((page) => page.path === path)?.id;
+      return `  '${path}': ${pageId === undefined ? 'undefined' : `'${pageId}'`},`;
+    })
+    .join('\n');
+
+  return `${header}
+const ROUTES: Record<string, string | undefined> = {
+${routes}
+};
+
+/** Ruta actual: la inyecta el HTML de cada página (window.__DSG_ROUTE__). */
+function currentRoute(): string {
+  const injected = (window as Window & { __DSG_ROUTE__?: string }).__DSG_ROUTE__;
+  return injected ?? '/';
+}
+
+export default function App() {${hooks}
+  return (
+    <>
+      <DesignRenderer spec={spec} pageId={ROUTES[currentRoute()]} />
+${switcher}    </>
+  );
 }
 `;
 }
@@ -528,6 +619,14 @@ sustituye \`icon.svg\` por \`icon-192.png\`/\`icon-512.png\` y actualiza el
 
 En cualquier otro hosting (Vercel, Netlify, tu servidor) no hace falta
 \`VITE_BASE\`: se publica en la raíz del dominio tal cual \`pnpm build\`.
+
+## 🌍 Idiomas
+
+Si el diseño tiene traducciones (\`design.translations\`), la app muestra un
+**conmutador ES/EN** abajo a la derecha: cambia \`meta.lang\` en caliente, el
+renderer aplica la tabla de traducciones correspondiente y el \`<html lang>\`
+sigue al idioma activo. Sin traducciones no aparece ningún conmutador y la
+app se queda en su forma mínima.
 
 ## 🎨 Personalización
 

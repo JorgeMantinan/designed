@@ -131,8 +131,9 @@ test('multi-página: starter con páginas y cambio entre ellas', async ({ page }
     preview(page).getByRole('heading', { name: 'Tu tienda, lista para vender' }),
   ).toBeVisible();
 
-  // Cambiar de página actualiza árbol y preview.
-  await page.getByRole('button', { name: /📄 Tienda/ }).click();
+  // Cambiar de página actualiza árbol y preview. Clic en la zona del texto:
+  // el centro exacto de la fila cae sobre los botones mini (✎ ⧉ ↑ ↓ ✕).
+  await page.getByRole('button', { name: /📄 Tienda/ }).click({ position: { x: 12, y: 12 } });
   await expect(page.getByText('Secciones · Tienda')).toBeVisible();
   await expect(
     preview(page).getByRole('heading', { name: 'Descubre nuestros productos' }),
@@ -158,7 +159,7 @@ test('multi-página: starter con páginas y cambio entre ellas', async ({ page }
 
   // Reordenar: subir «Galería» una posición (por encima de «Contacto»).
   const galeriaEntry = page.getByRole('button', { name: /Galería/ });
-  await galeriaEntry.getByTitle('↑').click();
+  await galeriaEntry.getByRole('button', { name: 'Mover arriba' }).click();
   const pageOrder = await page.getByRole('button').allTextContents();
   const galleryIndex = pageOrder.findIndex((text) => text.includes('/galeria'));
   const contactIndex = pageOrder.findIndex((text) => text.includes('/contacto'));
@@ -168,7 +169,7 @@ test('multi-página: starter con páginas y cambio entre ellas', async ({ page }
 
   // Eliminar la página (✕ del árbol) confirmando el diálogo.
   page.once('dialog', (dialog) => dialog.accept());
-  await galeriaEntry.getByTitle('✕').click();
+  await galeriaEntry.getByRole('button', { name: 'Eliminar página' }).click();
   await expect(page.getByRole('button', { name: /Galería/ })).toHaveCount(0);
 });
 
@@ -248,6 +249,47 @@ test('historial visual: pasos etiquetados y salto a cualquier estado', async ({ 
   // Clic en el paso más reciente → reaparecen las7 secciones.
   await rows.first().click();
   await expect(page.getByRole('button', { name: /^Sección 7/ })).toBeVisible();
+});
+
+test('duplicar sección selecciona la copia en el panel', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Duplicar la primera sección (hero) desde el árbol.
+  await page
+    .getByRole('button', { name: /^Sección 1/ })
+    .getByRole('button', { name: 'Duplicar sección' })
+    .click();
+
+  // La copia queda en la posición2 y seleccionada: el panel muestra su tipo.
+  await expect(page.getByText('Sección 2 · Hero')).toBeVisible();
+});
+
+test('árbol de páginas: renombrar y duplicar desde el árbol', async ({ page }) => {
+  await page.goto('/builder?start=ecommerce');
+
+  // La fila de la página Tienda (localizador por texto dentro del árbol).
+  const tienda = page.locator('[role="button"]', { hasText: '📄 Tienda' });
+  await expect(tienda).toBeVisible();
+
+  //1. Renombrar con el prompt del navegador.
+  page.once('dialog', (dialog) => dialog.accept('Catálogo'));
+  await tienda.getByRole('button', { name: 'Renombrar página' }).click();
+  const catalogo = page.locator('[role="button"]', { hasText: '📄 Catálogo' });
+  await expect(catalogo).toBeVisible();
+  await expect(catalogo).toContainText('/tienda');
+
+  //2. Duplicar: copia con ruta única (/tienda-2) que queda como página activa.
+  await catalogo.getByRole('button', { name: 'Duplicar página' }).click();
+  const copia = page.locator('[role="button"]', { hasText: 'Catálogo (copia)' });
+  await expect(copia).toBeVisible();
+  await expect(copia).toContainText('/tienda-2');
+  await expect(page.getByText('Secciones · Catálogo (copia)')).toBeVisible();
+
+  //3. El borrado pide confirmación y se cancela: la página sigue ahí.
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await copia.getByRole('button', { name: 'Eliminar página' }).click();
+  await expect(page.locator('[role="button"]', { hasText: 'Catálogo (copia)' })).toBeVisible();
 });
 
 test('i18n de contenido: traducir un título sin perder el original', async ({ page }) => {

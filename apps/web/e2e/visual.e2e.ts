@@ -99,6 +99,10 @@ function buildExportSpec() {
         ],
       },
     ],
+    // Traducciones: activan el conmutador de idioma del export (ES/EN).
+    translations: {
+      en: { 'hero-titulo': { text: 'Design without limits' } },
+    },
   });
   if (!result.success) throw new Error(result.errors.join('\n'));
   return result.data;
@@ -152,6 +156,18 @@ test.describe('export visual', () => {
       await expect(page.getByRole('contentinfo')).toBeVisible();
       await expect(page.getByText('¿El código es mío?')).toBeVisible();
       await page.screenshot({ path: 'test-results/export-portada.png', fullPage: true });
+
+      // Conmutador de idioma (el diseño tiene traducciones): EN traduce el
+      // título y actualiza el <html lang>; ES vuelve al contenido original.
+      await expect(page.getByRole('button', { name: 'EN', exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'EN', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Design without limits' })).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      await page.screenshot({ path: 'test-results/export-portada-en.png', fullPage: true });
+
+      await page.getByRole('button', { name: 'ES', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Diseña tu web sin límites' })).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 
       //4. Página multipágina con su HTML (title + contenido propios).
       await page.goto(`http://localhost:${PREVIEW_PORT}/tienda/`);

@@ -7,7 +7,7 @@ import { cx } from '@designed/components';
 import type { ComponentSpec } from '@designed/schema';
 
 import { reassignIds } from '../lib/fields';
-import { activeSections, sectionsOwner } from '../lib/pages';
+import { activeSections, sectionsOwner, uniquePagePath } from '../lib/pages';
 import { PAGE_PRESETS, createPageFromPreset } from '../lib/page-presets';
 import { useBuilder } from '../lib/store';
 import type { Selection } from '../lib/store';
@@ -94,7 +94,12 @@ export function LayersTree() {
     });
   };
 
-  const rowButton = (label: string, onClick: () => void, danger = false): ReactNode => (
+  const rowButton = (
+    label: string,
+    onClick: () => void,
+    danger = false,
+    ariaLabel?: string,
+  ): ReactNode => (
     <button
       type="button"
       className={danger ? s.treeMiniDanger : s.treeMini}
@@ -102,7 +107,8 @@ export function LayersTree() {
         event.stopPropagation();
         onClick();
       }}
-      title={label}
+      title={ariaLabel ?? label}
+      aria-label={ariaLabel}
     >
       {label}
     </button>
@@ -127,24 +133,26 @@ export function LayersTree() {
 
   /** Copies a section (with fresh ids) right after the original. */
   const duplicateSection = (id: string): void => {
-    let clonedId: string | null = null;
+    // Los ids se generan ANTES del dispatch: el reducer de useReducer no corre
+    // sincrónicamente, así que nada escrito dentro de mutate es legible fuera.
+    const owner = sectionsOwner(spec, id);
+    const index = owner?.findIndex((section) => section.id === id) ?? -1;
+    const source = owner?.[index];
+    if (!source) return;
+    const clone = structuredClone(source);
+    // Regenera todos los ids: parseDesignSpec exige unicidad global.
+    reassignIds(clone);
+
     dispatch({
       type: 'update',
       label: 'Duplicar sección',
       mutate: (draft) => {
-        const sections = sectionsOwner(draft, id);
-        if (!sections) return;
-        const index = sections.findIndex((section) => section.id === id);
-        const source = sections[index];
-        if (!source) return;
-        const clone = structuredClone(source);
-        // Regenera todos los ids: parseDesignSpec exige unicidad global.
-        reassignIds(clone);
-        clonedId = clone.id;
-        sections.splice(index + 1, 0, clone);
+        const list = sectionsOwner(draft, id);
+        const target = list?.findIndex((section) => section.id === id) ?? -1;
+        if (list && target >= 0) list.splice(target + 1, 0, clone);
       },
     });
-    if (clonedId) select({ kind: 'section', id: clonedId });
+    select({ kind: 'section', id: clone.id });
   };
 
   const [showPresets, setShowPresets] = useState(false);
@@ -204,6 +212,51 @@ export function LayersTree() {
     // Si era la página activa, volvemos a la portada.
     if (state.activePageId === id) dispatch({ type: 'page', pageId: null });
     else if (selection.kind === 'page' && selection.id === id) select({ kind: 'global' });
+  };
+
+  /** Renombra una página desde el árbol (prompt con el nombre actual). */
+  const renamePage = (id: string): void => {
+    const current = spec.pages.find((page) => page.id === id);
+    if (!current) return;
+    const answer = window.prompt('Nuevo nombre de la página', current.name);
+    if (answer === null) return;
+    const name = answer.trim().slice(0, 60);
+    if (!name || name === current.name) return;
+    dispatch({
+      type: 'update',
+      label: 'Renombrar página',
+      mutate: (draft) => {
+        const page = draft.pages.find((item) => item.id === id);
+        if (page) page.name = name;
+      },
+    });
+  };
+
+  /** Copia una página con ids nuevos y ruta que no choca (y la activa). */
+  const duplicatePage = (id: string): void => {
+    // Ids y ruta calculados ANTES del dispatch (el reducer corre al render).
+    const index = spec.pages.findIndex((page) => page.id === id);
+    const source = spec.pages[index];
+    if (!source) return;
+    const clone = structuredClone(source);
+    // Regenera todos los ids: parseDesignSpec exige unicidad global.
+    reassignIds(clone);
+    clone.path = uniquePagePath(
+      clone.path,
+      spec.pages.map((page) => page.path),
+    );
+    // slice(0,60) en unidades UTF-16: lo mismo que cuenta z.string().max(60).
+    clone.name = `${clone.name} (copia)`.slice(0, 60);
+
+    dispatch({
+      type: 'update',
+      label: 'Duplicar página',
+      mutate: (draft) => {
+        const target = draft.pages.findIndex((page) => page.id === id);
+        if (target >= 0) draft.pages.splice(target + 1, 0, clone);
+      },
+    });
+    dispatch({ type: 'page', pageId: clone.id });
   };
 
   // ── Drag & drop (progresivo: los botones ↑↓ siguen siendo el camino
@@ -290,6 +343,9 @@ export function LayersTree() {
               key={page.id}
               role="button"
               tabIndex={0}
+              // Nombre limpio para lectores de pantalla: sin incluir los
+              // botones mini que contiene la fila.
+              aria-label={`📄 ${page.name} ${page.path}`}
               className={itemClass(pageSelected, page.id)}
               title={`${page.name} — ${page.path}`}
               onClick={goToPage}
@@ -302,9 +358,11 @@ export function LayersTree() {
                 📄 {page.name} <span className={s.treeGroupLabel}>{page.path}</span>
               </span>
               <span className={s.treeMiniRow}>
-                {rowButton('↑', () => movePage(index, -1))}
-                {rowButton('↓', () => movePage(index, 1))}
-                {rowButton('✕', () => removePage(page.id), true)}
+                {rowButton('✎', () => renamePage(page.id), false, 'Renombrar página')}
+                {rowButton('⧉', () => duplicatePage(page.id), false, 'Duplicar página')}
+                {rowButton('↑', () => movePage(index, -1), false, 'Mover arriba')}
+                {rowButton('↓', () => movePage(index, 1), false, 'Mover abajo')}
+                {rowButton('✕', () => removePage(page.id), true, 'Eliminar página')}
               </span>
             </div>
           );
@@ -355,6 +413,8 @@ export function LayersTree() {
               <div
                 role="button"
                 tabIndex={0}
+                // Nombre limpio: la fila contiene botones mini con aria-label.
+                aria-label={`Sección ${index + 1}`}
                 className={itemClass(sectionSelected, section.id)}
                 onClick={() => select({ kind: 'section', id: section.id })}
                 onKeyDown={(event) => {
@@ -364,10 +424,10 @@ export function LayersTree() {
               >
                 <span title={section.id}>Sección {index + 1}</span>
                 <span className={s.treeMiniRow}>
-                  {rowButton('↑', () => moveSection(index, -1))}
-                  {rowButton('↓', () => moveSection(index, 1))}
-                  {rowButton('⧉', () => duplicateSection(section.id))}
-                  {rowButton('✕', () => removeSection(section.id), true)}
+                  {rowButton('↑', () => moveSection(index, -1), false, 'Mover arriba')}
+                  {rowButton('↓', () => moveSection(index, 1), false, 'Mover abajo')}
+                  {rowButton('⧉', () => duplicateSection(section.id), false, 'Duplicar sección')}
+                  {rowButton('✕', () => removeSection(section.id), true, 'Eliminar sección')}
                 </span>
               </div>
 

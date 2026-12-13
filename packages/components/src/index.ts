@@ -32,6 +32,8 @@ export { Icon, ICON_NAMES } from './icons';
 export type { IconProps } from './icons';
 export { backgroundToStyle } from './background-style';
 export { applyTranslations, syncViewIntoSource, TRANSLATABLE_FIELDS } from './translations';
+export { LangSwitcher } from './LangSwitcher';
+export type { LangSwitcherProps } from './LangSwitcher';
 export { DesignLangProvider, useDesignLang } from './lang';
 export type { DesignLang } from './lang';
 
