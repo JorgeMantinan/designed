@@ -86,9 +86,10 @@ export function LayersTree() {
   const select = (target: Selection): void => dispatch({ type: 'select', selection: target });
 
   /** Mutates the section list of the ACTIVE page (home = spec root). */
-  const mutateSections = (mutate: (list: typeof sections) => void): void => {
+  const mutateSections = (mutate: (list: typeof sections) => void, label = 'Secciones'): void => {
     dispatch({
       type: 'update',
+      label,
       mutate: (draft) => mutate(activeSections(draft, state.activePageId)),
     });
   };
@@ -113,14 +114,14 @@ export function LayersTree() {
       if (target < 0 || target >= list.length) return;
       const [moved] = list.splice(index, 1);
       if (moved) list.splice(target, 0, moved);
-    });
+    }, 'Reordenar sección');
   };
 
   const removeSection = (id: string): void => {
     mutateSections((list) => {
       const index = list.findIndex((section) => section.id === id);
       if (index >= 0) list.splice(index, 1);
-    });
+    }, 'Eliminar sección');
     if (selection.kind === 'section' && selection.id === id) select({ kind: 'global' });
   };
 
@@ -129,6 +130,7 @@ export function LayersTree() {
     let clonedId: string | null = null;
     dispatch({
       type: 'update',
+      label: 'Duplicar sección',
       mutate: (draft) => {
         const sections = sectionsOwner(draft, id);
         if (!sections) return;
@@ -154,7 +156,7 @@ export function LayersTree() {
     if (!section) return;
     mutateSections((list) => {
       list.push(section as (typeof list)[number]);
-    });
+    }, 'Añadir sección');
     select({ kind: 'section', id: section.id });
     setShowPresets(false);
   };
@@ -168,6 +170,7 @@ export function LayersTree() {
     if (!page) return;
     dispatch({
       type: 'update',
+      label: 'Añadir página',
       mutate: (draft) => {
         draft.pages.push(page as (typeof draft.pages)[number]);
       },
@@ -179,6 +182,7 @@ export function LayersTree() {
   const movePage = (index: number, delta: number): void => {
     dispatch({
       type: 'update',
+      label: 'Mover página',
       mutate: (draft) => {
         const target = index + delta;
         if (target < 0 || target >= draft.pages.length) return;
@@ -192,6 +196,7 @@ export function LayersTree() {
     if (!window.confirm('¿Eliminar esta página? Sus secciones se perderán.')) return;
     dispatch({
       type: 'update',
+      label: 'Eliminar página',
       mutate: (draft) => {
         draft.pages = draft.pages.filter((page) => page.id !== id);
       },
@@ -238,10 +243,11 @@ export function LayersTree() {
         if (moved) items.splice(to, 0, moved);
       };
 
-      if (list === 'sections') mutateSections((sections) => apply(sections));
+      if (list === 'sections') mutateSections((sections) => apply(sections), 'Reordenar secciones');
       else
         dispatch({
           type: 'update',
+          label: 'Reordenar páginas',
           mutate: (draft) => apply(draft.pages),
         });
     },

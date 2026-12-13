@@ -34,7 +34,11 @@ export function TopBar({ onGallery, onImport, onExportJson, onExportZip }: TopBa
           placeholder="Nombre del diseño"
           onCommit={(value) => {
             if (typeof value !== 'string' || value.length === 0) return;
-            dispatch({ type: 'update', mutate: (draft) => void (draft.meta.name = value) });
+            dispatch({
+              type: 'update',
+              label: 'Nombre del diseño',
+              mutate: (draft) => void (draft.meta.name = value),
+            });
           }}
         />
       </div>

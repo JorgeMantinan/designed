@@ -122,9 +122,10 @@ export function PropertiesPanel() {
   }
 }
 
-function useUpdate(): (mutate: (draft: DesignSpec) => void) => void {
+function useUpdate(label = 'Cambio'): (mutate: (draft: DesignSpec) => void) => void {
   const { dispatch } = useBuilder();
-  return (mutate) => dispatch({ type: 'update', mutate });
+  // El `label` alimenta el panel de Historial (qué se cambió en cada paso).
+  return (mutate) => dispatch({ type: 'update', mutate, label });
 }
 
 function findSection(draft: DesignSpec, id: string): SectionDraft | undefined {
@@ -149,7 +150,7 @@ function moveItem<T>(items: T[], index: number, delta: number): void {
 // ── Global: diseño visual + paletas ─────────────────────────────────────────
 
 function GlobalPanel() {
-  const [tab, setTab] = useState<'diseno' | 'paletas'>('diseno');
+  const [tab, setTab] = useState<'diseno' | 'paletas' | 'historial'>('diseno');
 
   return (
     <>
@@ -168,16 +169,98 @@ function GlobalPanel() {
         >
           Paletas
         </button>
+        <button
+          type="button"
+          className={tab === 'historial' ? s.tabActive : s.tab}
+          onClick={() => setTab('historial')}
+        >
+          Historial
+        </button>
       </div>
 
-      {tab === 'diseno' ? <DesignSettingsPanel /> : <PalettePanel />}
+      {tab === 'diseno' && <DesignSettingsPanel />}
+      {tab === 'paletas' && <PalettePanel />}
+      {tab === 'historial' && <HistoryPanel />}
     </>
+  );
+}
+
+/**
+ * Historial visual: cada paso del deshacer con la etiqueta de lo que cambió
+ * (fecha/hora incluida) y salto directo a cualquier estado con un clic.
+ */
+function HistoryPanel() {
+  const { state, dispatch } = useBuilder();
+  // Línea temporal completa: pasos ya hechos + estado actual + rama futura
+  // (así los pasos "deshechos" siguen visibles y se puede re-saltar a ellos).
+  const timeline = [
+    ...state.past,
+    { spec: state.spec, label: state.label, at: state.labelAt },
+    ...state.future,
+  ];
+  const current = state.past.length;
+
+  return (
+    <div className={s.history}>
+      <div className={s.historyActions}>
+        <button
+          type="button"
+          className={s.tab}
+          disabled={current === 0}
+          onClick={() => dispatch({ type: 'undo' })}
+        >
+          ↩ Deshacer
+        </button>
+        <button
+          type="button"
+          className={s.tab}
+          disabled={current >= timeline.length - 1}
+          onClick={() => dispatch({ type: 'redo' })}
+        >
+          ↪ Rehacer
+        </button>
+      </div>
+
+      <ol className={s.historyList}>
+        {timeline
+          .map((entry, index) => ({ ...entry, index }))
+          .reverse()
+          .map((entry) => (
+            <li key={entry.index}>
+              <button
+                type="button"
+                className={
+                  entry.index === current
+                    ? s.historyCurrent
+                    : entry.index > current
+                      ? s.historyFuture
+                      : s.historyItem
+                }
+                onClick={() => dispatch({ type: 'jump', index: entry.index })}
+              >
+                <span className={s.historyLabel}>
+                  {entry.index === current ? '● ' : ''}
+                  {entry.label}
+                </span>
+                <time className={s.historyTime} dateTime={new Date(entry.at).toISOString()}>
+                  {new Date(entry.at).toLocaleTimeString('es-ES')}
+                </time>
+              </button>
+            </li>
+          ))}
+      </ol>
+
+      <p className={s.hint}>
+        Cada cambio guarda una instantánea (hasta60 pasos). Haz clic en un paso para volver a él; el
+        punto ● marca el estado actual.
+      </p>
+    </div>
   );
 }
 
 function DesignSettingsPanel() {
   const { state } = useBuilder();
-  const update = useUpdate();
+  const update = useUpdate('Ajustes del diseño');
   const [shadowLevel, setShadowLevel] = useState<'sm' | 'md' | 'lg'>('md');
   const theme = state.spec.theme;
   const typo = theme.typography;
@@ -434,7 +517,7 @@ function DesignSettingsPanel() {
 
 function HeaderForm() {
   const { state } = useBuilder();
-  const update = useUpdate();
+  const update = useUpdate('Menú superior');
   const header = state.spec.header;
   const palette = state.spec.theme.palette;
 
@@ -766,7 +849,7 @@ function HeaderForm() {
 
 function FooterForm() {
   const { state } = useBuilder();
-  const update = useUpdate();
+  const update = useUpdate('Pie de página');
   const footer = state.spec.footer;
 
   return (
@@ -846,7 +929,7 @@ function FooterForm() {
 
 function PageForm({ pageId }: { pageId: string }) {
   const { state, dispatch } = useBuilder();
-  const update = useUpdate();
+  const update = useUpdate('Página');
   const page = state.spec.pages.find((item) => item.id === pageId);
 
   if (!page) return null;
@@ -942,7 +1025,7 @@ function PageForm({ pageId }: { pageId: string }) {
 
 function SectionForm({ sectionId }: { sectionId: string }) {
   const { state, dispatch } = useBuilder();
-  const update = useUpdate();
+  const update = useUpdate('Sección');
   const section = findSection(state.spec, sectionId);
   const owner = sectionsOwner(state.spec, sectionId);
   const sectionNumber = (owner?.findIndex((item) => item.id === sectionId) ?? -1) + 1;
@@ -1618,7 +1701,7 @@ function OverlayFields({
 
 function RowForm({ sectionId, rowId }: { sectionId: string; rowId: string }) {
   const { state, dispatch } = useBuilder();
-  const update = useUpdate();
+  const update = useUpdate('Fila');
   const section = findSection(state.spec, sectionId);
   const row = section?.rows.find((item) => item.id === rowId);
 
@@ -1736,7 +1819,7 @@ function RowForm({ sectionId, rowId }: { sectionId: string; rowId: string }) {
 
 function ColumnForm({ sectionId, columnId }: { sectionId: string; columnId: string }) {
   const { state, dispatch } = useBuilder();
-  const update = useUpdate();
+  const update = useUpdate('Columna');
   const section = findSection(state.spec, sectionId);
   const row = section?.rows.find((item) => item.columns.some((c) => c.id === columnId));
   const column = row?.columns.find((item) => item.id === columnId);
@@ -1864,7 +1947,7 @@ function ColumnForm({ sectionId, columnId }: { sectionId: string; columnId: stri
 
 function ComponentForm({ sectionId, componentId }: { sectionId: string; componentId: string }) {
   const { state, dispatch } = useBuilder();
-  const update = useUpdate();
+  const update = useUpdate('Componente');
 
   const column = findSection(state.spec, sectionId)
     ?.rows.flatMap((item) => item.columns)

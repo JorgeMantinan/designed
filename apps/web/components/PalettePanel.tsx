@@ -71,6 +71,7 @@ export function PalettePanel() {
   const applyPalette = (item: Palette): void => {
     dispatch({
       type: 'update',
+      label: 'Aplicar paleta',
       mutate: (draft) => {
         draft.theme.palette = { ...item.colors };
       },
@@ -83,6 +84,7 @@ export function PalettePanel() {
       if (typeof value !== 'string') return;
       dispatch({
         type: 'update',
+        label: 'Color de la paleta',
         mutate: (draft) => {
           draft.theme.palette[role] = value;
           // Text overrides may clash with a new background: drop them so the

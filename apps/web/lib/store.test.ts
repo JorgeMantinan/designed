@@ -153,6 +153,48 @@ describe('builderReducer', () => {
     expect(branched.spec.meta.name).toBe('Otra rama');
   });
 
+  it('las entradas del historial llevan etiqueta y el salto funciona', () => {
+    state = createInitialState(spec);
+    const step1 = builderReducer(state, {
+      type: 'update',
+      label: 'Añadir sección',
+      mutate: (draft) => void (draft.meta.name = 'Uno'),
+    });
+    const step2 = builderReducer(step1, {
+      type: 'update',
+      label: 'Sección',
+      mutate: (draft) => void (draft.meta.name = 'Dos'),
+    });
+
+    // Etiqueta del paso actual + etiquetas de los pasos anteriores.
+    expect(step2.label).toBe('Sección');
+    expect(step2.past.map((entry) => entry.label)).toEqual(['Estado inicial', 'Añadir sección']);
+    // Sin etiqueta explícita se usa un genérico.
+    const generic = builderReducer(step2, {
+      type: 'update',
+      mutate: (draft) => void (draft.meta.name = 'Tres'),
+    });
+    expect(generic.label).toBe('Cambio');
+
+    // Salto al principio (índice0): estado inicial, sin pasos previos y con
+    // la rama futura conservada (los pasos deshechos siguen en el panel).
+    const jumped = builderReducer(step2, { type: 'jump', index: 0 });
+    expect(jumped.spec.meta.name).toBe('Landing clásica');
+    expect(jumped.label).toBe('Estado inicial');
+    expect(jumped.past).toHaveLength(0);
+    expect(jumped.future).toHaveLength(2);
+
+    // Salto al final: recupera el último estado y su etiqueta.
+    const back = builderReducer(jumped, { type: 'jump', index: 2 });
+    expect(back.spec.meta.name).toBe('Dos');
+    expect(back.label).toBe('Sección');
+    expect(back.future).toHaveLength(0);
+
+    // �ndices fuera de rango se recortan (no-op hacia atrás).
+    expect(builderReducer(step2, { type: 'jump', index: 99 })).toBe(step2);
+    expect(builderReducer(step2, { type: 'jump', index: -5 })).not.toBe(step2);
+  });
+
   it('select y replay actualizan sin tocar el spec', () => {
     state = createInitialState(spec);
     const selected = builderReducer(state, {

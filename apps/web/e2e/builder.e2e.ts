@@ -219,6 +219,37 @@ test('drag & drop reordena secciones en el árbol', async ({ page }) => {
   await expect(page.getByText('Sección 3 · Hero')).toBeVisible();
 });
 
+test('historial visual: pasos etiquetados y salto a cualquier estado', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Dos cambios seguidos desde el catálogo de secciones.
+  for (const _step of [1, 2]) {
+    await page.getByRole('button', { name: /Añadir sección/ }).click();
+    await page.getByRole('button', { name: /Sección simple/ }).click();
+  }
+  await expect(page.getByRole('button', { name: /^Sección 7/ })).toBeVisible();
+
+  // Seleccionar el diseño global para ver el panel con las pestañas.
+  await page.getByRole('button', { name: /Diseño —/ }).click();
+
+  // La pestaña Historial lista cada paso con su etiqueta y hora.
+  await page.getByRole('button', { name: 'Historial', exact: true }).click();
+  const rows = page.locator('ol').filter({ hasText: 'Estado inicial' }).getByRole('button');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText('Añadir sección');
+  await expect(rows.first()).toContainText('●'); // estado actual
+
+  // Clic en el paso más antiguo → volvemos al diseño original (5 secciones).
+  await rows.last().click();
+  await expect(page.getByRole('button', { name: /^Sección 7/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Sección 5/ })).toBeVisible();
+
+  // Clic en el paso más reciente → reaparecen las7 secciones.
+  await rows.first().click();
+  await expect(page.getByRole('button', { name: /^Sección 7/ })).toBeVisible();
+});
+
 test.describe('viewport de la preview', () => {
   // Ventana ancha para que quepan los768px del tablet dentro del editor.
   test.use({ viewport: { width: 1600, height: 900 } });

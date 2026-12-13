@@ -469,6 +469,82 @@
   border-color: rgb(108 92 231 / 45%);
 }
 
+// ── Historial visual (pestaña "Historial" del panel global) ─────────────────
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+}
+
+.historyActions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.tab:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 22rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.historyItem,
+.historyCurrent {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--ui-text);
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.historyItem:hover {
+  background: var(--ui-accent-soft);
+  border-color: var(--ui-border);
+}
+
+.historyCurrent {
+  font-weight: 700;
+  background: var(--ui-accent-soft);
+  border-color: rgb(108 92 231 / 45%);
+}
+
+// Pasos "deshechos" (rama futura): visibles pero atenuados.
+.historyFuture {
+  opacity: 0.55;
+}
+
+.historyLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historyTime {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  color: var(--ui-muted);
+}
+
 // ── Controles visuales (sliders, presets, swatches) ─────────────────────────
 
 .fieldLabelRow {

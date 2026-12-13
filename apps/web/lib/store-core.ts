@@ -20,10 +20,22 @@ export type Selection =
   | { kind: 'column'; sectionId: string; id: string }
   | { kind: 'component'; sectionId: string; id: string };
 
+/** One snapshot of the history with the human label of what produced it. */
+export interface HistoryEntry {
+  spec: DesignSpec;
+  /** e.g. 'Añadir sección', 'Sección' — shown in the history panel. */
+  label: string;
+  /** Epoch ms when the entry was created. */
+  at: number;
+}
+
 export interface BuilderState {
   spec: DesignSpec;
-  past: DesignSpec[];
-  future: DesignSpec[];
+  /** Label (and timestamp) of the action that produced the current spec. */
+  label: string;
+  labelAt: number;
+  past: HistoryEntry[];
+  future: HistoryEntry[];
   selection: Selection;
   /** Page being edited (null = home, the spec root). */
   activePageId: string | null;
@@ -33,9 +45,11 @@ export interface BuilderState {
 
 export type BuilderAction =
   | { type: 'load'; spec: DesignSpec }
-  | { type: 'update'; mutate: (draft: DesignSpec) => void }
+  | { type: 'update'; mutate: (draft: DesignSpec) => void; label?: string }
   | { type: 'undo' }
   | { type: 'redo' }
+  /** Jump to a history index (0 = oldest, past.length = current state). */
+  | { type: 'jump'; index: number }
   | { type: 'select'; selection: Selection }
   | { type: 'page'; pageId: string | null }
   | { type: 'replay' };
@@ -45,6 +59,8 @@ const HISTORY_LIMIT = 60;
 export function createInitialState(spec: DesignSpec): BuilderState {
   return {
     spec,
+    label: 'Estado inicial',
+    labelAt: Date.now(),
     past: [],
     future: [],
     selection: { kind: 'global' },
@@ -78,7 +94,12 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
       return withClampedPage({
         ...state,
         spec: parsed.data,
-        past: [...state.past.slice(-(HISTORY_LIMIT - 1)), state.spec],
+        label: action.label ?? 'Cambio',
+        labelAt: Date.now(),
+        past: [
+          ...state.past.slice(-(HISTORY_LIMIT - 1)),
+          { spec: state.spec, label: state.label, at: state.labelAt },
+        ],
         future: [],
       });
     }
@@ -88,9 +109,14 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
       if (!previous) return state;
       return withClampedPage({
         ...state,
-        spec: previous,
+        spec: previous.spec,
+        label: previous.label,
+        labelAt: previous.at,
         past: state.past.slice(0, -1),
-        future: [state.spec, ...state.future].slice(0, HISTORY_LIMIT),
+        future: [
+          { spec: state.spec, label: state.label, at: state.labelAt },
+          ...state.future,
+        ].slice(0, HISTORY_LIMIT),
       });
     }
 
@@ -99,10 +125,35 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
       if (!next) return state;
       return withClampedPage({
         ...state,
-        spec: next,
-        past: [...state.past.slice(-(HISTORY_LIMIT - 1)), state.spec],
+        spec: next.spec,
+        label: next.label,
+        labelAt: next.at,
+        past: [
+          ...state.past.slice(-(HISTORY_LIMIT - 1)),
+          { spec: state.spec, label: state.label, at: state.labelAt },
+        ],
         future: state.future.slice(1),
       });
+    }
+
+    case 'jump': {
+      // Clicking an entry of the history panel walks undo/redo until the
+      // timeline pointer lands on that index (0 = oldest, past.length =
+      // current state, beyond that = the redo branch).
+      const total = state.past.length + 1 + state.future.length;
+      const target = Math.max(0, Math.min(action.index, total - 1));
+      let next = state;
+      while (next.past.length > target) {
+        const stepped = builderReducer(next, { type: 'undo' });
+        if (stepped === next) break;
+        next = stepped;
+      }
+      while (next.past.length < target) {
+        const stepped = builderReducer(next, { type: 'redo' });
+        if (stepped === next) break;
+        next = stepped;
+      }
+      return next;
     }
 
     case 'select':
