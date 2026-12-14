@@ -4,7 +4,12 @@ import type { DesignSpec } from '@designed/schema';
 import { exampleDesignSpec } from '@designed/schema/fixtures';
 
 import { mustParse } from './test-helpers';
-import { applyTranslations, collectTranslatable, syncViewIntoSource } from './translations';
+import {
+  applyTranslations,
+  collectTranslatable,
+  setNodeText,
+  syncViewIntoSource,
+} from './translations';
 
 function findComponent(spec: DesignSpec, id: string) {
   for (const section of spec.sections) {
@@ -189,5 +194,22 @@ describe('collectTranslatable', () => {
     const hero = collectTranslatable(translated).find((entry) => entry.owner === 'hero-titulo');
     expect(hero?.base).toBe(original);
     expect(hero?.current).toBe('Hello world');
+  });
+});
+
+describe('setNodeText', () => {
+  it('escribe un texto en el nodo dueño y ruta indicados', () => {
+    const source = base();
+
+    expect(setNodeText(source, 'hero-titulo', 'text', 'Hola')).toBe(true);
+    expect((findComponent(source, 'hero-titulo') as { text: string }).text).toBe('Hola');
+
+    // Rutas indexadas en listas sin id propio.
+    expect(setNodeText(source, 'faq-lista', 'items.0.question', '¿Por qué?')).toBe(true);
+    const faq = findComponent(source, 'faq-lista') as { items: Array<{ question: string }> };
+    expect(faq.items[0]?.question).toBe('¿Por qué?');
+
+    // Owner inexistente → false y sin cambios.
+    expect(setNodeText(source, 'no-existe', 'text', 'X')).toBe(false);
   });
 });

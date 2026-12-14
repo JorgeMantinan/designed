@@ -594,6 +594,14 @@
   border-left: 2px solid var(--ui-border);
 }
 
+// Estado de error de la traducción con IA (clave no configurada, etc.).
+.aiError {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-error, #dc2626);
+}
+
 .historyLabel {
   overflow: hidden;
   text-overflow: ellipsis;

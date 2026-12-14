@@ -94,3 +94,25 @@ test('export: valida tamaño y devuelve errores estructurados', async ({ request
   expect(Array.isArray(body.errors)).toBe(true);
   expect(body.errors.length).toBeGreaterThan(0);
 });
+
+test('api/translate: valida la entrada y responde503 sin clave', async ({ request }) => {
+  // La validación va ANTES de la configuración: cuerpo inválido →400.
+  const invalid = await request.post('/api/translate', {
+    data: { source: 'es', target: 'en' },
+  });
+  expect(invalid.status()).toBe(400);
+  const invalidBody = (await invalid.json()) as { errors: string[] };
+  expect(invalidBody.errors[0]).toContain('texts');
+
+  // Forma válida: si el entorno no tiene TRANSLATE_API_KEY →503 con guía.
+  const valid = await request.post('/api/translate', {
+    data: { source: 'es', target: 'en', texts: [{ key: 'saludo', text: 'Hola' }] },
+  });
+  if (valid.status() === 503) {
+    const validBody = (await valid.json()) as { errors: string[] };
+    expect(validBody.errors[0]).toContain('TRANSLATE_API_KEY');
+  } else {
+    // Con clave configurada el endpoint debe poder hablar con el proveedor.
+    expect([200, 502]).toContain(valid.status());
+  }
+});

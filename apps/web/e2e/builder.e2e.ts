@@ -359,6 +359,21 @@ test('i18n de contenido: traducir un título sin perder el original', async ({ p
   await expect(preview(page).getByRole('heading', { name: translated })).toBeVisible();
 });
 
+test('traducción con IA: avisa cuando no está configurada', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+  await page.getByRole('button', { name: /Diseño —/ }).click();
+  await page.getByRole('combobox', { name: 'Idioma del sitio' }).selectOption('en');
+
+  await page.getByRole('button', { name: 'Traducir', exact: true }).click();
+  const aiButton = page.getByRole('button', { name: /Traducir \d+ pendientes con IA/ });
+  await expect(aiButton).toBeVisible();
+
+  // Sin TRANSLATE_API_KEY en el entorno: mensaje de configuración claro.
+  await aiButton.click();
+  await expect(page.getByText(/TRANSLATE_API_KEY/)).toBeVisible();
+});
+
 test('visor de CSS: variables del tema, copiar y descargar', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();

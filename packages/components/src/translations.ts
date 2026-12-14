@@ -237,6 +237,23 @@ function collectStrings(
 }
 
 /**
+ * Writes a translated text at `owner` + `path` (used to apply machine
+ * translations to the view; the reducer's sync stores it as a translation).
+ */
+export function setNodeText(spec: DesignSpec, owner: string, path: string, value: string): boolean {
+  let applied = false;
+  walkOwners(
+    spec,
+    (key, node) => {
+      if (!applied && key === owner) applied = setAtPath(node, path.split('.'), value);
+    },
+    undefined,
+    true,
+  );
+  return applied;
+}
+
+/**
  * Sincroniza la vista (lo que el usuario ve y edita) sobre el origen:
  * textos → tabla de traducciones (o al origen si es el idioma base);
  * todo lo demás → origen (compartido). Muta `source`.

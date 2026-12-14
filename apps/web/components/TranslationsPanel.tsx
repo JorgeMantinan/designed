@@ -1,8 +1,9 @@
 'use client';
 
-import { collectTranslatable } from '@designed/components';
+import { collectTranslatable, setNodeText } from '@designed/components';
 import type { TranslatableEntry } from '@designed/components';
 import type { ComponentSpec, DesignSpec } from '@designed/schema';
+import { useState } from 'react';
 
 import { useBuilder } from '../lib/store';
 import type { Selection } from '../lib/store';
@@ -140,6 +141,8 @@ export function TranslationsPanel() {
   const spec = state.source;
   const lang = state.spec.meta.lang;
   const baseLang = spec.meta.baseLang;
+  const [aiState, setAiState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
+  const [aiMessage, setAiMessage] = useState('');
 
   if (lang === baseLang) {
     return (
@@ -153,6 +156,57 @@ export function TranslationsPanel() {
 
   const entries: TranslatableEntry[] = collectTranslatable(spec);
   const translated = entries.filter((entry) => entry.base !== entry.current).length;
+  const pending = entries.filter((entry) => entry.base === entry.current);
+
+  /**
+   * Traducción con IA de todos los pendientes: el endpoint (con la clave del
+   * servidor) devuelve el mapa {clave: traducción} y aquí se escriben en la
+   * VISTA — el reducer del store las sync a la tabla de traducciones.
+   */
+  const translateWithAI = async (): Promise<void> => {
+    if (pending.length === 0) return;
+    setAiState('loading');
+    setAiMessage('');
+    try {
+      const response = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: baseLang,
+          target: lang,
+          texts: pending.map((entry) => ({
+            key: `${entry.owner}:${entry.path}`,
+            text: entry.base,
+          })),
+        }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        translations?: Record<string, string>;
+        errors?: string[];
+      };
+      if (!response.ok || !data.translations) {
+        setAiState('error');
+        setAiMessage(data.errors?.[0] ?? `Error HTTP ${response.status}`);
+        return;
+      }
+
+      const translations = data.translations;
+      dispatch({
+        type: 'update',
+        label: 'Traducir con IA',
+        mutate: (draft) => {
+          for (const entry of pending) {
+            const value = translations[`${entry.owner}:${entry.path}`];
+            if (value) setNodeText(draft, entry.owner, entry.path, value);
+          }
+        },
+      });
+      setAiState('done');
+    } catch {
+      setAiState('error');
+      setAiMessage('Sin respuesta del servidor. Inténtalo de nuevo.');
+    }
+  };
 
   const goTo = (owner: string): void => {
     const selection = selectionForOwner(spec, owner);
@@ -170,6 +224,28 @@ export function TranslationsPanel() {
         textos traducidos en {lang.toUpperCase()}. Haz clic en un campo para abrir su editor y
         escribir la traducción (el original queda a la vista).
       </p>
+
+      {pending.length > 0 && (
+        <div className={s.historyActions}>
+          <button
+            type="button"
+            className={s.tab}
+            disabled={aiState === 'loading'}
+            onClick={() => void translateWithAI()}
+          >
+            {aiState === 'loading'
+              ? 'Traduciendo…'
+              : `✨ Traducir ${pending.length} pendientes con IA`}
+          </button>
+        </div>
+      )}
+      {aiState !== 'idle' && aiState !== 'loading' && (
+        <p className={aiState === 'error' ? s.aiError : s.hint}>
+          {aiState === 'done'
+            ? '✓ Traducción aplicada. Revisa el resultado campo a campo antes de publicar.'
+            : aiMessage}
+        </p>
+      )}
 
       {entries.length === 0 ? (
         <p className={s.hint}>Este diseño no tiene campos de texto.</p>

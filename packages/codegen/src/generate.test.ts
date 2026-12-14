@@ -345,9 +345,11 @@ describe('workspace (backend + PROMPT.md)', () => {
     expect(server).toContain("'X-Content-Type-Options': 'nosniff'");
     expect(server).toContain("'X-Frame-Options': 'DENY'");
     expect(server).toContain("'Referrer-Policy'");
-    // Body acotado y errores sin stack traces.
+    // Body acotado, errores sin stack traces y404 para rutas inexistentes.
     expect(server).toContain("limit: '1mb'");
     expect(server).toContain('nunca stack traces al cliente');
+    expect(server).toContain("import fs from 'node:fs'");
+    expect(server).toContain("'404.html'");
   });
 
   it('PROMPT.md incluye la guía para elegir base de datos', async () => {

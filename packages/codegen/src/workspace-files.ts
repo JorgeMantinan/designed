@@ -202,7 +202,8 @@ function serverPackageJson(slug: string): string {
   )}\n`;
 }
 
-const SERVER_INDEX = `import path from 'node:path';
+const SERVER_INDEX = `import fs from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import express from 'express';
@@ -229,12 +230,15 @@ app.use((request, response, next) => {
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', apiRouter);
 
-// Producción: sirve el frontend construido (pnpm build) con fallback SPA.
+// Producción: sirve el frontend construido (pnpm build). Las rutas
+// inexistentes caen en la404.html (si existe) en lugar de la portada.
 const dist = path.join(root, 'dist');
 app.use(express.static(dist));
 app.use((request, response, next) => {
   if (request.method !== 'GET' || request.path.startsWith('/api/')) return next();
-  response.sendFile(path.join(dist, 'index.html'), (error) => (error ? next() : undefined));
+  const notFound = path.join(dist, '404.html');
+  const target = fs.existsSync(notFound) ? notFound : path.join(dist, 'index.html');
+  response.sendFile(target, (error) => (error ? next() : undefined));
 });
 
 // Errores → JSON con su código HTTP (nunca stack traces al cliente).

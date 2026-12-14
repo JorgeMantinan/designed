@@ -35,6 +35,7 @@ export {
   applyTranslations,
   syncViewIntoSource,
   collectTranslatable,
+  setNodeText,
   TRANSLATABLE_FIELDS,
 } from './translations';
 export type { TranslatableEntry } from './translations';
