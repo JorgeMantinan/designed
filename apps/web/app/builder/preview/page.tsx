@@ -1,6 +1,6 @@
 'use client';
 
-import { DesignRenderer } from '@designed/components';
+import { DesignRenderer, LangSwitcher } from '@designed/components';
 import { useEffect, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 
@@ -90,13 +90,21 @@ export default function PreviewPage() {
     return <div className={s.previewCanvas} aria-hidden="true" />;
   }
 
+  // Idiomas disponibles: el base + los traducidos (mismo criterio que el
+  // App exportado; sin traducciones no se muestra el conmutador).
+  const spec = message.spec;
+  const langs = [...new Set([spec.meta.baseLang ?? 'es', ...Object.keys(spec.translations ?? {})])];
+
   return (
     <div className={s.previewCanvas} onClickCapture={onClickCapture}>
-      <DesignRenderer
-        key={message.previewKey}
-        spec={message.spec}
-        pageId={message.pageId ?? undefined}
-      />
+      <DesignRenderer key={message.previewKey} spec={spec} pageId={message.pageId ?? undefined} />
+      {langs.length > 1 && (
+        <LangSwitcher
+          langs={langs}
+          value={spec.meta.lang ?? 'es'}
+          onChange={(lang) => post({ source: 'dsg-preview', type: 'lang', lang })}
+        />
+      )}
     </div>
   );
 }

@@ -14,7 +14,9 @@ const EXPECTED_KEYS = [
   'color-accent',
   'color-background',
   'color-error',
+  'color-on-accent',
   'color-on-primary',
+  'color-on-secondary',
   'color-primary',
   'color-primary-text',
   'color-secondary',
@@ -64,7 +66,7 @@ describe('createTheme', () => {
 });
 
 describe('flattenTokens', () => {
-  it('genera los39 tokens esperados', () => {
+  it('genera los41 tokens esperados', () => {
     const theme = createTheme(palette);
     expect(Object.keys(flattenTokens(theme)).sort()).toEqual(EXPECTED_KEYS);
   });

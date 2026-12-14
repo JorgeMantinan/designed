@@ -82,6 +82,18 @@ export function Preview() {
           const page = latest.current.spec.pages.find((item) => item.path === path);
           if (page) dispatch({ type: 'page', pageId: page.id });
         }
+        return;
+      }
+      if (data.type === 'lang') {
+        // El conmutador de la preview cambia el idioma del sitio (mismo
+        // efecto que el selector del panel de Diseño).
+        if (data.lang !== 'es' && data.lang !== 'en') return;
+        const lang = data.lang;
+        dispatch({
+          type: 'update',
+          label: 'Idioma',
+          mutate: (draft) => void (draft.meta.lang = lang),
+        });
       }
     };
 

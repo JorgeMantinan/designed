@@ -8,6 +8,14 @@ function preview(page: Page) {
   return page.frameLocator('#dsg-preview-frame');
 }
 
+/**
+ * Fila del árbol por su texto: el contenedor ya no es role=button (los
+ * botones mini son hermanos del label), así que se localiza por clase.
+ */
+function treeRow(page: Page, text: string | RegExp) {
+  return page.locator('div[class*="treeItem"]', { hasText: text });
+}
+
 test('galería: plantillas filtrables y tira de paletas', async ({ page }) => {
   await page.goto('/builder');
 
@@ -88,6 +96,17 @@ test('exportar ZIP: descarga un archivo válido', async ({ page }) => {
   const buffer = await readFile(filePath!);
   expect(buffer.subarray(0, 2).toString()).toBe('PK');
   expect(buffer.byteLength).toBeGreaterThan(10_000);
+
+  // Variante estática: solo frontend, nombre de fichero distintivo.
+  const staticPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: /ZIP estático/ }).click();
+  const staticDownload = await staticPromise;
+  expect(staticDownload.suggestedFilename()).toMatch(/-estatico\.zip$/);
+
+  const staticPath = await staticDownload.path();
+  const staticBuffer = await readFile(staticPath!);
+  expect(staticBuffer.subarray(0, 2).toString()).toBe('PK');
+  expect(staticBuffer.byteLength).toBeGreaterThan(10_000);
 });
 
 test('exportar JSON: descarga el diseño editable', async ({ page }) => {
@@ -158,8 +177,8 @@ test('multi-página: starter con páginas y cambio entre ellas', async ({ page }
   await expect(page.getByText('/galeria', { exact: true })).toBeVisible();
 
   // Reordenar: subir «Galería» una posición (por encima de «Contacto»).
-  const galeriaEntry = page.getByRole('button', { name: /Galería/ });
-  await galeriaEntry.getByRole('button', { name: 'Mover arriba' }).click();
+  const galeriaRow = treeRow(page, '/galeria');
+  await galeriaRow.getByRole('button', { name: 'Mover arriba' }).click();
   const pageOrder = await page.getByRole('button').allTextContents();
   const galleryIndex = pageOrder.findIndex((text) => text.includes('/galeria'));
   const contactIndex = pageOrder.findIndex((text) => text.includes('/contacto'));
@@ -169,7 +188,7 @@ test('multi-página: starter con páginas y cambio entre ellas', async ({ page }
 
   // Eliminar la página (✕ del árbol) confirmando el diálogo.
   page.once('dialog', (dialog) => dialog.accept());
-  await galeriaEntry.getByRole('button', { name: 'Eliminar página' }).click();
+  await galeriaRow.getByRole('button', { name: 'Eliminar página' }).click();
   await expect(page.getByRole('button', { name: /Galería/ })).toHaveCount(0);
 });
 
@@ -256,10 +275,7 @@ test('duplicar sección selecciona la copia en el panel', async ({ page }) => {
   await page.getByRole('button', { name: /Landing clásica/ }).click();
 
   // Duplicar la primera sección (hero) desde el árbol.
-  await page
-    .getByRole('button', { name: /^Sección 1/ })
-    .getByRole('button', { name: 'Duplicar sección' })
-    .click();
+  await treeRow(page, 'Sección 1').getByRole('button', { name: 'Duplicar sección' }).click();
 
   // La copia queda en la posición2 y seleccionada: el panel muestra su tipo.
   await expect(page.getByText('Sección 2 · Hero')).toBeVisible();
@@ -268,20 +284,20 @@ test('duplicar sección selecciona la copia en el panel', async ({ page }) => {
 test('árbol de páginas: renombrar y duplicar desde el árbol', async ({ page }) => {
   await page.goto('/builder?start=ecommerce');
 
-  // La fila de la página Tienda (localizador por texto dentro del árbol).
-  const tienda = page.locator('[role="button"]', { hasText: '📄 Tienda' });
+  // La fila de la página Tienda (contenedor del árbol con sus botones mini).
+  const tienda = treeRow(page, '📄 Tienda');
   await expect(tienda).toBeVisible();
 
   //1. Renombrar con el prompt del navegador.
   page.once('dialog', (dialog) => dialog.accept('Catálogo'));
   await tienda.getByRole('button', { name: 'Renombrar página' }).click();
-  const catalogo = page.locator('[role="button"]', { hasText: '📄 Catálogo' });
+  const catalogo = treeRow(page, '📄 Catálogo');
   await expect(catalogo).toBeVisible();
   await expect(catalogo).toContainText('/tienda');
 
   //2. Duplicar: copia con ruta única (/tienda-2) que queda como página activa.
   await catalogo.getByRole('button', { name: 'Duplicar página' }).click();
-  const copia = page.locator('[role="button"]', { hasText: 'Catálogo (copia)' });
+  const copia = treeRow(page, 'Catálogo (copia)');
   await expect(copia).toBeVisible();
   await expect(copia).toContainText('/tienda-2');
   await expect(page.getByText('Secciones · Catálogo (copia)')).toBeVisible();
@@ -289,7 +305,7 @@ test('árbol de páginas: renombrar y duplicar desde el árbol', async ({ page }
   //3. El borrado pide confirmación y se cancela: la página sigue ahí.
   page.once('dialog', (dialog) => dialog.dismiss());
   await copia.getByRole('button', { name: 'Eliminar página' }).click();
-  await expect(page.locator('[role="button"]', { hasText: 'Catálogo (copia)' })).toBeVisible();
+  await expect(treeRow(page, 'Catálogo (copia)')).toBeVisible();
 });
 
 test('i18n de contenido: traducir un título sin perder el original', async ({ page }) => {
@@ -323,6 +339,23 @@ test('i18n de contenido: traducir un título sin perder el original', async ({ p
 
   //5. Y reentrando en English conserva la traducción.
   await page.getByRole('combobox', { name: 'Idioma del sitio' }).selectOption('en');
+  await expect(preview(page).getByRole('heading', { name: translated })).toBeVisible();
+
+  //6. El panel "Traducir" lista el estado de cada campo y navega al editor.
+  await page.getByRole('button', { name: 'Traducir', exact: true }).click();
+  await expect(page.getByText(/de \d+ textos traducidos en EN/)).toBeVisible();
+  await expect(page.getByText('✓ traducido').first()).toBeVisible();
+  await expect(page.getByText('pendiente').first()).toBeVisible();
+
+  // Clic en la fila traducida → abre el formulario del nodo (Propiedades).
+  await page.locator('li', { hasText: translated }).getByRole('button').first().click();
+  await expect(page.getByRole('heading', { name: 'Propiedades' })).toBeVisible();
+
+  //7. El conmutador ES/EN de la PREVIEW cambia el idioma del sitio.
+  await expect(preview(page).getByRole('button', { name: 'ES', exact: true })).toBeVisible();
+  await preview(page).getByRole('button', { name: 'ES', exact: true }).click();
+  await expect(preview(page).getByRole('heading', { name: original })).toBeVisible();
+  await preview(page).getByRole('button', { name: 'EN', exact: true }).click();
   await expect(preview(page).getByRole('heading', { name: translated })).toBeVisible();
 });
 

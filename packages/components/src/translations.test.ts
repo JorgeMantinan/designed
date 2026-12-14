@@ -4,7 +4,7 @@ import type { DesignSpec } from '@designed/schema';
 import { exampleDesignSpec } from '@designed/schema/fixtures';
 
 import { mustParse } from './test-helpers';
-import { applyTranslations, syncViewIntoSource } from './translations';
+import { applyTranslations, collectTranslatable, syncViewIntoSource } from './translations';
 
 function findComponent(spec: DesignSpec, id: string) {
   for (const section of spec.sections) {
@@ -152,5 +152,42 @@ describe('syncViewIntoSource', () => {
 
     // parseDesignSpec es lo que usa el reducer: debe seguir siendo válido.
     expect(JSON.parse(JSON.stringify(source))).toMatchObject({ version: 1 });
+  });
+});
+
+describe('collectTranslatable', () => {
+  it('lista los campos con base/actual, rutas indexadas y sin duplicados', () => {
+    const entries = collectTranslatable(base());
+
+    const hero = entries.find((entry) => entry.owner === 'hero-titulo');
+    expect(hero?.field).toBe('text');
+    expect(hero?.path).toBe('text');
+    expect(hero?.current).toBe(hero?.base); // sin traducir: igual al original
+
+    // FAQ sin id propio: rutas indexadas bajo su owner.
+    const faq = entries.filter((entry) => entry.owner === 'faq-lista');
+    expect(faq.some((entry) => entry.path === 'items.0.question')).toBe(true);
+
+    // Los botones (con id propio) no se atribuyen al buttonGroup padre.
+    expect(entries.some((entry) => entry.path.startsWith('buttons.'))).toBe(false);
+
+    // Sin duplicados owner:path y con tamaño razonable.
+    const keys = entries.map((entry) => `${entry.owner}:${entry.path}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(entries.length).toBeGreaterThan(10);
+  });
+
+  it('`current` refleja la traducción del idioma activo', () => {
+    const source = base();
+    const original = (findComponent(source, 'hero-titulo') as { text: string }).text;
+    const translated: typeof source = {
+      ...source,
+      meta: { ...source.meta, lang: 'en' },
+      translations: { en: { 'hero-titulo': { text: 'Hello world' } } },
+    };
+
+    const hero = collectTranslatable(translated).find((entry) => entry.owner === 'hero-titulo');
+    expect(hero?.base).toBe(original);
+    expect(hero?.current).toBe('Hello world');
   });
 });

@@ -24,11 +24,13 @@ export interface SpecMessage {
   previewKey: number;
 }
 
-/** Iframe → editor: handshakes, selecciones y navegación. */
+/** Iframe → editor: handshakes, selecciones, navegación e idioma. */
 export type PreviewMessage =
   | { source: 'dsg-preview'; type: 'ready' }
   | { source: 'dsg-preview'; type: 'select'; selection: Selection }
-  | { source: 'dsg-preview'; type: 'navigate'; path: string };
+  | { source: 'dsg-preview'; type: 'navigate'; path: string }
+  /** El conmutador ES/EN de la preview pide cambiar el idioma del sitio. */
+  | { source: 'dsg-preview'; type: 'lang'; lang: string };
 
 export function isSpecMessage(data: unknown): data is SpecMessage {
   return (

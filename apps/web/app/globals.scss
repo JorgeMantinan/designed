@@ -314,7 +314,9 @@ body {
   margin-top: auto;
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--color-primary);
+  // Mezcla hacia blanco: el primario puro sobre la tarjeta oscura no
+  // llega al contraste AA (3.76:1); la mezcla supera6:1.
+  color: color-mix(in srgb, var(--color-primary) 55%, #ffffff);
 }
 
 .landing__footer {

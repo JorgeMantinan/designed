@@ -341,22 +341,18 @@ export function LayersTree() {
           return (
             <div
               key={page.id}
-              role="button"
-              tabIndex={0}
-              // Nombre limpio para lectores de pantalla: sin incluir los
-              // botones mini que contiene la fila.
-              aria-label={`📄 ${page.name} ${page.path}`}
               className={itemClass(pageSelected, page.id)}
-              title={`${page.name} — ${page.path}`}
-              onClick={goToPage}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') goToPage();
-              }}
               {...dragProps(page.id, 'pages')}
             >
-              <span>
+              {/* Botón real para el label (ver comentario en secciones). */}
+              <button
+                type="button"
+                className={s.treeMain}
+                title={`${page.name} — ${page.path}`}
+                onClick={goToPage}
+              >
                 📄 {page.name} <span className={s.treeGroupLabel}>{page.path}</span>
-              </span>
+              </button>
               <span className={s.treeMiniRow}>
                 {rowButton('✎', () => renamePage(page.id), false, 'Renombrar página')}
                 {rowButton('⧉', () => duplicatePage(page.id), false, 'Duplicar página')}
@@ -411,18 +407,20 @@ export function LayersTree() {
           return (
             <div key={section.id} className={s.treeBlock}>
               <div
-                role="button"
-                tabIndex={0}
-                // Nombre limpio: la fila contiene botones mini con aria-label.
-                aria-label={`Sección ${index + 1}`}
                 className={itemClass(sectionSelected, section.id)}
-                onClick={() => select({ kind: 'section', id: section.id })}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') select({ kind: 'section', id: section.id });
-                }}
                 {...dragProps(section.id, 'sections')}
               >
-                <span title={section.id}>Sección {index + 1}</span>
+                {/* Botón real para el label: los botones mini son hermanos
+                    (sin role=button en el contenedor → sin anidamiento
+                    interactivo) y el clic cae siempre sobre el texto. */}
+                <button
+                  type="button"
+                  className={s.treeMain}
+                  title={section.id}
+                  onClick={() => select({ kind: 'section', id: section.id })}
+                >
+                  Sección {index + 1}
+                </button>
                 <span className={s.treeMiniRow}>
                   {rowButton('↑', () => moveSection(index, -1), false, 'Mover arriba')}
                   {rowButton('↓', () => moveSection(index, 1), false, 'Mover abajo')}

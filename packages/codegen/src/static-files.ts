@@ -17,7 +17,7 @@ export function slugify(name: string): string {
   );
 }
 
-function packageJson(spec: DesignSpec): string {
+function packageJson(spec: DesignSpec, isStatic = false): string {
   const slug = slugify(spec.meta.name);
   return `${JSON.stringify(
     {
@@ -26,14 +26,18 @@ function packageJson(spec: DesignSpec): string {
       private: true,
       type: 'module',
       // Workspace: raíz (frontend) + server (backend por capas).
-      workspaces: ['server'],
+      ...(isStatic ? {} : { workspaces: ['server'] }),
       scripts: {
         dev: 'vite',
-        'dev:api': 'node --watch server/src/index.js',
-        'dev:all': 'node scripts/dev.mjs',
+        ...(isStatic
+          ? {}
+          : {
+              'dev:api': 'node --watch server/src/index.js',
+              'dev:all': 'node scripts/dev.mjs',
+            }),
         build: 'tsc --noEmit && vite build',
         preview: 'vite preview',
-        start: 'node server/src/index.js',
+        ...(isStatic ? {} : { start: 'node server/src/index.js' }),
       },
       dependencies: {
         react: '^19.3.1',
@@ -408,6 +412,68 @@ function indexHtml(spec: DesignSpec, page?: { name: string; path: string }): str
 }
 
 /** Sitemap con una URL por página (sustituye el dominio al desplegar). */
+/**
+ * 404 para hosting estático: GitHub Pages (y la mayoría de servidores)
+ * sirven `404.html` automáticamente ante rutas inexistentes. Estilos inline
+ * con la paleta del diseño, sin dependencias externas.
+ */
+function notFoundHtml(spec: DesignSpec): string {
+  const tokens = flattenTokens(spec.theme);
+  const title = spec.meta.name.replace(/[<>&"]/g, '');
+  return `<!doctype html>
+<html lang="${spec.meta.lang ?? 'es'}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Página no encontrada · ${title}</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 1.5rem;
+        font-family: system-ui, sans-serif;
+        color: ${tokens['color-text']};
+        background: ${tokens['color-background']};
+      }
+      main { max-width: 34rem; text-align: center; }
+      .code {
+        margin: 0;
+        font-size: 4.5rem;
+        font-weight: 800;
+        line-height: 1;
+        color: ${tokens['color-primary']};
+      }
+      h1 { margin: 0.75rem 0 0.25rem; font-size: 1.5rem; }
+      p { margin: 0 0 1.5rem; color: ${tokens['color-text-muted']}; line-height: 1.6; }
+      a {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        font-weight: 700;
+        color: ${tokens['color-on-primary']};
+        background: ${tokens['color-primary']};
+        border-radius: 999px;
+        text-decoration: none;
+      }
+      a:hover { filter: brightness(1.08); }
+      a:focus-visible { outline: 2px solid ${tokens['color-primary']}; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="code" aria-hidden="true">404</p>
+      <h1>Página no encontrada</h1>
+      <p>La página que buscas no existe o se ha cambiado de dirección.</p>
+      <a href="/">Volver al inicio</a>
+    </main>
+  </body>
+</html>
+`;
+}
+
 function sitemapXml(spec: DesignSpec): string {
   const base = 'https://TU-DOMINIO.com';
   const paths = ['/', ...spec.pages.map((page) => `${page.path.replace(/\/$/, '')}/`)];
@@ -431,7 +497,7 @@ Sitemap: https://TU-DOMINIO.com/sitemap.xml
 `;
 
 /** Config de Vite: con páginas multipágina, cada HTML es una entrada. */
-function viteConfig(spec: DesignSpec): string {
+function viteConfig(spec: DesignSpec, isStatic = false): string {
   const pageInputs = spec.pages
     .map((page, index) => `        'page-${index}': '${page.path.replace(/^\//, '')}/index.html',`)
     .join('\n');
@@ -448,6 +514,14 @@ ${pageInputs}
     },
   },`
       : '';
+  // Sin backend no hay nada a lo que hacer proxy de /api.
+  const proxyBlock = isStatic
+    ? ''
+    : `
+  server: {
+    // Proxy al backend del workspace (pnpm dev:api) para evitar CORS.
+    proxy: { '/api': 'http://localhost:3001' },
+  },`;
 
   return `import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -456,14 +530,10 @@ import react from '@vitejs/plugin-react';
 declare const process: { env: Record<string, string | undefined> };
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react()],${proxyBlock}
   // Subrutas de despliegue: VITE_BASE=/mi-repo/ pnpm build (GitHub Pages).
   // Sin definir, todo se publica en la raíz del dominio.
-  base: process.env.VITE_BASE || '/',
-  server: {
-    // Proxy al backend del workspace (pnpm dev:api) para evitar CORS.
-    proxy: { '/api': 'http://localhost:3001' },
-  },${buildBlock}
+  base: process.env.VITE_BASE || '/',${buildBlock}
 });
 `;
 }
@@ -527,30 +597,76 @@ jobs:
         uses: actions/deploy-pages@v5
 `;
 
-function readme(spec: DesignSpec): string {
-  return `# ${spec.meta.name}
-
-${spec.meta.description ?? 'Web generada con [designed](https://github.com/JorgeMantinan/designed).'}
-
-## 🚀 Arranque rápido
-
-\`\`\`bash
+function readme(spec: DesignSpec, isStatic = false): string {
+  const quickStart = isStatic
+    ? `\`\`\`bash
+pnpm install      # o npm install
+                  # ¿Cambias de gestor? Borra node_modules y lockfiles antes.
+pnpm dev          # servidor de desarrollo (Vite)
+pnpm build        # typecheck + build de producción
+pnpm preview      # sirve dist/ en local
+\`\`\``
+    : `\`\`\`bash
 pnpm install      # o npm install (instala raíz + server/)
                   # ¿Cambias de gestor? Borra node_modules y lockfiles antes.
 pnpm dev:all      # frontend (:5173) + backend (:3001) a la vez
 pnpm dev          # solo el frontend (Vite)
 pnpm build        # typecheck + build de producción
 pnpm start        # producción: backend sirve dist/ en :3001
-\`\`\`
+\`\`\``;
 
-## 🤖 Tu IA implementa la lógica de negocio
+  const aiSection = isStatic
+    ? ''
+    : `## 🤖 Tu IA implementa la lógica de negocio
 
 Abre **[\`PROMPT.md\`](./PROMPT.md)**: tiene el prompt listo para copiar y
 pegar en tu IA (Cursor, Claude, ChatGPT…), con la arquitectura del backend
 (\`routers → controllers → services → repositories\`), los endpoints y las
 reglas de seguridad. Rellena los huecos de tu negocio y pégalo tal cual.
 
-## 📁 Estructura
+`;
+
+  const backendTree = isStatic
+    ? ''
+    : `
+server/                    # Backend por capas (Node + Express, JS sin build)
+└── src/
+    ├── index.js           # Arranque + sirve dist/ en producción
+    ├── config/env.js      # Variables de entorno (PORT, API_KEY, DATABASE_URL…)
+    ├── routers/           # Rutas HTTP (health, contact, private)
+    ├── controllers/       # Entrada HTTP
+    ├── services/          # 👈 Lógica de negocio (aquí trabaja tu IA)
+    ├── repositories/      # Acceso a datos (hoy en memoria)
+    ├── middleware/         # rateLimit (activo) + auth Bearer (API_KEY)
+    └── utils/errors.js    # Errores con código HTTP
+`;
+
+  const extraFiles = isStatic
+    ? ''
+    : `
+scripts/dev.mjs            # pnpm dev:all
+PROMPT.md                  # 👈 Prompt para tu IA
+.env.example               # Plantilla de variables de entorno
+`;
+
+  const editBullets = [
+    '- **Textos e imágenes** → `src/design.ts`',
+    '- **Colores y espaciados** → `src/styles/tokens.scss` (o `src/styles/tokens.ts` para JS)',
+    '- **Animaciones** → slots `animation` dentro de `design.ts` (entrada/hover)',
+    ...(isStatic
+      ? []
+      : ['- **Lógica de negocio** → `server/src/services` (con la ayuda de tu IA)']),
+  ].join('\n');
+
+  return `# ${spec.meta.name}
+
+${spec.meta.description ?? 'Web generada con [designed](https://github.com/JorgeMantinan/designed).'}
+
+## 🚀 Arranque rápido
+
+${quickStart}
+
+${aiSection}## 📁 Estructura
 
 \`\`\`
 src/                       # Frontend (React + TS) — tu diseño
@@ -567,29 +683,11 @@ src/                       # Frontend (React + TS) — tu diseño
 ├── hooks/                 # useMotion + motor de animación
 ├── styles/                # tokens.scss (colores), global, motion
 └── types/spec.ts          # Tipos estructurales del diseño
-
-server/                    # Backend por capas (Node + Express, JS sin build)
-└── src/
-    ├── index.js           # Arranque + sirve dist/ en producción
-    ├── config/env.js      # Variables de entorno (PORT, API_KEY, DATABASE_URL…)
-    ├── routers/           # Rutas HTTP (health, contact, private)
-    ├── controllers/       # Entrada HTTP
-    ├── services/          # 👈 Lógica de negocio (aquí trabaja tu IA)
-    ├── repositories/      # Acceso a datos (hoy en memoria)
-    ├── middleware/         # rateLimit (activo) + auth Bearer (API_KEY)
-    └── utils/errors.js    # Errores con código HTTP
-
-scripts/dev.mjs            # pnpm dev:all
-PROMPT.md                  # 👈 Prompt para tu IA
-.env.example               # Plantilla de variables de entorno
-\`\`\`
+${backendTree}${extraFiles}\`\`\`
 
 ## ✏️ Qué editar
 
-- **Textos e imágenes** → \`src/design.ts\`
-- **Colores y espaciados** → \`src/styles/tokens.scss\` (o \`src/styles/tokens.ts\` para JS)
-- **Animaciones** → slots \`animation\` dentro de \`design.ts\` (entrada/hover)
-- **Lógica de negocio** → \`server/src/services\` (con la ayuda de tu IA)
+${editBullets}
 
 ## 🔎 SEO multipágina
 
@@ -648,7 +746,8 @@ MIT · Generado con designed.
 }
 
 /** Static, spec-dependent project files. */
-export function staticFiles(spec: DesignSpec): ExportedFile[] {
+export function staticFiles(spec: DesignSpec, options: { static?: boolean } = {}): ExportedFile[] {
+  const isStatic = options.static === true;
   // Cada página extra tiene SU HTML (tienda/index.html) con title,
   // description, canonical y la ruta inyectada para App.tsx.
   const pageHtmlFiles = spec.pages.map((page) => ({
@@ -657,13 +756,16 @@ export function staticFiles(spec: DesignSpec): ExportedFile[] {
   }));
 
   return [
-    { path: 'package.json', content: packageJson(spec) },
-    { path: 'vite.config.ts', content: viteConfig(spec) },
+    { path: 'package.json', content: packageJson(spec, isStatic) },
+    { path: 'vite.config.ts', content: viteConfig(spec, isStatic) },
     { path: 'tsconfig.json', content: TSCONFIG },
     { path: '.gitignore', content: GITIGNORE },
-    { path: 'pnpm-workspace.yaml', content: PNPM_WORKSPACE },
+    // Sin backend no hay workspaces que declarar.
+    ...(isStatic ? [] : [{ path: 'pnpm-workspace.yaml', content: PNPM_WORKSPACE }]),
     { path: 'index.html', content: indexHtml(spec) },
     ...pageHtmlFiles,
+    // 404 para hosting estático (GitHub Pages lo sirve automáticamente).
+    { path: '404.html', content: notFoundHtml(spec) },
     // Despliegue opcional en GitHub Pages (ver README).
     { path: '.github/workflows/deploy.yml', content: DEPLOY_WORKFLOW },
     // Vite solo copia public/ a dist: los estáticos viven ahí.
@@ -672,7 +774,7 @@ export function staticFiles(spec: DesignSpec): ExportedFile[] {
     { path: 'public/sw.js', content: SERVICE_WORKER },
     { path: 'public/sitemap.xml', content: sitemapXml(spec) },
     { path: 'public/robots.txt', content: ROBOTS_TXT },
-    { path: 'README.md', content: readme(spec) },
+    { path: 'README.md', content: readme(spec, isStatic) },
     { path: 'src/vite-env.d.ts', content: VITE_ENV },
     { path: 'src/main.tsx', content: MAIN_TSX },
     { path: 'src/App.tsx', content: appTsx(spec) },

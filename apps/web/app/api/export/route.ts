@@ -53,6 +53,9 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  // ?static=1 → solo frontend (sin server/, PROMPT.md ni workspaces).
+  const wantStatic = new URL(request.url).searchParams.get('static') === '1';
+
   const contentLength = Number(request.headers.get('content-length') ?? '0');
   if (contentLength > MAX_BODY_BYTES) {
     return Response.json({ errors: ['El diseño es demasiado grande.'] }, { status: 413 });
@@ -84,7 +87,7 @@ export async function POST(request: Request): Promise<Response> {
 
   let files;
   try {
-    files = await generateProject(parsed.data);
+    files = await generateProject(parsed.data, { static: wantStatic });
   } catch (error) {
     // Log the detail server-side only: never leak internal paths to clients.
     console.error('[export] generación fallida:', error);

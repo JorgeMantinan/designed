@@ -141,6 +141,101 @@ function isIdBearingList(value: unknown[]): boolean {
   return value.length > 0 && value.every((item) => isObject(item) && typeof item.id === 'string');
 }
 
+/** One translatable text field of the design, with base and active texts. */
+export interface TranslatableEntry {
+  /** Node id that owns the text (or 'meta' | 'header' | 'footer'). */
+  owner: string;
+  /** Field path relative to the owner ('text', 'items.0.question'…). */
+  path: string;
+  /** Field key (last segment): 'text', 'label', 'question'… */
+  field: string;
+  /** Text in the base language (the original content). */
+  base: string;
+  /** Text in the current view language (=== base when still pending). */
+  current: string;
+}
+
+/**
+ * Lists every translatable text of the design: the translation panel uses it
+ * to show which fields are pending (current === base) and which are done,
+ * and to jump straight to the node that owns each one.
+ */
+export function collectTranslatable(source: DesignSpec): TranslatableEntry[] {
+  const view = applyTranslations(source);
+  const viewOwners = new Map<string, JsonObject>();
+  walkOwners(
+    view,
+    (key, node) => {
+      if (!viewOwners.has(key)) viewOwners.set(key, node);
+    },
+    undefined,
+    true,
+  );
+
+  const entries: TranslatableEntry[] = [];
+  walkOwners(
+    source,
+    (key, owner) => {
+      collectStrings(owner, viewOwners.get(key) ?? owner, key, [], entries);
+    },
+    undefined,
+    true,
+  );
+  return entries;
+}
+
+/**
+ * Walks one owner's subtree collecting whitelisted text fields. Nodes with
+ * their own `id` are skipped: `walkOwners` visits them separately, so every
+ * entry is attributed to its closest owner exactly once.
+ */
+function collectStrings(
+  src: unknown,
+  vw: unknown,
+  owner: string,
+  rel: string[],
+  out: TranslatableEntry[],
+): void {
+  if (Array.isArray(src) && Array.isArray(vw)) {
+    src.forEach((item, index) => {
+      if (isObject(item) && typeof item.id === 'string') return; // dueño propio
+      collectStrings(item, vw[index], owner, [...rel, String(index)], out);
+    });
+    return;
+  }
+  if (!isObject(src) || !isObject(vw)) return;
+
+  for (const [key, value] of Object.entries(src)) {
+    if (key === 'id') continue;
+    if (isObject(value) && typeof value.id === 'string') continue; // walkOwners lo cubre
+    const path = [...rel, key];
+
+    if (typeof value === 'string' && TRANSLATABLE_FIELDS.has(key)) {
+      const current = typeof vw[key] === 'string' ? (vw[key] as string) : value;
+      out.push({ owner, path: path.join('.'), field: key, base: value, current });
+      continue;
+    }
+    if (Array.isArray(value) && TRANSLATABLE_FIELDS.has(key)) {
+      const viewList = Array.isArray(vw[key]) ? (vw[key] as unknown[]) : [];
+      value.forEach((item, index) => {
+        if (typeof item !== 'string') return;
+        const current = typeof viewList[index] === 'string' ? (viewList[index] as string) : item;
+        out.push({
+          owner,
+          path: [...path, String(index)].join('.'),
+          field: key,
+          base: item,
+          current,
+        });
+      });
+      continue;
+    }
+    if (isObject(value) || Array.isArray(value)) {
+      collectStrings(value, vw[key], owner, path, out);
+    }
+  }
+}
+
 /**
  * Sincroniza la vista (lo que el usuario ve y edita) sobre el origen:
  * textos → tabla de traducciones (o al origen si es el idioma base);

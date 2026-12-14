@@ -90,6 +90,9 @@ export function flattenTokens(theme: ThemeSpec): Record<string, string> {
     'color-text-muted': palette.textMuted ?? derived.textMuted,
     // Guaranteed-readable label color ON the primary color (WCAG by construction).
     'color-on-primary': bestTextColor(palette.primary),
+    // Idem sobre el secundario y el acento (badges, chips de color).
+    'color-on-secondary': bestTextColor(palette.secondary),
+    'color-on-accent': bestTextColor(palette.accent),
     // Primary color for text/links only when it is legible on the page
     // background (AA), otherwise falls back to the regular text color.
     'color-primary-text':

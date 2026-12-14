@@ -14,10 +14,14 @@ import type { ExportedFile, ExportedProject } from './index';
  * data and the server scaffold. `pnpm install && pnpm dev:all` works with
  * no workspace present.
  */
-export async function generateProject(spec: DesignSpec): Promise<ExportedProject> {
+export async function generateProject(
+  spec: DesignSpec,
+  options: { static?: boolean } = {},
+): Promise<ExportedProject> {
   const files: ExportedFile[] = [
-    ...staticFiles(spec),
-    ...workspaceFiles(spec),
+    ...staticFiles(spec, options),
+    // El scaffold del backend (server/, PROMPT.md, .env…) solo en el workspace.
+    ...(options.static ? [] : workspaceFiles(spec)),
     ...(await copyComponentSources()),
   ];
 

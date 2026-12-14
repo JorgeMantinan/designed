@@ -80,7 +80,9 @@
   max-width: 100%;
 }
 
-.dsg-root a {
+// :where() aporta especificidad cero: las variantes con clase (botones,
+// enlaces destacados) ganan sobre este reset y el resto de anclas hereda.
+:where(.dsg-root) a {
   color: inherit;
 }
 

@@ -106,27 +106,31 @@ function EditorShell({ onGallery }: { onGallery: () => void }) {
 
   const handleExportJson = useCallback(() => downloadJson(state.source), [state.source]);
 
-  const handleExportZip = useCallback(async () => {
-    try {
-      const response = await fetch('/api/export', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(state.source),
-      });
+  const handleExportZip = useCallback(
+    async (isStatic = false) => {
+      try {
+        const response = await fetch(`/api/export${isStatic ? '?static=1' : ''}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.source),
+        });
 
-      if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as { errors?: string[] } | null;
-        const detail = data?.errors?.slice(0, 5).join('\n') ?? `HTTP ${response.status}`;
-        window.alert(`No se pudo generar el ZIP:\n${detail}`);
-        return;
+        if (!response.ok) {
+          const data = (await response.json().catch(() => null)) as { errors?: string[] } | null;
+          const detail = data?.errors?.slice(0, 5).join('\n') ?? `HTTP ${response.status}`;
+          window.alert(`No se pudo generar el ZIP:\n${detail}`);
+          return;
+        }
+
+        const blob = await response.blob();
+        const suffix = isStatic ? '-estatico' : '';
+        downloadBlob(blob, `${downloadSlug(state.source.meta.name)}${suffix}.zip`);
+      } catch {
+        window.alert('Error de red al generar el ZIP. Inténtalo de nuevo.');
       }
-
-      const blob = await response.blob();
-      downloadBlob(blob, `${downloadSlug(state.source.meta.name)}.zip`);
-    } catch {
-      window.alert('Error de red al generar el ZIP. Inténtalo de nuevo.');
-    }
-  }, [state.source]);
+    },
+    [state.source],
+  );
 
   return (
     <div className={s.builder}>

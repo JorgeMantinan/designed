@@ -49,7 +49,7 @@ export function TestimonialCard({
       style={motion.style}
       data-hover={motion.hoverType}
     >
-      <div className={s.stars} aria-label={`${rating} de 5 estrellas`}>
+      <div className={s.stars} role="img" aria-label={`${rating} de 5 estrellas`}>
         {[1, 2, 3, 4, 5].map((star) => (
           <Icon
             key={star}

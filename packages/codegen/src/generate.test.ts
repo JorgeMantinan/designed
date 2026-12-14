@@ -22,6 +22,7 @@ const KEY_FILES = [
   'vite.config.ts',
   'tsconfig.json',
   'index.html',
+  '404.html',
   'README.md',
   'PROMPT.md',
   '.github/workflows/deploy.yml',
@@ -410,6 +411,53 @@ describe('workspace (backend + PROMPT.md)', () => {
     expect(plain).not.toContain('LangSwitcher');
     expect(plain).not.toContain('useState');
     expect(plain).toContain('<DesignRenderer spec={design} pageId=');
+  });
+
+  it('genera una404 personalizada con la paleta del diseño', async () => {
+    const files = await generateProject(parsed);
+    const notFound = contentOf(files, '404.html');
+
+    expect(notFound).toContain('Página no encontrada');
+    expect(notFound).toContain('Volver al inicio');
+    expect(notFound).toContain('noindex');
+    // Estilos con los tokens reales del diseño (fondo y primario).
+    expect(notFound).toContain(parsed.theme.palette.background);
+    expect(notFound).toContain(parsed.theme.palette.primary);
+  });
+
+  it('el modo estático omite el backend y su documentación', async () => {
+    const files = await generateProject(parsed, { static: true });
+    const paths = new Set(files.map((file) => file.path));
+
+    // Sin scaffold de backend ni ficheros de workspace.
+    expect(paths.has('server/src/index.js')).toBe(false);
+    expect(paths.has('PROMPT.md')).toBe(false);
+    expect(paths.has('.env.example')).toBe(false);
+    expect(paths.has('scripts/dev.mjs')).toBe(false);
+    expect(paths.has('pnpm-workspace.yaml')).toBe(false);
+
+    // El frontend sigue completo (y con el despliegue en Pages).
+    expect(paths.has('src/App.tsx')).toBe(true);
+    expect(paths.has('index.html')).toBe(true);
+    expect(paths.has('.github/workflows/deploy.yml')).toBe(true);
+
+    // package.json sin workspaces ni scripts de backend.
+    const pkg = JSON.parse(contentOf(files, 'package.json')) as {
+      scripts: Record<string, string>;
+      workspaces?: string[];
+    };
+    expect(pkg.workspaces).toBeUndefined();
+    expect(pkg.scripts['dev:all']).toBeUndefined();
+    expect(pkg.scripts.start).toBeUndefined();
+    expect(pkg.scripts.build).toBe('tsc --noEmit && vite build');
+    expect(pkg.scripts.preview).toBe('vite preview');
+
+    // vite sin proxy y README sin secciones de backend.
+    expect(contentOf(files, 'vite.config.ts')).not.toContain('proxy');
+    const readme = contentOf(files, 'README.md');
+    expect(readme).not.toContain('PROMPT.md');
+    expect(readme).not.toContain('server/');
+    expect(readme).toContain('pnpm preview');
   });
 
   it('el export se puede publicar en GitHub Pages (subrutas)', async () => {

@@ -90,6 +90,26 @@ export const SITE_TYPES: readonly SiteType[] = [
     pagePresetIds: ['portfolio', 'planes', 'blog'],
     siteName: 'Yo studio',
   },
+  {
+    id: 'evento',
+    label: 'Eventos y conferencias',
+    icon: '🎟️',
+    description: 'Cartel, cuenta atrás, entradas y dudas frecuentes para tu evento.',
+    paletteId: 'violeta-electrico',
+    templateId: 'evento',
+    pagePresetIds: ['evento', 'contacto', 'ayuda'],
+    siteName: 'Mi evento',
+  },
+  {
+    id: 'formacion',
+    label: 'Cursos y formación',
+    icon: '🎓',
+    description: 'Temario, profesores, precio y blog para tu escuela online.',
+    paletteId: 'indigo-ia',
+    templateId: 'curso-online',
+    pagePresetIds: ['curso', 'blog', 'contacto'],
+    siteName: 'Mi curso',
+  },
 ];
 
 /**

@@ -37,6 +37,7 @@ import {
 } from './controls';
 import { FieldsEditor, FieldsForm } from './FieldsEditor';
 import { PalettePanel } from './PalettePanel';
+import { TranslationsPanel } from './TranslationsPanel';
 import s from './builder.module.scss';
 import {
   ButtonRow,
@@ -151,7 +152,7 @@ function moveItem<T>(items: T[], index: number, delta: number): void {
 // ── Global: diseño visual + paletas ─────────────────────────────────────────
 
 function GlobalPanel() {
-  const [tab, setTab] = useState<'diseno' | 'paletas' | 'historial' | 'css'>('diseno');
+  const [tab, setTab] = useState<'diseno' | 'paletas' | 'historial' | 'css' | 'traducir'>('diseno');
 
   return (
     <>
@@ -184,12 +185,20 @@ function GlobalPanel() {
         >
           CSS
         </button>
+        <button
+          type="button"
+          className={tab === 'traducir' ? s.tabActive : s.tab}
+          onClick={() => setTab('traducir')}
+        >
+          Traducir
+        </button>
       </div>
 
       {tab === 'diseno' && <DesignSettingsPanel />}
       {tab === 'paletas' && <PalettePanel />}
       {tab === 'historial' && <HistoryPanel />}
       {tab === 'css' && <CssPanel />}
+      {tab === 'traducir' && <TranslationsPanel />}
     </>
   );
 }
