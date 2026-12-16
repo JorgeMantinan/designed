@@ -1,0 +1,71 @@
+.flip {
+  perspective: 900px;
+  cursor: pointer;
+  outline-offset: 4px;
+}
+
+.inner {
+  position: relative;
+  min-height: 12rem;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+
+.flip:hover .inner,
+.flip:focus .inner {
+  transform: rotateY(180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  text-align: center;
+  border-radius: var(--radius-lg);
+  backface-visibility: hidden;
+}
+
+.front {
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  box-shadow: var(--shadow-sm);
+}
+
+.back {
+  transform: rotateY(180deg);
+  color: var(--color-on-primary);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+}
+
+.icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-h4);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.backLabel {
+  font-size: var(--text-small);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+}
+
+.backText {
+  margin: 0;
+}

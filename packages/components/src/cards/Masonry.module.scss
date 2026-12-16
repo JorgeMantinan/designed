@@ -1,0 +1,41 @@
+.masonry {
+  width: 100%;
+}
+
+.cols-2 {
+  columns: 2;
+  column-gap: var(--space-md);
+}
+
+.cols-3 {
+  columns: 3;
+  column-gap: var(--space-md);
+}
+
+.cols-4 {
+  columns: 4;
+  column-gap: var(--space-sm);
+}
+
+.item {
+  display: block;
+  width: 100%;
+  margin-bottom: var(--space-md);
+  border-radius: var(--masonry-radius, var(--radius-md));
+  break-inside: avoid;
+}
+
+@media (max-width: 900px) {
+  .cols-3,
+  .cols-4 {
+    columns: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .cols-2,
+  .cols-3,
+  .cols-4 {
+    columns: 1;
+  }
+}

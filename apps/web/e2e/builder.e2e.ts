@@ -251,6 +251,29 @@ test('nuevas primitivas: avisos, progreso y valoración desde el catálogo', asy
   await expect(page.getByRole('button', { name: 'Eliminar componente' })).toBeVisible();
 });
 
+test('segunda tanda: masonry, pasos y tarjeta giratoria', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Mismo flujo que la primera tanda: sección activa → columna → chips.
+  await page.getByRole('button', { name: /^Sección 1$/ }).click();
+  for (const label of ['+ Galería masonry', '+ Pasos', '+ Tarjeta que gira']) {
+    await page
+      .getByRole('button', { name: /^Columna · \d+\/12$/ })
+      .first()
+      .click();
+    await page.getByRole('button', { name: label }).click();
+  }
+
+  // Se pintan en la preview con sus valores por defecto.
+  await expect(preview(page).locator('[class*="Masonry-module"] img')).toHaveCount(1);
+  await expect(preview(page).getByText('Paso uno')).toBeVisible();
+  await expect(preview(page).getByText('Anverso')).toBeVisible();
+
+  // La ficha del flipCard expone sus campos propios en el panel.
+  await expect(page.getByRole('textbox', { name: 'Título (anverso)' })).toBeVisible();
+});
+
 test('multi-página: starter con páginas y cambio entre ellas', async ({ page }) => {
   // Arranque directo desde la landing (?start=ecommerce).
   await page.goto('/builder?start=ecommerce');

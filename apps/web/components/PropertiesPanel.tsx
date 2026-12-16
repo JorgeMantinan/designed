@@ -99,6 +99,12 @@ const COMPONENT_TYPE_LABELS: Record<string, string> = {
   teamMemberCard: 'Miembro del equipo',
   blogPostCard: 'Tarjeta de artículo',
   marquee: 'Marquesina',
+  avatar: 'Avatar',
+  imageCard: 'Tarjeta con imagen',
+  steps: 'Pasos',
+  video: 'Vídeo',
+  masonry: 'Galería masonry',
+  flipCard: 'Tarjeta que gira',
 };
 
 const ANIMATABLE_TYPES = new Set(

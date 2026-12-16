@@ -4,13 +4,17 @@ import { BlogPostCard } from './cards/BlogPostCard';
 import { FeatureCard } from './cards/FeatureCard';
 import { FeatureList } from './cards/FeatureList';
 import { FaqList } from './cards/FaqList';
+import { FlipCard } from './cards/FlipCard';
+import { ImageCard } from './cards/ImageCard';
 import { LogoCloud } from './cards/LogoCloud';
+import { Masonry } from './cards/Masonry';
 import { PricingCard } from './cards/PricingCard';
 import { ProductCard } from './cards/ProductCard';
 import { Stat } from './cards/Stat';
 import { TeamMemberCard } from './cards/TeamMemberCard';
 import { TestimonialCard } from './cards/TestimonialCard';
 import { Carousel } from './carousel/Carousel';
+import { Avatar } from './primitives/Avatar';
 import { Badge } from './primitives/Badge';
 import { BodyText } from './primitives/BodyText';
 import { ButtonGroup } from './primitives/ButtonGroup';
@@ -25,6 +29,8 @@ import { Marquee } from './primitives/Marquee';
 import { ProgressBar } from './primitives/ProgressBar';
 import { Rating } from './primitives/Rating';
 import { Spacer } from './primitives/Spacer';
+import { Steps } from './primitives/Steps';
+import { Video } from './primitives/Video';
 
 export interface SpecRendererProps {
   spec: ComponentSpec;
@@ -83,6 +89,18 @@ export function SpecRenderer({ spec }: SpecRendererProps) {
       return <BlogPostCard {...spec} />;
     case 'marquee':
       return <Marquee {...spec} />;
+    case 'avatar':
+      return <Avatar {...spec} />;
+    case 'imageCard':
+      return <ImageCard {...spec} />;
+    case 'steps':
+      return <Steps {...spec} />;
+    case 'video':
+      return <Video {...spec} />;
+    case 'masonry':
+      return <Masonry {...spec} />;
+    case 'flipCard':
+      return <FlipCard {...spec} />;
     default:
       return null;
   }

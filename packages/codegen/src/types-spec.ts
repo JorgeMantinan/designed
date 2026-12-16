@@ -339,6 +339,60 @@ export type ComponentSpec =
       text: string;
       speed?: number;
       animation?: AnimationInput;
+    }
+  | {
+      type: 'avatar';
+      id: string;
+      src: string;
+      alt?: string;
+      size?: 'sm' | 'md' | 'lg';
+      name?: string;
+      role?: string;
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'imageCard';
+      id: string;
+      image: string;
+      title: string;
+      text?: string;
+      badge?: string;
+      href?: string;
+      ratio?: '1:1' | '4:3' | '16:9' | '3:4';
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'steps';
+      id: string;
+      items: { title: string; text?: string }[];
+      numbered?: boolean;
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'video';
+      id: string;
+      src: string;
+      poster?: string;
+      controls?: boolean;
+      label?: string;
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'masonry';
+      id: string;
+      images: { src: string; alt?: string }[];
+      columns?: '2' | '3' | '4';
+      radius?: 'none' | 'sm' | 'md' | 'lg' | 'pill';
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'flipCard';
+      id: string;
+      frontTitle: string;
+      frontIcon?: string;
+      backText: string;
+      backLabel?: string;
+      animation?: AnimationInput;
     };
 
 export interface RowSpec {

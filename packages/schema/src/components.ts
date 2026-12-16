@@ -366,6 +366,83 @@ export const marqueeSchema = z.object({
   animation: animationSchema.optional(),
 });
 
+/** Circular avatar with an optional name/role caption. */
+export const avatarSchema = z.object({
+  type: z.literal('avatar'),
+  id: idSchema,
+  src: cssUrlSchema,
+  alt: z.string().max(200).default(''),
+  size: z.enum(['sm', 'md', 'lg']).default('md'),
+  name: z.string().max(60).optional(),
+  role: z.string().max(60).optional(),
+  animation: animationSchema.optional(),
+});
+
+/** Image card: photo on top, title and text underneath. */
+export const imageCardSchema = z.object({
+  type: z.literal('imageCard'),
+  id: idSchema,
+  image: cssUrlSchema,
+  title: z.string().min(1).max(80),
+  text: z.string().max(400).optional(),
+  badge: z.string().max(20).optional(),
+  href: cssUrlSchema.optional(),
+  ratio: z.enum(['1:1', '4:3', '16:9', '3:4']).default('4:3'),
+  animation: animationSchema.optional(),
+});
+
+/** Numbered process (horizontal on wide screens, stacked on mobile). */
+export const stepsSchema = z.object({
+  type: z.literal('steps'),
+  id: idSchema,
+  items: z
+    .array(
+      z.object({
+        title: z.string().min(1).max(60),
+        text: z.string().max(300).optional(),
+      }),
+    )
+    .min(1)
+    .max(6),
+  numbered: z.boolean().default(true),
+  animation: animationSchema.optional(),
+});
+
+/** Native HTML5 video player (no JavaScript, no third-party embeds). */
+export const videoSchema = z.object({
+  type: z.literal('video'),
+  id: idSchema,
+  src: cssUrlSchema,
+  poster: cssUrlSchema.optional(),
+  controls: z.boolean().default(true),
+  label: z.string().max(80).optional(),
+  animation: animationSchema.optional(),
+});
+
+/** Pinterest-style gallery using CSS multi-columns (no JavaScript). */
+export const masonrySchema = z.object({
+  type: z.literal('masonry'),
+  id: idSchema,
+  images: z
+    .array(z.object({ src: cssUrlSchema, alt: z.string().max(200).default('') }))
+    .min(1)
+    .max(12),
+  columns: z.enum(['2', '3', '4']).default('3'),
+  radius: radiusSizeSchema.default('md'),
+  animation: animationSchema.optional(),
+});
+
+/** Card that flips on hover/focus (CSS3D, no JavaScript). */
+export const flipCardSchema = z.object({
+  type: z.literal('flipCard'),
+  id: idSchema,
+  frontTitle: z.string().min(1).max(60),
+  frontIcon: z.string().max(40).optional(),
+  backText: z.string().min(1).max(400),
+  backLabel: z.string().max(40).optional(),
+  animation: animationSchema.optional(),
+});
+
 /**
  * Every component that can live inside a column.
  * Keep the MVP set here (★★★ primitives) and extend additively.
@@ -396,6 +473,12 @@ export const componentSchema = z.discriminatedUnion('type', [
   teamMemberCardSchema,
   blogPostCardSchema,
   marqueeSchema,
+  avatarSchema,
+  imageCardSchema,
+  stepsSchema,
+  videoSchema,
+  masonrySchema,
+  flipCardSchema,
 ]);
 
 export type ButtonSpec = z.infer<typeof buttonSchema>;
@@ -429,3 +512,9 @@ export type ProductCardSpec = z.infer<typeof productCardSchema>;
 export type TeamMemberCardSpec = z.infer<typeof teamMemberCardSchema>;
 export type BlogPostCardSpec = z.infer<typeof blogPostCardSchema>;
 export type MarqueeSpec = z.infer<typeof marqueeSchema>;
+export type AvatarSpec = z.infer<typeof avatarSchema>;
+export type ImageCardSpec = z.infer<typeof imageCardSchema>;
+export type StepsSpec = z.infer<typeof stepsSchema>;
+export type VideoSpec = z.infer<typeof videoSchema>;
+export type MasonrySpec = z.infer<typeof masonrySchema>;
+export type FlipCardSpec = z.infer<typeof flipCardSchema>;

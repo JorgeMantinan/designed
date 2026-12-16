@@ -54,6 +54,9 @@ describe('SECTION_PRESETS', () => {
       'banner-promo',
       'confianza',
       'precios-2',
+      'galeria-masonry',
+      'proceso-pasos',
+      'reproductor',
     ]) {
       expect(presetIds, extra).toContain(extra);
     }

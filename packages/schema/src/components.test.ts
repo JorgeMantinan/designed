@@ -60,11 +60,35 @@ const validSamples = [
     title: 'Cómo diseñar en minutos',
   },
   { type: 'marquee', id: 'c-marquesina', text: 'Envío gratis · Devoluciones' },
+  { type: 'avatar', id: 'c-avatar', src: 'https://example.com/avatar.jpg', name: 'Ana' },
+  {
+    type: 'imageCard',
+    id: 'c-image-card',
+    image: 'https://example.com/card.jpg',
+    title: 'Título de tarjeta',
+  },
+  {
+    type: 'steps',
+    id: 'c-pasos',
+    items: [{ title: 'Paso uno', text: 'Describe el paso.' }],
+  },
+  { type: 'video', id: 'c-video', src: 'https://example.com/video.mp4' },
+  {
+    type: 'masonry',
+    id: 'c-masonry',
+    images: [{ src: 'https://example.com/f1.jpg', alt: 'Foto' }],
+  },
+  {
+    type: 'flipCard',
+    id: 'c-flip',
+    frontTitle: 'Anverso',
+    backText: 'Este es el dorso de la tarjeta.',
+  },
 ] as const;
 
 describe('componentSchema', () => {
   it('tiene un sample válido por cada tipo del catálogo', () => {
-    expect(validSamples).toHaveLength(25);
+    expect(validSamples).toHaveLength(31);
   });
 
   it.each(validSamples)('acepta el componente $type', (sample) => {

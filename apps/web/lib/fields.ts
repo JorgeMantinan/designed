@@ -776,6 +776,103 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
       hint: 'Menor número = marquesina más rápida.',
     },
   ],
+  avatar: [
+    { key: 'src', kind: 'text', label: 'URL del avatar', upload: true },
+    { key: 'alt', kind: 'text', label: 'Texto alternativo' },
+    { key: 'name', kind: 'text', label: 'Nombre (opcional)' },
+    { key: 'role', kind: 'text', label: 'Cargo (opcional)' },
+    {
+      key: 'size',
+      kind: 'select',
+      label: 'Tamaño',
+      options: [
+        { value: 'sm', label: 'Pequeño' },
+        { value: 'md', label: 'Mediano' },
+        { value: 'lg', label: 'Grande' },
+      ],
+    },
+  ],
+  imageCard: [
+    { key: 'image', kind: 'text', label: 'URL de la imagen', upload: true },
+    { key: 'title', kind: 'text', label: 'Título' },
+    { key: 'text', kind: 'textarea', label: 'Texto (opcional)', rows: 3 },
+    { key: 'badge', kind: 'text', label: 'Etiqueta (opcional)' },
+    { key: 'href', kind: 'text', label: 'Enlace (opcional)' },
+    {
+      key: 'ratio',
+      kind: 'select',
+      label: 'Relación de aspecto',
+      options: [
+        { value: '1:1', label: 'Cuadrada (1:1)' },
+        { value: '4:3', label: 'Clásica (4:3)' },
+        { value: '16:9', label: 'Panorámica (16:9)' },
+        { value: '3:4', label: 'Vertical (3:4)' },
+      ],
+    },
+  ],
+  steps: [
+    { key: 'numbered', kind: 'checkbox', label: 'Mostrar los números' },
+    {
+      key: 'items',
+      kind: 'list',
+      label: 'Pasos',
+      addLabel: 'Añadir paso',
+      maxItems: 6,
+      createItem: () => ({ title: 'Nuevo paso', text: 'Describe este paso.' }),
+      itemFields: [
+        { key: 'title', kind: 'text', label: 'Título' },
+        { key: 'text', kind: 'textarea', label: 'Descripción (opcional)', rows: 2 },
+      ],
+    },
+  ],
+  video: [
+    { key: 'src', kind: 'text', label: 'URL del vídeo (MP4/WebM)' },
+    { key: 'poster', kind: 'text', label: 'Imagen de portada (opcional)', upload: true },
+    { key: 'controls', kind: 'checkbox', label: 'Mostrar los controles' },
+    { key: 'label', kind: 'text', label: 'Pie de vídeo (opcional)' },
+  ],
+  masonry: [
+    {
+      key: 'columns',
+      kind: 'select',
+      label: 'Columnas',
+      options: [
+        { value: '2', label: '2 columnas' },
+        { value: '3', label: '3 columnas' },
+        { value: '4', label: '4 columnas' },
+      ],
+    },
+    {
+      key: 'radius',
+      kind: 'select',
+      label: 'Esquinas',
+      options: [
+        { value: 'none', label: 'Rectas' },
+        { value: 'sm', label: 'Poco redondeadas' },
+        { value: 'md', label: 'Redondeadas' },
+        { value: 'lg', label: 'Muy redondeadas' },
+        { value: 'pill', label: 'Tipo píldora' },
+      ],
+    },
+    {
+      key: 'images',
+      kind: 'list',
+      label: 'Imágenes',
+      addLabel: 'Añadir imagen',
+      maxItems: 12,
+      createItem: () => ({ src: 'https://placehold.co/600x800', alt: 'Foto' }),
+      itemFields: [
+        { key: 'src', kind: 'text', label: 'URL', upload: true },
+        { key: 'alt', kind: 'text', label: 'Texto alternativo' },
+      ],
+    },
+  ],
+  flipCard: [
+    { key: 'frontTitle', kind: 'text', label: 'Título (anverso)' },
+    { key: 'frontIcon', kind: 'text', label: 'Icono (opcional)', placeholder: '💡' },
+    { key: 'backText', kind: 'textarea', label: 'Texto (dorso)', rows: 4 },
+    { key: 'backLabel', kind: 'text', label: 'Etiqueta del dorso (opcional)' },
+  ],
 };
 
 // ── Path utilities (supports `a.b` and `a[0].b`) ─────────────────────────────
@@ -899,6 +996,12 @@ export function createDefaultComponent(type: ComponentType): ComponentSpec {
       title: 'Título del artículo',
     },
     marquee: { text: 'Novedades · Envío gratis · Devoluciones en30 días' },
+    avatar: { src: 'https://placehold.co/200x200', name: 'Nombre' },
+    imageCard: { image: 'https://placehold.co/800x600', title: 'Título de la tarjeta' },
+    steps: { items: [{ title: 'Paso uno', text: 'Describe el paso.' }] },
+    video: { src: 'https://example.com/video.mp4' },
+    masonry: { images: [{ src: 'https://placehold.co/600x800', alt: 'Foto' }] },
+    flipCard: { frontTitle: 'Anverso', backText: 'Este es el dorso de la tarjeta.' },
   };
 
   return { ...base, ...presets[type] } as unknown as ComponentSpec;

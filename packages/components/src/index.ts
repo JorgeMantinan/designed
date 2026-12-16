@@ -74,6 +74,12 @@ export { Figure } from './primitives/Figure';
 export type { FigureProps } from './primitives/Figure';
 export { Marquee } from './primitives/Marquee';
 export type { MarqueeProps } from './primitives/Marquee';
+export { Avatar } from './primitives/Avatar';
+export type { AvatarProps } from './primitives/Avatar';
+export { Steps } from './primitives/Steps';
+export type { StepsProps, StepsItem } from './primitives/Steps';
+export { Video } from './primitives/Video';
+export type { VideoProps } from './primitives/Video';
 
 export { FeatureCard } from './cards/FeatureCard';
 export type { FeatureCardProps } from './cards/FeatureCard';
@@ -95,6 +101,12 @@ export { TeamMemberCard } from './cards/TeamMemberCard';
 export type { TeamMemberCardProps } from './cards/TeamMemberCard';
 export { BlogPostCard } from './cards/BlogPostCard';
 export type { BlogPostCardProps } from './cards/BlogPostCard';
+export { ImageCard } from './cards/ImageCard';
+export type { ImageCardProps } from './cards/ImageCard';
+export { Masonry } from './cards/Masonry';
+export type { MasonryImage, MasonryProps } from './cards/Masonry';
+export { FlipCard } from './cards/FlipCard';
+export type { FlipCardProps } from './cards/FlipCard';
 
 export { Carousel } from './carousel/Carousel';
 export type { CarouselProps, CarouselSlideData } from './carousel/Carousel';

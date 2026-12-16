@@ -67,6 +67,12 @@ const TYPE_LABELS: Record<string, string> = {
   teamMemberCard: 'Equipo',
   blogPostCard: 'Artículo',
   marquee: 'Marquesina',
+  avatar: 'Avatar',
+  imageCard: 'Tarjeta con imagen',
+  steps: 'Pasos',
+  video: 'Vídeo',
+  masonry: 'Galería masonry',
+  flipCard: 'Tarjeta que gira',
 };
 
 function allSections(spec: DesignSpec): DesignSpec['sections'] {

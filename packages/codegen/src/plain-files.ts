@@ -528,6 +528,85 @@ function componentHtml(component: ComponentSpec, files: Map<string, string>): st
         `<span class="marquee-item" aria-hidden="true">${esc(component.text)}</span>` +
         `</div></div>`
       );
+
+    case 'avatar': {
+      const caption = component.name
+        ? `<span class="avatar-name">${esc(component.name)}</span>` +
+          (component.role ? `<span class="avatar-role">${esc(component.role)}</span>` : '')
+        : '';
+      return (
+        `<span class="avatar avatar-${component.size}">` +
+        `<img src="${esc(rewriteSrc(component.src))}" alt="${esc(component.alt || component.name || '')}" loading="lazy">` +
+        `${caption}</span>`
+      );
+    }
+
+    case 'imageCard': {
+      const badge = component.badge
+        ? `<span class="image-card-badge">${esc(component.badge)}</span>`
+        : '';
+      const heading = component.href
+        ? `<a href="${esc(rewriteHref(component.href, files))}">${esc(component.title)}</a>`
+        : esc(component.title);
+      const text = component.text ? `<p class="image-card-text">${esc(component.text)}</p>` : '';
+      return (
+        `<article class="card image-card">` +
+        `<span class="image-card-media ratio-${component.ratio.replace(':', 'x')}">` +
+        `<img src="${esc(rewriteSrc(component.image))}" alt="" loading="lazy">${badge}</span>` +
+        `<div class="image-card-body"><h3 class="image-card-title">${heading}</h3>${text}` +
+        `</div></article>`
+      );
+    }
+
+    case 'steps': {
+      const items = component.items
+        .map(
+          (item, index) =>
+            `<li class="step">${component.numbered ? `<span class="step-num" aria-hidden="true">${index + 1}</span>` : ''}` +
+            `<div class="step-body"><h3 class="step-title">${esc(item.title)}</h3>` +
+            `${item.text ? `<p class="step-text">${esc(item.text)}</p>` : ''}</div></li>`,
+        )
+        .join('');
+      return `<ol class="steps">${items}</ol>`;
+    }
+
+    case 'video':
+      return (
+        `<figure class="dsg-video">` +
+        `<video class="video-player" src="${esc(rewriteSrc(component.src))}"` +
+        `${component.poster ? ` poster="${esc(rewriteSrc(component.poster))}"` : ''}` +
+        `${component.controls ? ' controls' : ''} preload="metadata">` +
+        `Tu navegador no soporta vídeo HTML5.</video>` +
+        `${component.label ? `<figcaption>${esc(component.label)}</figcaption>` : ''}</figure>`
+      );
+
+    case 'masonry': {
+      const images = component.images
+        .map(
+          (image) =>
+            `<img class="masonry-item" src="${esc(rewriteSrc(image.src))}"` +
+            ` alt="${esc(image.alt)}" loading="lazy">`,
+        )
+        .join('');
+      return (
+        `<div class="masonry masonry-cols-${component.columns}"` +
+        ` style="--masonry-radius: var(--radius-${component.radius})">${images}</div>`
+      );
+    }
+
+    case 'flipCard':
+      return (
+        `<article class="flip-card" tabindex="0"` +
+        ` aria-label="${esc(component.frontTitle)}. Gira para ver la descripción.">` +
+        `<div class="flip-inner">` +
+        `<div class="flip-face flip-front">` +
+        `${component.frontIcon ? `<span class="flip-icon" aria-hidden="true">${esc(component.frontIcon)}</span>` : ''}` +
+        `<h3 class="flip-title">${esc(component.frontTitle)}</h3></div>` +
+        `<div class="flip-face flip-back">` +
+        `${component.backLabel ? `<span class="flip-back-label">${esc(component.backLabel)}</span>` : ''}` +
+        `<p class="flip-back-text">${esc(component.backText)}</p></div>` +
+        `</div></article>`
+      );
   }
 }
 
@@ -1119,6 +1198,94 @@ p { margin: 0 0 var(--space-sm); }
 @keyframes marquee-scroll {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
+}
+
+.avatar { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; text-align: center; }
+.avatar img { object-fit: cover; border-radius: 50%; border: 3px solid var(--color-primary); }
+.avatar-sm img { width: 3rem; height: 3rem; }
+.avatar-md img { width: 5rem; height: 5rem; }
+.avatar-lg img { width: 7.5rem; height: 7.5rem; }
+.avatar-name { font-family: var(--font-heading); font-weight: var(--weight-heading); }
+.avatar-role { color: var(--color-text-muted); font-size: var(--text-small); }
+
+.image-card { padding: 0; overflow: hidden; }
+.image-card-media { position: relative; display: block; }
+.image-card-media img { width: 100%; height: 100%; object-fit: cover; }
+.image-card-badge {
+  position: absolute; top: var(--space-sm); left: var(--space-sm);
+  padding: 0.15rem 0.6rem; font-size: 0.75rem; font-weight: 700;
+  color: var(--color-on-accent); background: var(--color-accent);
+  border-radius: var(--radius-pill);
+}
+.image-card-body { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-md); }
+.image-card-title { margin: 0; font-family: var(--font-heading); font-size: var(--text-h4); }
+.image-card-title a { color: inherit; text-decoration: none; }
+.image-card-title a:hover { color: var(--color-primary-text); text-decoration: underline; }
+.image-card-text { margin: 0; color: var(--color-text-muted); }
+
+.steps {
+  list-style: none; display: grid; margin: 0; padding: 0;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-lg);
+}
+.step { display: flex; flex-direction: column; gap: var(--space-sm); }
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.4rem; height: 2.4rem; font-family: var(--font-heading);
+  font-weight: var(--weight-heading); color: var(--color-on-primary);
+  background: var(--color-primary); border-radius: 50%;
+}
+.step-body { display: flex; flex-direction: column; gap: 0.25rem; }
+.step-title { margin: 0; font-family: var(--font-heading); font-size: var(--text-h4); }
+.step-text { margin: 0; color: var(--color-text-muted); }
+
+.dsg-video { margin: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.video-player { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-lg); }
+.dsg-video figcaption { color: var(--color-text-muted); font-size: var(--text-small); text-align: center; }
+
+.masonry { width: 100%; }
+.masonry-cols-2 { columns: 2; column-gap: var(--space-md); }
+.masonry-cols-3 { columns: 3; column-gap: var(--space-md); }
+.masonry-cols-4 { columns: 4; column-gap: var(--space-sm); }
+.masonry-item {
+  display: block; width: 100%; margin-bottom: var(--space-md);
+  border-radius: var(--masonry-radius, var(--radius-md)); break-inside: avoid;
+}
+
+.flip-card { perspective: 900px; cursor: pointer; }
+.flip-inner {
+  position: relative; min-height: 12rem; transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+.flip-card:hover .flip-inner,
+.flip-card:focus .flip-inner { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: var(--space-sm);
+  padding: var(--space-lg); text-align: center; border-radius: var(--radius-lg);
+  backface-visibility: hidden;
+}
+.flip-front {
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  box-shadow: var(--shadow-sm);
+}
+.flip-back {
+  transform: rotateY(180deg); color: var(--color-on-primary);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+}
+.flip-icon { font-size: 2rem; line-height: 1; }
+.flip-title { margin: 0; font-family: var(--font-heading); font-size: var(--text-h4); }
+.flip-back-label {
+  font-size: var(--text-small); font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; opacity: 0.85;
+}
+.flip-back-text { margin: 0; }
+
+@media (max-width: 900px) {
+  .masonry-cols-3, .masonry-cols-4 { columns: 2; }
+}
+@media (max-width: 600px) {
+  .masonry-cols-2, .masonry-cols-3, .masonry-cols-4 { columns: 1; }
 }
 `;
 }

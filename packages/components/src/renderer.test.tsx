@@ -38,7 +38,7 @@ describe('SpecRenderer', () => {
   });
 });
 
-describe('SpecRenderer: catálogo ampliado (8 primitivas nuevas)', () => {
+describe('SpecRenderer: catálogo ampliado (14 primitivas nuevas)', () => {
   const newSamples = [
     { type: 'progressBar', id: 'n-progreso', label: 'Completado', value: 72 },
     { type: 'callout', id: 'n-aviso', tone: 'info', text: 'Mensaje de ejemplo.' },
@@ -69,6 +69,26 @@ describe('SpecRenderer: catálogo ampliado (8 primitivas nuevas)', () => {
       href: '#',
     },
     { type: 'marquee', id: 'n-marquesina', text: 'Envío gratis · Devoluciones' },
+    { type: 'avatar', id: 'n-avatar', src: 'https://example.com/av.jpg', name: 'Ana' },
+    {
+      type: 'imageCard',
+      id: 'n-image-card',
+      image: 'https://example.com/ic.jpg',
+      title: 'Tarjeta',
+    },
+    { type: 'steps', id: 'n-pasos', items: [{ title: 'Paso uno', text: 'Detalle.' }] },
+    { type: 'video', id: 'n-video', src: 'https://example.com/v.mp4' },
+    {
+      type: 'masonry',
+      id: 'n-masonry',
+      images: [{ src: 'https://example.com/m1.jpg', alt: 'Foto' }],
+    },
+    {
+      type: 'flipCard',
+      id: 'n-flip',
+      frontTitle: 'Anverso',
+      backText: 'Dorso de la tarjeta.',
+    },
   ] as const;
 
   it.each(newSamples)('renderiza $type sin excepciones', (sample) => {

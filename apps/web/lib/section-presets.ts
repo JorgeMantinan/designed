@@ -1519,6 +1519,105 @@ export const SECTION_PRESETS: readonly SectionPreset[] = [
         { animation: { entrance: { type: 'fade-in' } } },
       ),
   },
+  {
+    id: 'galeria-masonry',
+    label: 'Galería tipo Pinterest',
+    description: 'Mosaico de imágenes con alturas variables en CSS puro.',
+    icon: '🖼️',
+    build: () =>
+      makeSection(
+        'gallery',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('masonry', newId('mosaico'), {
+                  images: [
+                    { src: 'https://placehold.co/600x800?text=Uno', alt: 'Foto uno' },
+                    { src: 'https://placehold.co/600x400?text=Dos', alt: 'Foto dos' },
+                    { src: 'https://placehold.co/600x600?text=Tres', alt: 'Foto tres' },
+                    { src: 'https://placehold.co/600x450?text=Cuatro', alt: 'Foto cuatro' },
+                    { src: 'https://placehold.co/600x750?text=Cinco', alt: 'Foto cinco' },
+                    { src: 'https://placehold.co/600x500?text=Seis', alt: 'Foto seis' },
+                  ],
+                  columns: '3',
+                }),
+              ],
+              12,
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'fade-in' } } },
+      ),
+  },
+  {
+    id: 'proceso-pasos',
+    label: 'Proceso (pasos numerados)',
+    description: 'Tres pasos con los números de la marca y descripción.',
+    icon: '🔢',
+    build: () =>
+      makeSection(
+        'generic',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'Cómo funciona',
+                  align: 'center',
+                }),
+                comp('steps', newId('pasos'), {
+                  items: [
+                    {
+                      title: 'Elige una plantilla',
+                      text: 'Empieza de cero o sobre una de nuestras bases.',
+                    },
+                    {
+                      title: 'Personaliza el diseño',
+                      text: 'Cambia textos, colores y secciones sin escribir código.',
+                    },
+                    {
+                      title: 'Publica en tu dominio',
+                      text: 'Exporta el ZIP y súbelo a tu hosting en un minuto.',
+                    },
+                  ],
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'slide-up' } } },
+      ),
+  },
+  {
+    id: 'reproductor',
+    label: 'Vídeo con reproductor',
+    description: 'Reproductor HTML5 con portada y pie, sin dependencias.',
+    icon: '🎬',
+    build: () =>
+      makeSection(
+        'generic',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('video', newId('video'), {
+                  src: 'https://example.com/demo.mp4',
+                  poster: 'https://placehold.co/1280x720?text=Portada',
+                  label: 'Demo del producto (2 min)',
+                }),
+              ],
+              8,
+              'center',
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'fade-in' } } },
+      ),
+  },
 ];
 
 /** Builds a fresh section for a preset id (null when unknown). */
