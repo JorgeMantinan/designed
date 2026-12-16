@@ -48,6 +48,22 @@ export const alignSchema = z.enum(['left', 'center', 'right']);
 /** Vertical alignment inside a grid cell. */
 export const verticalAlignSchema = z.enum(['start', 'center', 'end']);
 
+/**
+ * Social platforms shared by the footer links and the team cards. Lives in
+ * `common` so both `navigation` and `components` can use it without a
+ * circular import between those two modules.
+ */
+export const SOCIAL_PLATFORMS = [
+  'x',
+  'github',
+  'instagram',
+  'linkedin',
+  'youtube',
+  'tiktok',
+  'discord',
+  'facebook',
+] as const;
+
 /** CSS timing function. */
 export const easingSchema = z.enum(['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out']);
 

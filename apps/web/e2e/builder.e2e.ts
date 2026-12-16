@@ -219,6 +219,38 @@ test('catálogo ampliado: nuevas plantillas de sección', async ({ page }) => {
   await expect(preview(page).getByText('¿Cuánto tarda?')).toBeVisible();
 });
 
+test('nuevas primitivas: avisos, progreso y valoración desde el catálogo', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Las filas/columnas del árbol solo se despliegan con la sección activa.
+  await page.getByRole('button', { name: /^Sección 1$/ }).click();
+
+  // Añadir tres de las nuevas primitivas (cada clic cambia el panel a la
+  // ficha del componente: se vuelve a seleccionar la columna entre clics).
+  for (const label of ['+ Aviso destacado', '+ Barra de progreso', '+ Valoración']) {
+    await page
+      .getByRole('button', { name: /^Columna · \d+\/12$/ })
+      .first()
+      .click();
+    await page.getByRole('button', { name: label }).click();
+  }
+
+  // Se renderizan en la preview con su semántica accesible.
+  await expect(
+    preview(page).getByText('Escribe aquí el aviso que quieras destacar.'),
+  ).toBeVisible();
+  await expect(preview(page).getByRole('progressbar')).toBeVisible();
+  // (Los testimonios de la landing también exponen "5 de5 estrellas": se
+  // localiza la nueva por la clase de su módulo de estilos.)
+  const stars = preview(page).locator('[class*="Rating-module"][role="img"]');
+  await expect(stars).toHaveAttribute('aria-label', '5 de 5 estrellas');
+  await expect(stars).toContainText('★★★★★');
+
+  // El panel de la última ficha expone los controles propios del tipo.
+  await expect(page.getByRole('button', { name: 'Eliminar componente' })).toBeVisible();
+});
+
 test('multi-página: starter con páginas y cambio entre ellas', async ({ page }) => {
   // Arranque directo desde la landing (?start=ecommerce).
   await page.goto('/builder?start=ecommerce');

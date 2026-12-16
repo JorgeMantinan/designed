@@ -1,4 +1,5 @@
 import type { ComponentSpec, ComponentType } from '@designed/schema';
+import { SOCIAL_PLATFORMS } from '@designed/schema';
 
 /**
  * Declarative field descriptors: each component type declares its editable
@@ -638,6 +639,143 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
     },
     { key: 'expiredText', kind: 'text', label: 'Texto al llegar la fecha' },
   ],
+  progressBar: [
+    { key: 'label', kind: 'text', label: 'Etiqueta', placeholder: 'Progreso del curso' },
+    {
+      key: 'value',
+      kind: 'number',
+      label: 'Valor (%)',
+      min: 0,
+      max: 100,
+      hint: 'Porcentaje completado de la barra.',
+    },
+    { key: 'showValue', kind: 'checkbox', label: 'Mostrar el porcentaje' },
+    {
+      key: 'tone',
+      kind: 'select',
+      label: 'Color',
+      options: [
+        { value: 'primary', label: 'Primario' },
+        { value: 'success', label: 'Verde (éxito)' },
+        { value: 'warning', label: 'Ámbar (aviso)' },
+        { value: 'error', label: 'Rojo (error)' },
+      ],
+    },
+  ],
+  callout: [
+    {
+      key: 'tone',
+      kind: 'select',
+      label: 'Tipo de aviso',
+      options: [
+        { value: 'info', label: 'Información' },
+        { value: 'success', label: 'Éxito' },
+        { value: 'warning', label: 'Aviso' },
+        { value: 'error', label: 'Error' },
+      ],
+    },
+    { key: 'title', kind: 'text', label: 'Título (opcional)' },
+    { key: 'text', kind: 'textarea', label: 'Mensaje', rows: 3 },
+  ],
+  rating: [
+    { key: 'value', kind: 'number', label: 'Estrellas (0-5)', min: 0, max: 5, step: 1 },
+    {
+      key: 'label',
+      kind: 'text',
+      label: 'Texto al lado (opcional)',
+      placeholder: '120 reseñas',
+    },
+  ],
+  figure: [
+    { key: 'src', kind: 'text', label: 'URL de la imagen', upload: true },
+    { key: 'alt', kind: 'text', label: 'Texto alternativo' },
+    { key: 'caption', kind: 'text', label: 'Pie de foto (opcional)' },
+    {
+      key: 'ratio',
+      kind: 'select',
+      label: 'Relación de aspecto',
+      options: [
+        { value: 'auto', label: 'Auto' },
+        { value: '1:1', label: 'Cuadrada (1:1)' },
+        { value: '4:3', label: 'Clásica (4:3)' },
+        { value: '16:9', label: 'Panorámica (16:9)' },
+        { value: '3:4', label: 'Vertical (3:4)' },
+        { value: '21:9', label: 'Cinema (21:9)' },
+      ],
+    },
+    {
+      key: 'radius',
+      kind: 'select',
+      label: 'Esquinas',
+      options: [
+        { value: 'none', label: 'Rectas' },
+        { value: 'sm', label: 'Poco redondeadas' },
+        { value: 'md', label: 'Redondeadas' },
+        { value: 'lg', label: 'Muy redondeadas' },
+        { value: 'pill', label: 'Tipo píldora' },
+      ],
+    },
+  ],
+  productCard: [
+    { key: 'image', kind: 'text', label: 'URL de la imagen', upload: true },
+    { key: 'name', kind: 'text', label: 'Nombre del producto' },
+    { key: 'price', kind: 'text', label: 'Precio', placeholder: '59' },
+    { key: 'currency', kind: 'text', label: 'Símbolo de moneda', placeholder: '€' },
+    { key: 'badge', kind: 'text', label: 'Etiqueta (opcional)', placeholder: 'Nuevo' },
+    { key: 'href', kind: 'text', label: 'Enlace del nombre (opcional)' },
+    {
+      key: 'button',
+      kind: 'optional-object',
+      label: 'Botón de compra',
+      create: () => ({
+        id: newId('cta'),
+        label: 'Añadir al carrito',
+        href: '#',
+        variant: 'solid',
+      }),
+      fields: BUTTON_ITEM_FIELDS,
+    },
+  ],
+  teamMemberCard: [
+    { key: 'avatar', kind: 'text', label: 'URL del avatar', upload: true },
+    { key: 'name', kind: 'text', label: 'Nombre' },
+    { key: 'role', kind: 'text', label: 'Cargo (opcional)' },
+    {
+      key: 'social',
+      kind: 'list',
+      label: 'Redes sociales',
+      addLabel: 'Añadir red',
+      maxItems: 4,
+      createItem: () => ({ platform: 'github', href: 'https://github.com/' }),
+      itemFields: [
+        {
+          key: 'platform',
+          kind: 'select',
+          label: 'Red',
+          options: SOCIAL_PLATFORMS.map((platform) => ({ value: platform, label: platform })),
+        },
+        { key: 'href', kind: 'text', label: 'Enlace' },
+      ],
+    },
+  ],
+  blogPostCard: [
+    { key: 'image', kind: 'text', label: 'URL de la imagen', upload: true },
+    { key: 'date', kind: 'text', label: 'Fecha', placeholder: '12 dic 2026' },
+    { key: 'title', kind: 'text', label: 'Título' },
+    { key: 'excerpt', kind: 'textarea', label: 'Extracto (opcional)', rows: 3 },
+    { key: 'href', kind: 'text', label: 'Enlace al artículo' },
+  ],
+  marquee: [
+    { key: 'text', kind: 'text', label: 'Texto', placeholder: 'Envío gratis · Devoluciones' },
+    {
+      key: 'speed',
+      kind: 'number',
+      label: 'Duración del ciclo (segundos)',
+      min: 4,
+      max: 60,
+      hint: 'Menor número = marquesina más rápida.',
+    },
+  ],
 };
 
 // ── Path utilities (supports `a.b` and `a[0].b`) ─────────────────────────────
@@ -744,6 +882,23 @@ export function createDefaultComponent(type: ComponentType): ComponentSpec {
     spacer: {},
     contactForm: {},
     countdown: { target: inDays(7) },
+    progressBar: { label: 'Progreso', value: 65 },
+    callout: { tone: 'info', text: 'Escribe aquí el aviso que quieras destacar.' },
+    rating: { value: 5 },
+    figure: { src: 'https://placehold.co/800x600', alt: 'Imagen con pie' },
+    productCard: {
+      image: 'https://placehold.co/600x450',
+      name: 'Producto',
+      price: '29',
+      badge: 'Nuevo',
+    },
+    teamMemberCard: { avatar: 'https://placehold.co/200x200', name: 'Nombre' },
+    blogPostCard: {
+      image: 'https://placehold.co/800x450',
+      date: '12 dic 2026',
+      title: 'Título del artículo',
+    },
+    marquee: { text: 'Novedades · Envío gratis · Devoluciones en30 días' },
   };
 
   return { ...base, ...presets[type] } as unknown as ComponentSpec;

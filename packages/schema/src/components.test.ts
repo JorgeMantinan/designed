@@ -27,11 +27,44 @@ const validSamples = [
   { type: 'spacer', id: 'c-espaciador' },
   { type: 'contactForm', id: 'c-formulario' },
   { type: 'countdown', id: 'c-cuenta-atras', target: '2026-12-31T23:59' },
+  { type: 'progressBar', id: 'c-progreso', label: 'Completado', value: 72 },
+  { type: 'callout', id: 'c-aviso', text: 'Vista previa disponible.' },
+  { type: 'rating', id: 'c-estrellas', value: 4, label: '4 de5' },
+  {
+    type: 'figure',
+    id: 'c-figura',
+    src: 'https://example.com/foto.jpg',
+    caption: 'Piedra angular del proyecto',
+  },
+  {
+    type: 'productCard',
+    id: 'c-producto',
+    image: 'https://example.com/producto.jpg',
+    name: 'Zapatillas Runner',
+    price: '59',
+    badge: 'Nuevo',
+  },
+  {
+    type: 'teamMemberCard',
+    id: 'c-equipo',
+    avatar: 'https://example.com/avatar.jpg',
+    name: 'Ana Pérez',
+    role: 'Diseño',
+    social: [{ platform: 'github', href: 'https://github.com/ana' }],
+  },
+  {
+    type: 'blogPostCard',
+    id: 'c-post',
+    image: 'https://example.com/post.jpg',
+    date: '12 dic 2026',
+    title: 'Cómo diseñar en minutos',
+  },
+  { type: 'marquee', id: 'c-marquesina', text: 'Envío gratis · Devoluciones' },
 ] as const;
 
 describe('componentSchema', () => {
   it('tiene un sample válido por cada tipo del catálogo', () => {
-    expect(validSamples).toHaveLength(17);
+    expect(validSamples).toHaveLength(25);
   });
 
   it.each(validSamples)('acepta el componente $type', (sample) => {

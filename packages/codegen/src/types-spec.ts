@@ -267,6 +267,78 @@ export type ComponentSpec =
       label?: string;
       expiredText?: string;
       animation?: AnimationInput;
+    }
+  | {
+      type: 'progressBar';
+      id: string;
+      label?: string;
+      value?: number;
+      showValue?: boolean;
+      tone?: 'primary' | 'success' | 'warning' | 'error';
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'callout';
+      id: string;
+      tone?: 'info' | 'success' | 'warning' | 'error';
+      title?: string;
+      text: string;
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'rating';
+      id: string;
+      value?: number;
+      label?: string;
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'figure';
+      id: string;
+      src: string;
+      alt?: string;
+      caption?: string;
+      ratio?: 'auto' | '1:1' | '4:3' | '16:9' | '3:4' | '21:9';
+      radius?: 'none' | 'sm' | 'md' | 'lg' | 'pill';
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'productCard';
+      id: string;
+      image: string;
+      name: string;
+      price: string;
+      currency?: string;
+      badge?: string;
+      button?: ButtonInput;
+      href?: string;
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'teamMemberCard';
+      id: string;
+      avatar: string;
+      name: string;
+      role?: string;
+      social?: { platform: SocialPlatform; href: string }[];
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'blogPostCard';
+      id: string;
+      image: string;
+      date: string;
+      title: string;
+      excerpt?: string;
+      href?: string;
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'marquee';
+      id: string;
+      text: string;
+      speed?: number;
+      animation?: AnimationInput;
     };
 
 export interface RowSpec {

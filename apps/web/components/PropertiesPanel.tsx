@@ -91,11 +91,19 @@ const COMPONENT_TYPE_LABELS: Record<string, string> = {
   spacer: 'Espaciador',
   contactForm: 'Formulario de contacto',
   countdown: 'Cuenta atrás',
+  progressBar: 'Barra de progreso',
+  callout: 'Aviso destacado',
+  rating: 'Valoración',
+  figure: 'Imagen con pie',
+  productCard: 'Tarjeta de producto',
+  teamMemberCard: 'Miembro del equipo',
+  blogPostCard: 'Tarjeta de artículo',
+  marquee: 'Marquesina',
 };
 
 const ANIMATABLE_TYPES = new Set(
   Object.keys(COMPONENT_TYPE_LABELS).filter(
-    (type) => !['badge', 'divider', 'spacer'].includes(type),
+    (type) => !['badge', 'divider', 'spacer', 'marquee'].includes(type),
   ),
 );
 

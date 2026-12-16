@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { animationSchema } from './animation';
 import { alignSchema, cssUrlSchema, hexColorSchema, idSchema, pxSchema } from './common';
+import { SOCIAL_PLATFORMS } from './common';
 import { imageOverlaySchema } from './overlay';
 
 /**
@@ -268,6 +269,103 @@ export const spacerSchema = z.object({
   size: z.enum(['xs', 'sm', 'md', 'lg', 'xl', 'xxl']).default('md'),
 });
 
+/** Progress bar (skill, completion, storage...): value is a percentage. */
+export const progressBarSchema = z.object({
+  type: z.literal('progressBar'),
+  id: idSchema,
+  label: z.string().max(60).optional(),
+  value: z.number().min(0).max(100).default(65),
+  showValue: z.boolean().default(true),
+  tone: z.enum(['primary', 'success', 'warning', 'error']).default('primary'),
+  animation: animationSchema.optional(),
+});
+
+/** Inline notice (info / success / warning / error) with an optional title. */
+export const calloutSchema = z.object({
+  type: z.literal('callout'),
+  id: idSchema,
+  tone: z.enum(['info', 'success', 'warning', 'error']).default('info'),
+  title: z.string().max(80).optional(),
+  text: z.string().min(1).max(400),
+  animation: animationSchema.optional(),
+});
+
+/** Star rating with an accessible label ("4 de5 estrellas"). */
+export const ratingSchema = z.object({
+  type: z.literal('rating'),
+  id: idSchema,
+  value: z.number().min(0).max(5).default(5),
+  label: z.string().max(60).optional(),
+  animation: animationSchema.optional(),
+});
+
+/** Image with a caption (figure/figcaption semantics). */
+export const figureSchema = z.object({
+  type: z.literal('figure'),
+  id: idSchema,
+  src: cssUrlSchema,
+  alt: z.string().max(200).default(''),
+  caption: z.string().max(200).optional(),
+  ratio: z.enum(['auto', '1:1', '4:3', '16:9', '3:4', '21:9']).default('4:3'),
+  radius: radiusSizeSchema.default('md'),
+  animation: animationSchema.optional(),
+});
+
+/** Ecommerce card: photo, name, price, optional badge and buy button. */
+export const productCardSchema = z.object({
+  type: z.literal('productCard'),
+  id: idSchema,
+  image: cssUrlSchema,
+  name: z.string().min(1).max(60),
+  price: z.string().min(1).max(12),
+  currency: z.string().max(6).default('€'),
+  badge: z.string().max(20).optional(),
+  button: buttonSchema.optional(),
+  href: cssUrlSchema.optional(),
+  animation: animationSchema.optional(),
+});
+
+/** Team member: avatar, name, role and up to4 social links. */
+export const teamMemberCardSchema = z.object({
+  type: z.literal('teamMemberCard'),
+  id: idSchema,
+  avatar: cssUrlSchema,
+  name: z.string().min(1).max(60),
+  role: z.string().max(60).optional(),
+  social: z
+    .array(
+      z.object({
+        platform: z.enum(SOCIAL_PLATFORMS),
+        href: cssUrlSchema,
+      }),
+    )
+    .max(4)
+    .default([]),
+  animation: animationSchema.optional(),
+});
+
+/** Blog card: cover, date, title and excerpt linking to the article. */
+export const blogPostCardSchema = z.object({
+  type: z.literal('blogPostCard'),
+  id: idSchema,
+  image: cssUrlSchema,
+  date: z.string().min(4).max(40),
+  title: z.string().min(1).max(100),
+  excerpt: z.string().max(300).optional(),
+  href: cssUrlSchema.optional(),
+  animation: animationSchema.optional(),
+});
+
+/** Infinite CSS marquee (no JavaScript): duplicated track, linear loop. */
+export const marqueeSchema = z.object({
+  type: z.literal('marquee'),
+  id: idSchema,
+  text: z.string().min(1).max(120),
+  /** Seconds for one full cycle (smaller = faster). */
+  speed: z.number().min(4).max(60).default(20),
+  animation: animationSchema.optional(),
+});
+
 /**
  * Every component that can live inside a column.
  * Keep the MVP set here (★★★ primitives) and extend additively.
@@ -290,6 +388,14 @@ export const componentSchema = z.discriminatedUnion('type', [
   spacerSchema,
   contactFormSchema,
   countdownSchema,
+  progressBarSchema,
+  calloutSchema,
+  ratingSchema,
+  figureSchema,
+  productCardSchema,
+  teamMemberCardSchema,
+  blogPostCardSchema,
+  marqueeSchema,
 ]);
 
 export type ButtonSpec = z.infer<typeof buttonSchema>;
@@ -315,3 +421,11 @@ export type DividerSpec = z.infer<typeof dividerSchema>;
 export type SpacerSpec = z.infer<typeof spacerSchema>;
 export type ContactFormSpec = z.infer<typeof contactFormSchema>;
 export type CountdownSpec = z.infer<typeof countdownSchema>;
+export type ProgressBarSpec = z.infer<typeof progressBarSchema>;
+export type CalloutSpec = z.infer<typeof calloutSchema>;
+export type RatingSpec = z.infer<typeof ratingSchema>;
+export type FigureSpec = z.infer<typeof figureSchema>;
+export type ProductCardSpec = z.infer<typeof productCardSchema>;
+export type TeamMemberCardSpec = z.infer<typeof teamMemberCardSchema>;
+export type BlogPostCardSpec = z.infer<typeof blogPostCardSchema>;
+export type MarqueeSpec = z.infer<typeof marqueeSchema>;

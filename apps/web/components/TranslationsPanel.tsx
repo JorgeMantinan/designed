@@ -59,6 +59,14 @@ const TYPE_LABELS: Record<string, string> = {
   spacer: 'Espaciador',
   contactForm: 'Formulario',
   countdown: 'Cuenta atrás',
+  progressBar: 'Progreso',
+  callout: 'Aviso',
+  rating: 'Valoración',
+  figure: 'Imagen con pie',
+  productCard: 'Producto',
+  teamMemberCard: 'Equipo',
+  blogPostCard: 'Artículo',
+  marquee: 'Marquesina',
 };
 
 function allSections(spec: DesignSpec): DesignSpec['sections'] {

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { hoverAnimationSchema } from './animation';
 import { backgroundSchema } from './background';
 import { buttonSchema } from './components';
-import { cssUrlSchema, hexColorSchema, idSchema } from './common';
+import { cssUrlSchema, hexColorSchema, idSchema, SOCIAL_PLATFORMS } from './common';
 
 /**
  * Navigation chrome: header (top / angled / sidebar / minimal) and footer.
@@ -80,17 +80,6 @@ export const footerRowSchema = z.object({
   id: idSchema.optional(),
   columns: z.array(footerColumnSchema).min(1).max(6),
 });
-
-export const SOCIAL_PLATFORMS = [
-  'x',
-  'github',
-  'instagram',
-  'linkedin',
-  'youtube',
-  'tiktok',
-  'discord',
-  'facebook',
-] as const;
 
 export const socialLinkSchema = z.object({
   platform: z.enum(SOCIAL_PLATFORMS),

@@ -38,6 +38,64 @@ describe('SpecRenderer', () => {
   });
 });
 
+describe('SpecRenderer: catálogo ampliado (8 primitivas nuevas)', () => {
+  const newSamples = [
+    { type: 'progressBar', id: 'n-progreso', label: 'Completado', value: 72 },
+    { type: 'callout', id: 'n-aviso', tone: 'info', text: 'Mensaje de ejemplo.' },
+    { type: 'rating', id: 'n-estrellas', value: 4, label: '120 reseñas' },
+    { type: 'figure', id: 'n-figura', src: 'https://example.com/f.jpg', caption: 'Pie de foto' },
+    {
+      type: 'productCard',
+      id: 'n-producto',
+      image: 'https://example.com/p.jpg',
+      name: 'Zapatillas',
+      price: '59',
+      badge: 'Nuevo',
+    },
+    {
+      type: 'teamMemberCard',
+      id: 'n-equipo',
+      avatar: 'https://example.com/a.jpg',
+      name: 'Ana Pérez',
+      role: 'Diseño',
+      social: [{ platform: 'github', href: 'https://github.com/ana' }],
+    },
+    {
+      type: 'blogPostCard',
+      id: 'n-post',
+      image: 'https://example.com/b.jpg',
+      date: '12 dic 2026',
+      title: 'Título del artículo',
+      href: '#',
+    },
+    { type: 'marquee', id: 'n-marquesina', text: 'Envío gratis · Devoluciones' },
+  ] as const;
+
+  it.each(newSamples)('renderiza $type sin excepciones', (sample) => {
+    const html = renderToStaticMarkup(<SpecRenderer spec={sample as never} />);
+    expect(html.length, sample.type).toBeGreaterThan(0);
+  });
+
+  it('la barra de progreso lleva su valor accesible', () => {
+    const html = renderToStaticMarkup(
+      <SpecRenderer
+        spec={{ type: 'progressBar', id: 'n-progreso-2', label: 'Curso', value: 40 } as never}
+      />,
+    );
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain('aria-valuenow="40"');
+    expect(html).toContain('width:40%');
+  });
+
+  it('la valoración expone las estrellas con aria-label', () => {
+    const html = renderToStaticMarkup(
+      <SpecRenderer spec={{ type: 'rating', id: 'n-estrellas-2', value: 4 } as never} />,
+    );
+    expect(html).toContain('aria-label="4 de 5 estrellas"');
+    expect(html).toContain('★★★★☆');
+  });
+});
+
 describe('DesignRenderer', () => {
   const html = renderToStaticMarkup(<DesignRenderer spec={exampleSpec} />);
 

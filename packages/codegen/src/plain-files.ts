@@ -411,6 +411,123 @@ function componentHtml(component: ComponentSpec, files: Map<string, string>): st
         `<time datetime="${esc(component.target)}">${esc(component.target.replace('T', ' '))}</time></p></div>`
       );
     }
+
+    case 'progressBar': {
+      const value = Math.min(100, Math.max(0, component.value));
+      const head =
+        component.label || component.showValue
+          ? `<div class="progress-head">${
+              component.label ? `<span class="progress-label">${esc(component.label)}</span>` : ''
+            }${component.showValue ? `<span class="progress-value">${value}%</span>` : ''}</div>`
+          : '';
+      return (
+        `<div class="progress">${head}` +
+        `<div class="progress-track progress-${component.tone}" role="progressbar"` +
+        ` aria-valuenow="${value}" aria-valuemin="0" aria-valuemax="100"` +
+        ` aria-label="${esc(component.label ?? 'Progreso')}">` +
+        `<div class="progress-fill" style="width: ${value}%"></div></div></div>`
+      );
+    }
+
+    case 'callout': {
+      const ICONS: Record<string, string> = {
+        info: '💡',
+        success: '✓',
+        warning: '⚠️',
+        error: '✖',
+      };
+      const title = component.title ? `<p class="callout-title">${esc(component.title)}</p>` : '';
+      return (
+        `<aside class="callout callout-${component.tone}">` +
+        `<span class="callout-icon" aria-hidden="true">${ICONS[component.tone]}</span>` +
+        `<div class="callout-body">${title}<p class="callout-text">${esc(component.text)}</p>` +
+        `</div></aside>`
+      );
+    }
+
+    case 'rating': {
+      const stars = Math.round(Math.min(5, Math.max(0, component.value)));
+      const label = component.label
+        ? `<span class="rating-label">${esc(component.label)}</span>`
+        : '';
+      return (
+        `<span class="rating"><span class="rating-stars" role="img"` +
+        ` aria-label="${stars} de 5 estrellas">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}` +
+        `</span>${label}</span>`
+      );
+    }
+
+    case 'figure': {
+      const ratio =
+        component.ratio === 'auto' ? 'ratio-auto' : `ratio-${component.ratio.replace(':', 'x')}`;
+      const caption = component.caption ? `<figcaption>${esc(component.caption)}</figcaption>` : '';
+      return (
+        `<figure class="dsg-figure"><span class="dsg-img ${ratio}"` +
+        ` style="border-radius: var(--radius-${component.radius})">` +
+        `<img src="${esc(rewriteSrc(component.src))}" alt="${esc(component.alt)}" loading="lazy">` +
+        `</span>${caption}</figure>`
+      );
+    }
+
+    case 'productCard': {
+      const badge = component.badge
+        ? `<span class="product-badge">${esc(component.badge)}</span>`
+        : '';
+      const title = component.href
+        ? `<a class="product-name" href="${esc(rewriteHref(component.href, files))}">${esc(component.name)}</a>`
+        : `<h3 class="product-name">${esc(component.name)}</h3>`;
+      const button = component.button ? buttonHtml(component.button, files) : '';
+      return (
+        `<article class="card product-card">` +
+        `<span class="product-media"><img src="${esc(rewriteSrc(component.image))}"` +
+        ` alt="${esc(component.name)}" loading="lazy">${badge}</span>` +
+        `<div class="product-body">${title}` +
+        `<p class="product-price">${esc(component.currency)}${esc(component.price)}</p>${button}` +
+        `</div></article>`
+      );
+    }
+
+    case 'teamMemberCard': {
+      const role = component.role ? `<p class="member-role">${esc(component.role)}</p>` : '';
+      const social = component.social.length
+        ? `<ul class="member-social">${component.social
+            .map(
+              (link) =>
+                `<li><a href="${esc(rewriteHref(link.href, files))}"` +
+                ` aria-label="${esc(link.platform)}" rel="noopener noreferrer">${esc(link.platform)}</a></li>`,
+            )
+            .join('')}</ul>`
+        : '';
+      return (
+        `<article class="card member-card">` +
+        `<img class="member-avatar" src="${esc(rewriteSrc(component.avatar))}"` +
+        ` alt="${esc(component.name)}" loading="lazy">` +
+        `<h3 class="member-name">${esc(component.name)}</h3>${role}${social}</article>`
+      );
+    }
+
+    case 'blogPostCard': {
+      const excerpt = component.excerpt
+        ? `<p class="post-excerpt">${esc(component.excerpt)}</p>`
+        : '';
+      const title = component.href
+        ? `<a href="${esc(rewriteHref(component.href, files))}">${esc(component.title)}</a>`
+        : esc(component.title);
+      return (
+        `<article class="card post-card">` +
+        `<span class="post-media"><img src="${esc(rewriteSrc(component.image))}" alt="" loading="lazy"></span>` +
+        `<div class="post-body"><time class="post-date">${esc(component.date)}</time>` +
+        `<h3 class="post-title">${title}</h3>${excerpt}</div></article>`
+      );
+    }
+
+    case 'marquee':
+      return (
+        `<div class="marquee" style="--marquee-duration: ${component.speed}s">` +
+        `<div class="marquee-track"><span class="marquee-item">${esc(component.text)}</span>` +
+        `<span class="marquee-item" aria-hidden="true">${esc(component.text)}</span>` +
+        `</div></div>`
+      );
   }
 }
 
@@ -917,6 +1034,91 @@ p { margin: 0 0 var(--space-sm); }
   min-height: 60vh; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: var(--space-sm);
   text-align: center; padding: var(--space-section-x);
+}
+
+/* ── Primitivas del catálogo ──────────────────────────────────────── */
+.progress { display: flex; flex-direction: column; gap: 0.4rem; width: 100%; }
+.progress-head {
+  display: flex; justify-content: space-between; gap: var(--space-sm);
+  font-size: var(--text-small); font-weight: 600;
+}
+.progress-label { color: var(--color-text); }
+.progress-value { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.progress-track {
+  height: 0.6rem; overflow: hidden; border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-text) 12%, transparent);
+}
+.progress-fill { height: 100%; border-radius: inherit; transition: width 0.4s ease; }
+.progress-primary .progress-fill { background: var(--color-primary); }
+.progress-success .progress-fill { background: var(--color-success); }
+.progress-warning .progress-fill { background: var(--color-warning); }
+.progress-error .progress-fill { background: var(--color-error); }
+
+.callout {
+  display: flex; gap: var(--space-sm); padding: var(--space-md) var(--space-lg);
+  border-left: 4px solid transparent; border-radius: var(--radius-md);
+}
+.callout-icon { line-height: 1.5; }
+.callout-body { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.callout-title { margin: 0; font-weight: 700; }
+.callout-text { margin: 0; }
+.callout-info { background: color-mix(in srgb, var(--color-primary) 10%, transparent); border-left-color: var(--color-primary); }
+.callout-success { background: color-mix(in srgb, var(--color-success) 12%, transparent); border-left-color: var(--color-success); }
+.callout-warning { background: color-mix(in srgb, var(--color-warning) 14%, transparent); border-left-color: var(--color-warning); }
+.callout-error { background: color-mix(in srgb, var(--color-error) 12%, transparent); border-left-color: var(--color-error); }
+
+.rating { display: inline-flex; align-items: center; gap: var(--space-sm); }
+.rating-stars { color: var(--color-warning); letter-spacing: 0.08em; }
+.rating-label { color: var(--color-text-muted); font-size: var(--text-small); }
+
+.dsg-figure { margin: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.dsg-figure figcaption { color: var(--color-text-muted); font-size: var(--text-small); text-align: center; }
+
+.product-card { padding: 0; overflow: hidden; }
+.product-media { position: relative; display: block; aspect-ratio: 4 / 3; }
+.product-media img { width: 100%; height: 100%; object-fit: cover; }
+.product-badge {
+  position: absolute; top: var(--space-sm); left: var(--space-sm);
+  padding: 0.15rem 0.6rem; font-size: 0.75rem; font-weight: 700;
+  color: var(--color-on-accent); background: var(--color-accent);
+  border-radius: var(--radius-pill);
+}
+.product-body { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-md); }
+.product-name { margin: 0; font-family: var(--font-heading); font-size: var(--text-h4); color: inherit; text-decoration: none; }
+.product-name:hover { color: var(--color-primary-text); text-decoration: underline; }
+.product-price { margin: 0; font-size: var(--text-h3); font-weight: var(--weight-heading); color: var(--color-primary-text); }
+
+.member-card { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-lg); text-align: center; }
+.member-avatar { width: 6rem; height: 6rem; object-fit: cover; border-radius: 50%; border: 3px solid var(--color-primary); }
+.member-name { margin: var(--space-xs) 0 0; font-size: var(--text-h4); }
+.member-role { margin: 0; color: var(--color-text-muted); font-size: var(--text-small); }
+.member-social { list-style: none; display: flex; gap: var(--space-sm); margin: var(--space-xs) 0 0; padding: 0; }
+.member-social a {
+  display: inline-flex; padding: 0.4rem 0.7rem; text-decoration: none;
+  color: var(--color-text); font-size: var(--text-small);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  border-radius: var(--radius-pill);
+}
+.member-social a:hover { color: var(--color-on-primary); background: var(--color-primary); }
+
+.post-media { display: block; aspect-ratio: 16 / 9; }
+.post-media img { width: 100%; height: 100%; object-fit: cover; }
+.post-body { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-md); }
+.post-date { color: var(--color-text-muted); font-size: var(--text-small); text-transform: uppercase; letter-spacing: 0.06em; }
+.post-title { margin: 0; font-size: var(--text-h4); }
+.post-title a { color: inherit; text-decoration: none; }
+.post-title a:hover { color: var(--color-primary-text); text-decoration: underline; }
+.post-excerpt { margin: 0; color: var(--color-text-muted); }
+
+.marquee { width: 100%; overflow: hidden; }
+.marquee-track { display: flex; width: max-content; animation: marquee-scroll var(--marquee-duration, 20s) linear infinite; }
+.marquee-item {
+  padding-right: var(--space-xxl); font-family: var(--font-heading);
+  font-weight: var(--weight-heading); font-size: var(--text-h3); white-space: nowrap;
+}
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 `;
 }
