@@ -191,6 +191,34 @@ test('autoguardado: la galería ofrece reanudar el diseño', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Descartar' })).toBeVisible();
 });
 
+test('catálogo ampliado: nuevas plantillas de sección', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Línea de tiempo: badges de año con sus hitos en la preview.
+  await page.getByRole('button', { name: /Añadir sección/ }).click();
+  await page.getByRole('button', { name: /Nuestra historia/ }).click();
+  await expect(preview(page).getByText('2019', { exact: true })).toBeVisible();
+  await expect(preview(page).getByText('2022', { exact: true })).toBeVisible();
+
+  // Sobre nosotros: imagen + relato en dos columnas.
+  await page.getByRole('button', { name: /Añadir sección/ }).click();
+  await page.getByRole('button', { name: /Sobre nosotros/ }).click();
+  await expect(preview(page).getByText('Un equipo pequeño con grandes ideas')).toBeVisible();
+
+  // Precios con dos planes: el plan destacado lleva su CTA.
+  await page.getByRole('button', { name: /Añadir sección/ }).click();
+  await page.getByRole('button', { name: /Precios \(2 planes\)/ }).click();
+  await expect(preview(page).getByText('Básico')).toBeVisible();
+  // El mismo CTA ya existe en la landing: el nuevo es el último de la página.
+  await expect(preview(page).getByText('Elegir Pro').last()).toBeVisible();
+
+  // FAQ a dos columnas: las seis preguntas se pintan.
+  await page.getByRole('button', { name: /Añadir sección/ }).click();
+  await page.getByRole('button', { name: /Preguntas frecuentes \(2 columnas\)/ }).click();
+  await expect(preview(page).getByText('¿Cuánto tarda?')).toBeVisible();
+});
+
 test('multi-página: starter con páginas y cambio entre ellas', async ({ page }) => {
   // Arranque directo desde la landing (?start=ecommerce).
   await page.goto('/builder?start=ecommerce');

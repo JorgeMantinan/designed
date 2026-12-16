@@ -41,7 +41,20 @@ describe('SECTION_PRESETS', () => {
     // Preset extra más allá de los kinds: fondo interactivo (issue del usuario).
     expect(presetIds).toContain('fondo-interactivo');
     // Nuevos presets del catálogo ampliado.
-    for (const extra of ['video', 'descarga', 'ventajas', 'llamada', 'destacado']) {
+    for (const extra of [
+      'video',
+      'descarga',
+      'ventajas',
+      'llamada',
+      'destacado',
+      'sobre-nosotros',
+      'timeline',
+      'faq-doble',
+      'blog-destacado',
+      'banner-promo',
+      'confianza',
+      'precios-2',
+    ]) {
       expect(presetIds, extra).toContain(extra);
     }
     // Sin duplicados en el catálogo.

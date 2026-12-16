@@ -1173,6 +1173,352 @@ export const SECTION_PRESETS: readonly SectionPreset[] = [
         { animation: { entrance: { type: 'slide-up' } } },
       ),
   },
+  {
+    id: 'sobre-nosotros',
+    label: 'Sobre nosotros (imagen + texto)',
+    description: 'Foto del equipo junto a la historia de la marca y un botón.',
+    icon: '👋',
+    build: () =>
+      makeSection(
+        'generic',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('image', newId('imagen'), {
+                  src: 'https://placehold.co/600x480?text=Equipo',
+                  alt: 'Foto del equipo',
+                  radius: 'lg',
+                  shadow: 'md',
+                  animation: { entrance: { type: 'reveal-up' } },
+                }),
+              ],
+              5,
+            ),
+            makeColumn(
+              [
+                comp('badge', newId('badge'), { label: 'Quiénes somos', tone: 'primary' }),
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'Un equipo pequeño con grandes ideas',
+                  animation: { entrance: { type: 'slide-up', delayMs: 80 } },
+                }),
+                comp('text', newId('texto'), {
+                  text: 'Nacimos en un garaje con una idea clara: que cualquier negocio tenga una web bonita sin depender de nadie.',
+                }),
+                comp('text', newId('texto-2'), {
+                  text: 'Hoy somos un puñado de diseñadores y desarrolladores que trabajan contigo de cerca, sin intermediarios ni plantillas genéricas.',
+                }),
+                comp('buttonGroup', newId('botones'), {
+                  buttons: [{ id: newId('cta'), label: 'Conócenos', href: '#', variant: 'solid' }],
+                }),
+              ],
+              7,
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'fade-in' } } },
+      ),
+  },
+  {
+    id: 'timeline',
+    label: 'Nuestra historia (línea de tiempo)',
+    description: 'Hitos de la marca en vertical con separadores animados.',
+    icon: '📜',
+    build: () => {
+      const milestone = (year: string, title: string, text: string): RowInput =>
+        makeRow([
+          makeColumn(
+            [
+              comp('badge', newId('hito'), { label: year, tone: 'accent' }),
+              comp('heading', newId('titulo-hito'), { level: 3, text: title }),
+              comp('text', newId('texto-hito'), { text, maxWidthPx: 720 }),
+            ],
+            8,
+          ),
+        ]);
+      const separator = (): RowInput =>
+        makeRow([makeColumn([comp('divider', newId('separador'), { animated: true })], 12)]);
+
+      return makeSection(
+        'generic',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'Nuestra historia',
+                  align: 'center',
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+          milestone(
+            '2019',
+            'El comienzo',
+            'Dos personas, un portátil y la primera web para una panadería del barrio.',
+          ),
+          separator(),
+          milestone(
+            '2022',
+            'Crecemos',
+            'Diez clientes se convirtieron en mil y abrimos nuestro primer estudio.',
+          ),
+          separator(),
+          milestone(
+            'Hoy',
+            'Seguimos aquí',
+            'Más de trescientos proyectos después, seguimos cuidando cada detalle.',
+          ),
+        ],
+        { animation: { entrance: { type: 'fade-in' } } },
+      );
+    },
+  },
+  {
+    id: 'faq-doble',
+    label: 'Preguntas frecuentes (2 columnas)',
+    description: 'El FAQ repartido en dos columnas para páginas con muchas dudas.',
+    icon: '❓',
+    build: () =>
+      makeSection(
+        'faq',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'Preguntas frecuentes',
+                  align: 'center',
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+          makeRow([
+            makeColumn(
+              [
+                comp('faqList', newId('faq-1'), {
+                  items: [
+                    { question: '¿Puedo cancelar cuando quiera?', answer: 'Sí, sin permanencia.' },
+                    { question: '¿El código es mío?', answer: 'Sí, la descarga es tuya.' },
+                    { question: '¿Hay soporte?', answer: 'Sí, por correo y comunidad.' },
+                  ],
+                }),
+              ],
+              6,
+            ),
+            makeColumn(
+              [
+                comp('faqList', newId('faq-2'), {
+                  items: [
+                    { question: '¿Cuánto tarda?', answer: 'Las plantillas salen en minutos.' },
+                    {
+                      question: '¿Puedo usar mi dominio?',
+                      answer: 'Sí, apunta el dominio donde quieras.',
+                    },
+                    {
+                      question: '¿Incluye hosting?',
+                      answer: 'Funciona en cualquier hosting estático.',
+                    },
+                  ],
+                }),
+              ],
+              6,
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'blur-in' } } },
+      ),
+  },
+  {
+    id: 'blog-destacado',
+    label: 'Artículo destacado',
+    description: 'Imagen grande junto al extracto del último post con su botón.',
+    icon: '📰',
+    build: () =>
+      makeSection(
+        'blog',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('image', newId('imagen'), {
+                  src: 'https://placehold.co/800x500?text=Art%C3%ADculo',
+                  alt: 'Portada del artículo',
+                  radius: 'lg',
+                  shadow: 'md',
+                  ratio: '16:9',
+                  animation: { entrance: { type: 'reveal-up' } },
+                }),
+              ],
+              7,
+            ),
+            makeColumn(
+              [
+                comp('badge', newId('badge'), { label: 'Nuevo artículo', tone: 'accent' }),
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'El titular de tu último artículo',
+                  animation: { entrance: { type: 'slide-up', delayMs: 80 } },
+                }),
+                comp('text', newId('texto'), {
+                  text: 'Resume en dos o tres líneas de qué trata la entrada para que quien pase por aquí quiera hacer clic y leerla entera.',
+                }),
+                comp('buttonGroup', newId('botones'), {
+                  buttons: [
+                    { id: newId('cta'), label: 'Leer artículo', href: '#', variant: 'solid' },
+                  ],
+                }),
+              ],
+              5,
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'fade-in' } } },
+      ),
+  },
+  {
+    id: 'banner-promo',
+    label: 'Barra promocional',
+    description: 'Banda estrecha con descuento y dos botones sobre degradado.',
+    icon: '🏷️',
+    build: () =>
+      makeSection(
+        'cta',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('badge', newId('badge'), { label: 'Solo hoy', tone: 'secondary' }),
+                comp('heading', newId('titulo'), {
+                  level: 3,
+                  text: '−30% en el plan anual',
+                  align: 'center',
+                }),
+                comp('buttonGroup', newId('botones'), {
+                  buttons: [
+                    { id: newId('cta'), label: 'Aprovechar oferta', variant: 'solid' },
+                    { id: newId('cta-2'), label: 'Ver planes', variant: 'ghost' },
+                  ],
+                  align: 'center',
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+        ],
+        {
+          background: {
+            type: 'gradient',
+            gradient: {
+              type: 'linear',
+              angle: 90,
+              stops: [{ color: '#6C5CE7' }, { color: '#00CEC9', position: 100 }],
+            },
+          },
+          animation: { entrance: { type: 'fade-in' } },
+        },
+      ),
+  },
+  {
+    id: 'confianza',
+    label: 'Logos y cifras de confianza',
+    description: 'Nube de logos sobre una fila de cuatro estadísticas.',
+    icon: '🤝',
+    build: () =>
+      makeSection(
+        'generic',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('logoCloud', newId('logos'), {
+                  logos: [
+                    { src: 'https://placehold.co/120x40?text=Uno', alt: 'Uno' },
+                    { src: 'https://placehold.co/120x40?text=Dos', alt: 'Dos' },
+                    { src: 'https://placehold.co/120x40?text=Tres', alt: 'Tres' },
+                    { src: 'https://placehold.co/120x40?text=Cuatro', alt: 'Cuatro' },
+                    { src: 'https://placehold.co/120x40?text=Cinco', alt: 'Cinco' },
+                  ],
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+          makeRow([
+            makeColumn(
+              [comp('stat', newId('cifra'), { value: '12k', label: 'Clientes', suffix: '+' })],
+              3,
+            ),
+            makeColumn(
+              [comp('stat', newId('cifra'), { value: '4,9', label: 'Valoración', suffix: '/5' })],
+              3,
+            ),
+            makeColumn([comp('stat', newId('cifra'), { value: '98%', label: 'Renuevan' })], 3),
+            makeColumn([comp('stat', newId('cifra'), { value: '24h', label: 'Respuesta' })], 3),
+          ]),
+        ],
+        { animation: { entrance: { type: 'slide-up' } } },
+      ),
+  },
+  {
+    id: 'precios-2',
+    label: 'Precios (2 planes)',
+    description: 'Comparativa de dos planes: el básico junto al destacado.',
+    icon: '💶',
+    build: () =>
+      makeSection(
+        'pricing',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('pricingCard', newId('plan'), {
+                  planName: 'Básico',
+                  price: '19',
+                  currency: '€',
+                  period: '/mes',
+                  features: ['Una web', 'Soporte por email', 'Actualizaciones'],
+                  highlighted: false,
+                  cta: { id: newId('cta'), label: 'Empezar', variant: 'outline' },
+                  animation: { entrance: { type: 'slide-up' } },
+                }),
+              ],
+              6,
+            ),
+            makeColumn(
+              [
+                comp('pricingCard', newId('plan'), {
+                  planName: 'Pro',
+                  price: '49',
+                  currency: '€',
+                  period: '/mes',
+                  features: [
+                    'Webs ilimitadas',
+                    'Soporte prioritario',
+                    'Dominio incluido',
+                    'Sin marca de agua',
+                  ],
+                  highlighted: true,
+                  cta: { id: newId('cta'), label: 'Elegir Pro', variant: 'gradient' },
+                  animation: { entrance: { type: 'slide-up', delayMs: 120 } },
+                }),
+              ],
+              6,
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'fade-in' } } },
+      ),
+  },
 ];
 
 /** Builds a fresh section for a preset id (null when unknown). */
