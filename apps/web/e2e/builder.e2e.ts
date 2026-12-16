@@ -319,6 +319,43 @@ test('duplicar sección selecciona la copia en el panel', async ({ page }) => {
   await expect(page.getByText('Sección 2 · Hero')).toBeVisible();
 });
 
+test('copiar y pegar sección entre páginas con el portapapeles', async ({ page }) => {
+  await page.goto('/builder?start=ecommerce');
+
+  //1. Seleccionar el hero de la portada y copiarlo al portapapeles.
+  await page.getByRole('button', { name: /^Sección 1/ }).click();
+  await expect(page.getByText('Sección 1 · Hero')).toBeVisible();
+  await page.getByRole('button', { name: 'Copiar', exact: true }).click();
+  await expect(page.getByRole('button', { name: '✓ Copiado' })).toBeVisible();
+
+  //2. Cambiar a la página Tienda y pegar: entra al FINAL de ESTA página.
+  await page.getByRole('button', { name: /📄 Tienda/ }).click({ position: { x: 12, y: 12 } });
+  await expect(page.getByText('Secciones · Tienda')).toBeVisible();
+  const before = await page.getByRole('button', { name: /^Sección \d+/ }).count();
+  expect(before).toBeGreaterThan(0);
+
+  await page.getByRole('button', { name: /Pegar sección/ }).click();
+  await expect(page.getByRole('button', { name: /^Sección \d+/ })).toHaveCount(before + 1);
+
+  // La copia queda seleccionada (panel con su número) y se renderiza en la preview.
+  await expect(page.getByText(new RegExp(`Sección ${before + 1} ·`))).toBeVisible();
+  await expect(
+    preview(page).getByRole('heading', { name: 'Tu tienda, lista para vender' }),
+  ).toBeVisible();
+
+  //3. Portapapeles con basura: se rechaza con aviso en lugar de romper el spec.
+  const dialogs: string[] = [];
+  page.on('dialog', (dialog) => {
+    dialogs.push(dialog.message());
+    void dialog.accept();
+  });
+  await page.evaluate(() => navigator.clipboard.writeText('esto no es una sección'));
+  await page.getByRole('button', { name: /Pegar sección/ }).click();
+  await expect.poll(() => dialogs.length).toBeGreaterThan(0);
+  expect(dialogs.at(-1)).toContain('no contiene una sección');
+  await expect(page.getByRole('button', { name: /^Sección \d+/ })).toHaveCount(before + 1);
+});
+
 test('árbol de páginas: renombrar y duplicar desde el árbol', async ({ page }) => {
   await page.goto('/builder?start=ecommerce');
 

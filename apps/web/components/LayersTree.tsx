@@ -5,6 +5,7 @@ import type { DragEvent, ReactNode } from 'react';
 
 import { cx } from '@designed/components';
 import type { ComponentSpec } from '@designed/schema';
+import { sectionSchema } from '@designed/schema';
 
 import { reassignIds } from '../lib/fields';
 import { activeSections, sectionsOwner, uniquePagePath } from '../lib/pages';
@@ -167,6 +168,55 @@ export function LayersTree() {
     }, 'Añadir sección');
     select({ kind: 'section', id: section.id });
     setShowPresets(false);
+  };
+
+  /**
+   * Pega en la página activa una sección copiada con el botón "Copiar"
+   * (JSON con marcador `dsg-section`). El portapapeles es el canal entre
+   * páginas y entre diseños: aquí se REVALIDA con el schema y se regeneran
+   * los ids, así que un contenido manipulado no puede romper el spec.
+   */
+  const pasteSection = async (): Promise<void> => {
+    let text: string;
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      window.alert('No se pudo leer el portapapeles (permiso denegado).');
+      return;
+    }
+    // Tope generoso: una sección real pesa muy poco; corta cargas absurdas.
+    if (text.length > 500_000) {
+      window.alert('El portapapeles es demasiado grande para ser una sección.');
+      return;
+    }
+    let data: unknown;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      window.alert('El portapapeles no contiene una sección copiada desde designed.');
+      return;
+    }
+    if (
+      typeof data !== 'object' ||
+      data === null ||
+      (data as { kind?: unknown }).kind !== 'dsg-section'
+    ) {
+      window.alert('El portapapeles no contiene una sección copiada desde designed.');
+      return;
+    }
+    const parsed = sectionSchema.safeParse((data as { section?: unknown }).section);
+    if (!parsed.success) {
+      window.alert('La sección del portapapeles no es válida.');
+      return;
+    }
+    const pasted = parsed.data;
+    // Regenera TODOS los ids (incluidos los anidados): parseDesignSpec exige
+    // unicidad global y la copia venía de OTRO diseño/página.
+    reassignIds(pasted);
+    mutateSections((list) => {
+      list.push(pasted as (typeof list)[number]);
+    }, 'Pegar sección');
+    select({ kind: 'section', id: pasted.id });
   };
 
   /** Adds a complete pre-built page and switches the editor to it. */
@@ -531,6 +581,14 @@ export function LayersTree() {
           onClick={() => setShowPresets((visible) => !visible)}
         >
           {showPresets ? '✕ Cerrar' : '+ Añadir sección'}
+        </button>
+        <button
+          type="button"
+          className={s.ghostButton}
+          title="Pegar una sección copiada con el botón «Copiar» (en esta página u otro diseño)"
+          onClick={() => void pasteSection()}
+        >
+          📋 Pegar sección
         </button>
         {showPresets && (
           <div className={s.chipGrid} role="group" aria-label="Tipos de sección">

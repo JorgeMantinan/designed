@@ -1097,11 +1097,31 @@ function PageForm({ pageId }: { pageId: string }) {
 function SectionForm({ sectionId }: { sectionId: string }) {
   const { state, dispatch } = useBuilder();
   const update = useUpdate('Sección');
+  const [copied, setCopied] = useState(false);
   const section = findSection(state.spec, sectionId);
   const owner = sectionsOwner(state.spec, sectionId);
   const sectionNumber = (owner?.findIndex((item) => item.id === sectionId) ?? -1) + 1;
 
   if (!section || !owner) return null;
+
+  /**
+   * Copia la sección al portapapeles como JSON con marcador: se puede pegar
+   * en OTRA página o en OTRO diseño (el pegado revalida con el schema y
+   * regenera los ids).
+   */
+  const copyToClipboard = async (): Promise<void> => {
+    const original = findSection(state.source, sectionId);
+    if (!original) return;
+    try {
+      await navigator.clipboard.writeText(
+        JSON.stringify({ kind: 'dsg-section', version: 1, section: original }),
+      );
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      window.alert('No se pudo escribir en el portapapeles.');
+    }
+  };
 
   const patch = (mutate: (target: SectionDraft) => void): void => {
     update((draft) => {
@@ -1141,22 +1161,24 @@ function SectionForm({ sectionId }: { sectionId: string }) {
   };
 
   const duplicate = (): void => {
-    let clonedId: string | null = null;
+    // Ids generados ANTES del dispatch: el reducer de useReducer no corre
+    // sincrónicamente (nada escrito dentro de mutate es legible fuera).
+    const owner = sectionsOwner(state.source, sectionId);
+    const index = owner?.findIndex((item) => item.id === sectionId) ?? -1;
+    const source = owner?.[index];
+    if (!source) return;
+    const clone = structuredClone(source);
+    // Regenera TODOS los ids (incluidos los anidados, p. ej. los botones de
+    // un grupo): sin esto parseDesignSpec rechaza la mutación en silencio.
+    reassignIds(clone);
+
     update((draft) => {
-      const sections = sectionsOwner(draft, sectionId);
-      if (!sections) return;
-      const index = sections.findIndex((item) => item.id === sectionId);
-      const source = sections[index];
-      if (!source) return;
-      const clone = structuredClone(source);
-      // Regenera TODOS los ids (incluidos los anidados, p. ej. los botones de
-      // un grupo): sin esto parseDesignSpec rechaza la mutación en silencio.
-      reassignIds(clone);
-      clonedId = clone.id;
-      sections.splice(index + 1, 0, clone);
+      const list = sectionsOwner(draft, sectionId);
+      const target = list?.findIndex((item) => item.id === sectionId) ?? -1;
+      if (list && target >= 0) list.splice(target + 1, 0, clone);
     });
     // Selecciona la copia para que el usuario vea al instante qué ha duplicado.
-    if (clonedId) dispatch({ type: 'select', selection: { kind: 'section', id: clonedId } });
+    dispatch({ type: 'select', selection: { kind: 'section', id: clone.id } });
   };
 
   const remove = (): void => {
@@ -1231,6 +1253,14 @@ function SectionForm({ sectionId }: { sectionId: string }) {
           </button>
           <button type="button" className={s.ghostButton} onClick={duplicate}>
             Duplicar
+          </button>
+          <button
+            type="button"
+            className={s.ghostButton}
+            title="Copiar la sección al portapapeles (se pega en otras páginas o diseños)"
+            onClick={() => void copyToClipboard()}
+          >
+            {copied ? '✓ Copiado' : 'Copiar'}
           </button>
           <DangerButton onClick={remove}>Eliminar</DangerButton>
         </ButtonRow>
