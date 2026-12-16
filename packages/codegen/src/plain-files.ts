@@ -1,0 +1,937 @@
+import { applyTranslations } from '@designed/components/translations';
+import type {
+  BackgroundSpec,
+  ButtonSpec,
+  ColumnSpec,
+  ComponentSpec,
+  DesignSpec,
+  FooterSpec,
+  HeaderSpec,
+  ImageOverlaySpec,
+  PageSpec,
+  RowSpec,
+  SectionSpec,
+} from '@designed/schema';
+import { flattenTokens } from '@designed/tokens';
+
+import type { ExportedFile } from './index';
+import { slugify } from './static-files';
+
+/**
+ * Export "HTML plano": páginas HTML estáticas + un `styles.css`, sin
+ * JavaScript, sin build y sin dependencias. Pensado para subir el ZIP tal
+ * cual a cualquier hosting (o abrir `index.html` directamente).
+ *
+ * Decisiones de diseño:
+ * - Semántica primero: `header`/`nav`/`main`/`section`/`footer`, headings
+ *   con su nivel real y `<details>` para las FAQs (nativo, accesible y sin
+ *   scripts).
+ * - Sin JS no hay interacciones programáticas: el carrusel se apila, el
+ *   countdown muestra su fecha (o el texto de expiración si ya pasó), el
+ *   menú móvil es una nav que envuelve, y los formularios hacen GET
+ *   (falta backend por definición).
+ * - Estilos: tokens del tema como variables CSS en `styles.css` + una base
+ *   razonada (grid de12 columnas, cards, botones). Los valores dinámicos
+ *   (color de sección, alineaciones, spans) viajan en `style=` inline.
+ * - Enlaces internos reescritos a ficheros planos: `/` → `index.html`,
+ *   `/tienda` → `tienda.html`; externos, `#…`, `mailto:` y `tel:` intactos.
+ * - TODO texto de usuario pasa por `esc()`: el HTML generado no puede
+ *   inyectar marcado (ni robar foco, ni ejecutar nada — de hecho no hay
+ *   ningún `<script>` en el resultado).
+ */
+
+/** Escapes de texto/atributo: el contenido del spec es dato, no marcado. */
+const ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+function esc(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => ESCAPES[char] ?? char);
+}
+
+/** `style="…"` con las pares indicadas; cadena vacía si no hay estilos. */
+function styleAttr(styles: string[]): string {
+  const value = styles.filter(Boolean).join('; ');
+  return value ? ` style="${esc(value)}"` : '';
+}
+
+/** #RGB / #RRGGBB / #RRGGBBAA → `rgba(r,g,b,a)` con la intensidad dada. */
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '');
+  const full =
+    clean.length === 3 || clean.length === 4 ? clean.slice(0, 3).split('').join('') : clean;
+  const r = Number.parseInt(full.slice(0, 2), 16);
+  const g = Number.parseInt(full.slice(2, 4), 16);
+  const b = Number.parseInt(full.slice(4, 6), 16);
+  const a = Math.round(Math.min(1, Math.max(0, alpha)) * 100) / 100;
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+/** Blanco o negro, lo que resulte más legible sobre el color dado (AA). */
+function bestOn(hex: string): string {
+  const clean = hex.replace('#', '');
+  const full =
+    clean.length === 3 || clean.length === 4 ? clean.slice(0, 3).split('').join('') : clean;
+  const r = Number.parseInt(full.slice(0, 2), 16);
+  const g = Number.parseInt(full.slice(2, 4), 16);
+  const b = Number.parseInt(full.slice(4, 6), 16);
+  // Luminancia relativa aproximada en sRGB (suficiente para elegir el tinta).
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 140 ? '#000000' : '#ffffff';
+}
+
+/** Mapa ruta pública → fichero plano (`/` → `index.html`, `/tienda` → …). */
+function hrefMap(design: DesignSpec): Map<string, string> {
+  const map = new Map<string, string>([['/', 'index.html']]);
+  for (const page of design.pages) {
+    map.set(page.path, `${slugify(page.path.replace(/^\//, ''))}.html`);
+  }
+  return map;
+}
+
+/**
+ * Reescribe un href del spec al mundo plano: solo las rutas internas del
+ * propio sitio cambian; fragmentos, externos y `mailto:`/`tel:` pasan tal
+ * cual. Una ruta interna desconocida (no es página del diseño) se deja
+ * como está en lugar de inventar un destino.
+ */
+function rewriteHref(href: string, files: Map<string, string>): string {
+  if (!href || href.startsWith('#')) return href;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return href;
+
+  const hashAt = href.indexOf('#');
+  const base = hashAt >= 0 ? href.slice(0, hashAt) : href;
+  const hash = hashAt >= 0 ? href.slice(hashAt) : '';
+  if (base === '') return href;
+  if (base.startsWith('/uploads/')) return `uploads/${base.slice('/uploads/'.length)}${hash}`;
+  const target = files.get(base);
+  return target ? `${target}${hash}` : href;
+}
+
+/** Mismo criterio que los href, pero para `src`/`background: url(…)`. */
+function rewriteSrc(src: string): string {
+  return rewriteHref(src, new Map());
+}
+
+function gradientCss(gradient: {
+  type: 'linear' | 'radial' | 'conic';
+  angle: number;
+  stops: { color: string; position?: number }[];
+}): string {
+  const stops = gradient.stops
+    .map((stop) => `${stop.color}${stop.position == null ? '' : ` ${stop.position}%`}`)
+    .join(', ');
+  if (gradient.type === 'radial') return `radial-gradient(circle, ${stops})`;
+  if (gradient.type === 'conic') return `conic-gradient(${stops})`;
+  return `linear-gradient(${gradient.angle}deg, ${stops})`;
+}
+
+/** Capa de sombreado sobre imágenes y fondos (gradient/duotone/vignette). */
+function overlayCss(overlay: ImageOverlaySpec): string {
+  const DIRS: Record<string, string> = {
+    'to-right': 'to right',
+    'to-left': 'to left',
+    'to-bottom': 'to bottom',
+    'to-top': 'to top',
+    'to-bottom-right': 'to bottom right',
+    'to-bottom-left': 'to bottom left',
+    'to-top-right': 'to top right',
+    'to-top-left': 'to top left',
+  };
+  const alpha = hexToRgba(overlay.color, overlay.intensity);
+
+  if (overlay.type === 'vignette') {
+    return `background: radial-gradient(circle at center, transparent 45%, ${alpha} 100%)`;
+  }
+  const dir = DIRS[overlay.direction] ?? 'to right';
+  if (overlay.type === 'duotone' || overlay.colorTo) {
+    const to = overlay.colorTo ? hexToRgba(overlay.colorTo, overlay.intensity) : alpha;
+    return `background: linear-gradient(${dir}, ${alpha}, ${to})`;
+  }
+  return `background: linear-gradient(${dir}, ${alpha}, transparent)`;
+}
+
+/** Background del spec → declaraciones `style=` (sin la capa interactiva). */
+function backgroundCss(background: BackgroundSpec | undefined): string[] {
+  if (!background) return [];
+  switch (background.type) {
+    case 'color':
+      return [`background: ${background.color}`];
+    case 'gradient':
+      return [`background: ${gradientCss(background.gradient)}`];
+    case 'image':
+      return [
+        `background: url('${rewriteSrc(background.src)}') ${background.position}/${background.size} no-repeat${background.fixed ? ' fixed' : ''}`,
+      ];
+    case 'interactive':
+      // Sin JS no hay efectos interactivos: se pinta el color base.
+      return [`background: ${background.baseColor ?? 'var(--color-surface)'}`];
+  }
+}
+
+function overlayHtml(overlay: ImageOverlaySpec | undefined): string {
+  if (!overlay) return '';
+  return `<span class="dsg-overlay" aria-hidden="true" style="${esc(overlayCss(overlay))}"></span>`;
+}
+
+function buttonHtml(button: ButtonSpec, files: Map<string, string>): string {
+  const classes = ['btn', `btn-${button.variant}`, `btn-${button.size}`];
+  classes.push(`btn-${button.shape === 'theme' ? 'theme' : button.shape}`);
+  const styles: string[] = [];
+  if (button.color) {
+    styles.push(`--btn-color:${button.color}`, `--btn-on:${bestOn(button.color)}`);
+  }
+  const target = button.newTab ? ' target="_blank" rel="noopener noreferrer"' : '';
+  const icon = button.icon ? `<span aria-hidden="true">${esc(button.icon)}</span>` : '';
+  return (
+    `<a class="${classes.join(' ')}" href="${esc(rewriteHref(button.href, files))}"${target}` +
+    `${styleAttr(styles)}>${icon}${esc(button.label)}</a>`
+  );
+}
+
+/** Color de texto según el tono (o el color personalizado del usuario). */
+function toneStyles(tone: 'default' | 'primary' | 'muted' | 'inverse', color?: string): string[] {
+  if (color) return [`color: ${color}`];
+  switch (tone) {
+    case 'primary':
+      return ['color: var(--color-primary-text)'];
+    case 'muted':
+      return ['color: var(--color-text-muted)'];
+    case 'inverse':
+      return ['color: var(--color-on-primary)'];
+    default:
+      return [];
+  }
+}
+
+const ALIGN_CLASS: Record<string, string> = {
+  left: '',
+  center: 'align-center',
+  right: 'align-right',
+};
+
+const HEADING_SIZE_CLASS: Record<string, string> = {
+  display: 'h-display',
+  xl: 'h-xl',
+  lg: 'h-lg',
+  md: 'h-md',
+  sm: 'h-sm',
+};
+
+function componentHtml(component: ComponentSpec, files: Map<string, string>): string {
+  switch (component.type) {
+    case 'heading': {
+      const level = Math.min(6, Math.max(1, component.level));
+      const align = ALIGN_CLASS[component.align] ?? '';
+      const classes = ['dsg-heading', HEADING_SIZE_CLASS[component.size ?? ''] ?? '', align].filter(
+        Boolean,
+      );
+      const style = toneStyles(component.tone, component.color);
+      return `<h${level} class="${classes.join(' ')}"${styleAttr(style)}>${esc(component.text)}</h${level}>`;
+    }
+
+    case 'text': {
+      const classes = ['dsg-text', ALIGN_CLASS[component.align] ?? ''].filter(Boolean);
+      const style = [...toneStyles(component.tone, component.color)];
+      if (component.maxWidthPx) style.push(`max-width: ${component.maxWidthPx}px`);
+      if (component.maxWidthPx && component.align === 'center') style.push('margin-inline: auto');
+      return `<p class="${classes.join(' ')}"${styleAttr(style)}>${esc(component.text)}</p>`;
+    }
+
+    case 'buttonGroup': {
+      const style = [
+        `flex-direction: ${component.direction}`,
+        `justify-content: ${component.align === 'center' ? 'center' : component.align === 'right' ? 'flex-end' : 'flex-start'}`,
+      ];
+      if (component.gapPx) style.push(`gap: ${component.gapPx}px`);
+      const buttons = component.buttons.map((button) => buttonHtml(button, files)).join('');
+      return `<div class="btn-group"${styleAttr(style)}>${buttons}</div>`;
+    }
+
+    case 'badge':
+      return `<span class="badge badge-${component.tone}">${esc(component.label)}</span>`;
+
+    case 'image': {
+      const classes = [
+        'dsg-img',
+        component.ratio === 'auto' ? 'ratio-auto' : `ratio-${component.ratio.replace(':', 'x')}`,
+      ];
+      const style = [
+        `border-radius: var(--radius-${component.radius})`,
+        component.shadow === 'none' ? '' : `box-shadow: var(--shadow-${component.shadow})`,
+      ];
+      const img = `<img src="${esc(rewriteSrc(component.src))}" alt="${esc(component.alt)}" loading="lazy">`;
+      return `<div class="${classes.join(' ')}"${styleAttr(style)}>${img}${overlayHtml(component.overlay)}</div>`;
+    }
+
+    case 'featureCard': {
+      const inner =
+        (component.icon
+          ? `<span class="card-icon" aria-hidden="true">${esc(component.icon)}</span>`
+          : '') +
+        `<h3 class="card-title">${esc(component.title)}</h3>` +
+        `<p class="card-text">${esc(component.text)}</p>`;
+      const align = ALIGN_CLASS[component.align] ? ` style="text-align:${component.align}"` : '';
+      if (component.href) {
+        return `<a class="card feature-card" href="${esc(rewriteHref(component.href, files))}"${align}>${inner}</a>`;
+      }
+      return `<article class="card feature-card"${align}>${inner}</article>`;
+    }
+
+    case 'pricingCard': {
+      const features = component.features.map((feature) => `<li>${esc(feature)}</li>`).join('');
+      const cta = component.cta ? buttonHtml(component.cta, files) : '';
+      return (
+        `<article class="card pricing${component.highlighted ? ' pricing--highlight' : ''}">` +
+        `<h3 class="pricing-plan">${esc(component.planName)}</h3>` +
+        `<p><span class="pricing-amount">${esc(component.currency)}${esc(component.price)}</span> ` +
+        `<span class="pricing-period">${esc(component.period)}</span></p>` +
+        `<ul class="pricing-features">${features}</ul>${cta}</article>`
+      );
+    }
+
+    case 'testimonialCard': {
+      const stars = '★'.repeat(component.rating) + '☆'.repeat(5 - component.rating);
+      const avatar = component.avatarUrl
+        ? `<img class="avatar" src="${esc(rewriteSrc(component.avatarUrl))}" alt="" loading="lazy">`
+        : '';
+      const role = component.role ? `<span>${esc(component.role)}</span>` : '';
+      return (
+        `<figure class="card testimonial"><blockquote>${esc(component.quote)}</blockquote>` +
+        `<figcaption>${avatar}<span><strong>${esc(component.author)}</strong> ${role}</span></figcaption>` +
+        `<span class="rating" role="img" aria-label="${component.rating} de 5 estrellas">${stars}</span></figure>`
+      );
+    }
+
+    case 'stat': {
+      const suffix = component.suffix ? esc(component.suffix) : '';
+      return (
+        `<div class="stat"><span class="stat-value">${esc(component.value)}${suffix}</span>` +
+        `<span class="stat-label">${esc(component.label)}</span></div>`
+      );
+    }
+
+    case 'featureList': {
+      const items = component.items
+        .map(
+          (item) =>
+            `<article class="card">` +
+            (item.icon
+              ? `<span class="card-icon" aria-hidden="true">${esc(item.icon)}</span>`
+              : '') +
+            `<h3 class="card-title">${esc(item.title)}</h3>` +
+            `<p class="card-text">${esc(item.text)}</p></article>`,
+        )
+        .join('');
+      return `<div class="feature-list" style="grid-template-columns: repeat(${component.columns}, minmax(0, 1fr))">${items}</div>`;
+    }
+
+    case 'faqList': {
+      const items = component.items
+        .map(
+          (item) =>
+            `<details class="faq-item" style="border-radius: var(--radius-${component.radius})">` +
+            `<summary>${esc(item.question)}</summary><p>${esc(item.answer)}</p></details>`,
+        )
+        .join('');
+      return `<div class="faq">${items}</div>`;
+    }
+
+    case 'logoCloud': {
+      const logos = component.logos
+        .map(
+          (logo) =>
+            `<li><img src="${esc(rewriteSrc(logo.src))}" alt="${esc(logo.alt)}" loading="lazy"></li>`,
+        )
+        .join('');
+      const gray = component.grayscale ? ' is-gray' : '';
+      return `<ul class="logo-cloud${gray}">${logos}</ul>`;
+    }
+
+    case 'carousel': {
+      const ratio = component.ratio.replace(':', 'x');
+      const slides = component.slides
+        .map((slide) => {
+          const caption =
+            slide.title || slide.text
+              ? `<figcaption>${slide.title ? `<strong>${esc(slide.title)}</strong>` : ''}${
+                  slide.title && slide.text ? '<br>' : ''
+                }${slide.text ? esc(slide.text) : ''}</figcaption>`
+              : '';
+          return (
+            `<figure class="carousel-slide"><div class="dsg-img ratio-${ratio}">` +
+            `<img src="${esc(rewriteSrc(slide.src))}" alt="${esc(slide.alt)}" loading="lazy">` +
+            `${overlayHtml(component.overlay)}</div>${caption}</figure>`
+          );
+        })
+        .join('');
+      return `<div class="carousel">${slides}</div>`;
+    }
+
+    case 'divider': {
+      if (component.style === 'gradient') {
+        const color = component.color ?? 'var(--color-primary)';
+        return (
+          `<hr class="dsg-divider" style="height: ${component.thicknessPx}px; opacity: 1; ` +
+          `background: linear-gradient(90deg, transparent, ${color}, transparent)">`
+        );
+      }
+      const color = component.color ?? 'var(--color-text-muted)';
+      return `<hr class="dsg-divider" style="border-top: ${component.thicknessPx}px ${component.style} ${color}">`;
+    }
+
+    case 'spacer':
+      return `<div class="spacer" aria-hidden="true" style="height: var(--space-${component.size})"></div>`;
+
+    case 'contactForm': {
+      // Sin backend: el formulario hace GET a la propia página. El mensaje
+      // de éxito no existe hasta que haya servidor, así que no se pinta.
+      return (
+        `<form class="dsg-form" method="get" action="">` +
+        `<label>Nombre<input class="dsg-input" type="text" name="name" placeholder="${esc(component.namePlaceholder)}" required></label>` +
+        `<label>Email<input class="dsg-input" type="email" name="email" placeholder="${esc(component.emailPlaceholder)}" required></label>` +
+        `<label>Mensaje<textarea class="dsg-textarea" name="message" placeholder="${esc(component.messagePlaceholder)}" required></textarea></label>` +
+        `<button class="btn btn-solid" type="submit">${esc(component.buttonText)}</button></form>`
+      );
+    }
+
+    case 'countdown': {
+      const expired = Number.isNaN(Date.parse(component.target))
+        ? true
+        : new Date(component.target).getTime() <= Date.now();
+      const label = component.label ? `<p class="countdown-label">${esc(component.label)}</p>` : '';
+      if (expired) {
+        return `<div class="countdown">${label}<p class="countdown-expired">${esc(component.expiredText)}</p></div>`;
+      }
+      return (
+        `<div class="countdown">${label}<p class="countdown-target">` +
+        `<time datetime="${esc(component.target)}">${esc(component.target.replace('T', ' '))}</time></p></div>`
+      );
+    }
+  }
+}
+
+function columnHtml(column: ColumnSpec, files: Map<string, string>): string {
+  const classes = ['dsg-col', `col-span-${column.span}`];
+  for (const breakpoint of column.hideOn) classes.push(`hide-${breakpoint}`);
+
+  const style = [`align-self: ${column.verticalAlign}`];
+  const alignItems =
+    column.contentAlign === 'start'
+      ? 'flex-start'
+      : column.contentAlign === 'end'
+        ? 'flex-end'
+        : column.contentAlign === 'center'
+          ? 'center'
+          : 'stretch';
+  style.push(`align-items: ${alignItems}`);
+
+  const content = column.components.map((component) => componentHtml(component, files)).join('');
+  return `<div class="${classes.join(' ')}"${styleAttr(style)}>${content}</div>`;
+}
+
+function rowHtml(row: RowSpec, files: Map<string, string>): string {
+  const style = row.gapPx ? [`gap: ${row.gapPx}px`] : [];
+  // `stackBelow` vive en la FILA: decide si sus columnas se apilan abajo.
+  const stack = row.stackBelow === 'never' ? '' : ` stack-${row.stackBelow}`;
+  const columns = row.columns.map((column) => columnHtml(column, files)).join('');
+  return `<div class="dsg-row${stack}"${styleAttr(style)}>${columns}</div>`;
+}
+
+function sectionHtml(section: SectionSpec, files: Map<string, string>): string {
+  const styles = backgroundCss(section.background);
+  const vertical = section.padding?.topBottomPx;
+  const horizontal = section.padding?.leftRightPx;
+  styles.push(`padding-block: ${vertical == null ? 'var(--space-section-y)' : `${vertical}px`}`);
+  styles.push(
+    `padding-inline: ${horizontal == null ? 'var(--space-section-x)' : `${horizontal}px`}`,
+  );
+
+  const containerClass =
+    section.width === 'full' ? 'dsg-container dsg-container--full' : 'dsg-container';
+  const rows = section.rows.map((row) => rowHtml(row, files)).join('');
+  const layer = overlayHtml(
+    section.background?.type === 'image' ? section.background.overlay : undefined,
+  );
+  return (
+    `<section class="dsg-section"${styleAttr(styles)}>` +
+    `<div class="${containerClass}">${rows}</div>${layer}</section>`
+  );
+}
+
+function headerHtml(header: HeaderSpec, files: Map<string, string>): string {
+  const style = header.backgroundColor ? [`background: ${header.backgroundColor}`] : [];
+  const linkStyle = header.linkColor ? ` style="color: ${header.linkColor}"` : '';
+  const brandStyle = header.brandColor ? ` style="color: ${header.brandColor}"` : '';
+
+  const items = header.items
+    .map((item) => {
+      const href = esc(rewriteHref(item.href, files));
+      if (item.children.length > 0) {
+        const children = item.children
+          .map(
+            (child) =>
+              `<li><a href="${esc(rewriteHref(child.href, files))}">${esc(child.label)}` +
+              `${child.badge ? `<span class="nav-badge">${esc(child.badge)}</span>` : ''}</a></li>`,
+          )
+          .join('');
+        return (
+          `<li class="nav-item"><details class="nav-sub"><summary>` +
+          `<a href="${href}">${esc(item.label)}</a></summary>` +
+          `<ul class="nav-sublist">${children}</ul></details></li>`
+        );
+      }
+      // Los hijos despliegan su badge dentro del submenú: el item padre no tiene.
+      return `<li class="nav-item"><a class="nav-link" href="${href}"${linkStyle}>${esc(item.label)}</a></li>`;
+    })
+    .join('');
+
+  const brand = header.brand.logoUrl
+    ? `<img src="${esc(rewriteSrc(header.brand.logoUrl))}" alt="${esc(header.brand.name)}">`
+    : esc(header.brand.name);
+  const cta = header.cta
+    ? `<span class="header-cta"${linkStyle}>${buttonHtml(header.cta, files)}</span>`
+    : '';
+  const stickyClass = header.sticky ? '' : ' is-static';
+
+  return (
+    `<header class="site-header${stickyClass}"${styleAttr(style)}>` +
+    `<div class="site-inner">` +
+    `<a class="brand" href="${esc(rewriteHref(header.brand.href, files))}"${brandStyle}>${brand}</a>` +
+    `<nav class="site-nav" aria-label="Principal"><ul class="nav-list">${items}</ul></nav>${cta}` +
+    `</div></header>`
+  );
+}
+
+function footerHtml(footer: FooterSpec, files: Map<string, string>): string {
+  const styles = backgroundCss(footer.background);
+  const layoutClass =
+    footer.layout === 'centered'
+      ? ' site-footer--centered'
+      : footer.layout === 'minimal'
+        ? ' site-footer--minimal'
+        : '';
+
+  const gridStyle: string[] = [];
+  if (footer.columnsPerRow !== 'auto') {
+    gridStyle.push(`grid-template-columns: repeat(${footer.columnsPerRow}, minmax(0, 1fr))`);
+  }
+
+  const columns = footer.columns
+    .map((column) => {
+      const titleStyle = footer.titleColor ? ` style="color: ${footer.titleColor}"` : '';
+      const links = column.links
+        .map(
+          (link) =>
+            `<li><a href="${esc(rewriteHref(link.href, files))}"` +
+            `${footer.linkColor ? ` style="color: ${footer.linkColor}"` : ''}>${esc(link.label)}</a></li>`,
+        )
+        .join('');
+      return (
+        `<div class="footer-col" style="text-align: ${column.contentAlign}">` +
+        `<h3${titleStyle}>${esc(column.title)}</h3><ul class="footer-links">${links}</ul></div>`
+      );
+    })
+    .join('');
+
+  const social = footer.social.length
+    ? `<ul class="social-list">${footer.social
+        .map(
+          (link) =>
+            `<li><a href="${esc(rewriteHref(link.href, files))}" rel="noopener noreferrer">` +
+            `${esc(link.platform)}</a></li>`,
+        )
+        .join('')}</ul>`
+    : '';
+
+  const newsletter = footer.newsletter
+    ? `<form class="newsletter" method="get" action="">` +
+      `<label class="sr-only" for="newsletter-email">Email</label>` +
+      `<input class="dsg-input" id="newsletter-email" type="email" name="email" placeholder="tu@email.com" required>` +
+      `<button class="btn btn-solid" type="submit">Suscribirme</button></form>`
+    : '';
+
+  const brandText = footer.brandText ? `<p class="footer-brand">${esc(footer.brandText)}</p>` : '';
+  const copyright = footer.copyright ? `<p class="copyright">${esc(footer.copyright)}</p>` : '';
+
+  return (
+    `<footer class="site-footer${layoutClass}"${styleAttr(styles)}>` +
+    `<div class="footer-inner"><div class="footer-grid"${styleAttr(gridStyle)}>${columns}</div>` +
+    `${brandText}${social}${newsletter}${copyright}</div></footer>`
+  );
+}
+
+function pageHtml(design: DesignSpec, page: PageSpec | null, files: Map<string, string>): string {
+  const sections = (page ? page.sections : design.sections)
+    .map((section) => sectionHtml(section, files))
+    .join('\n');
+  const title = page ? `${page.name} · ${design.meta.name}` : design.meta.name;
+  const description = design.meta.description
+    ? `\n  <meta name="description" content="${esc(design.meta.description)}">`
+    : '';
+
+  return `<!doctype html>
+<html lang="${esc(design.meta.lang)}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)}</title>${description}
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  ${headerHtml(design.header, files)}
+  <main id="contenido">
+${sections}
+  </main>
+  ${footerHtml(design.footer, files)}
+</body>
+</html>
+`;
+}
+
+function notFoundHtml(design: DesignSpec, files: Map<string, string>): string {
+  return `<!doctype html>
+<html lang="${esc(design.meta.lang)}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Página no encontrada · ${esc(design.meta.name)}</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="contenido" class="not-found">
+    <h1>Página no encontrada</h1>
+    <p>La página que buscas no existe o ha cambiado de dirección.</p>
+    <p><a class="btn btn-solid" href="${esc(rewriteHref('/', files))}">Volver al inicio</a></p>
+  </main>
+</body>
+</html>
+`;
+}
+
+/** Tokens del tema + base de estilos del HTML plano. */
+function stylesCss(design: DesignSpec): string {
+  const tokens = Object.entries(flattenTokens(design.theme))
+    .map(([name, value]) => `  --${name}: ${String(value).replace(/[;{}]/g, '')};`)
+    .join('\n');
+
+  return `/* Tokens del tema (generado desde el diseño "${esc(design.meta.name)}"). */
+:root {
+${tokens}
+}
+
+/* ── Base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { color: var(--color-primary-text); }
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-heading);
+  line-height: 1.2;
+  margin: 0 0 var(--space-sm);
+}
+p { margin: 0 0 var(--space-sm); }
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--color-surface); color: var(--color-text);
+  padding: 0.5rem 1rem; border-radius: 0 0 var(--radius-sm) 0;
+}
+.skip-link:focus { left: 0; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ── Layout: sección → contenedor → fila (12) → columna ───────────── */
+.dsg-section { position: relative; isolation: isolate; }
+.dsg-container {
+  position: relative; z-index: 1;
+  max-width: var(--container-max); margin-inline: auto;
+  padding-inline: var(--space-section-x);
+}
+.dsg-container--full { max-width: none; }
+.dsg-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-md); }
+.dsg-col { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+.col-span-1 { grid-column: span 1; }
+.col-span-2 { grid-column: span 2; }
+.col-span-3 { grid-column: span 3; }
+.col-span-4 { grid-column: span 4; }
+.col-span-5 { grid-column: span 5; }
+.col-span-6 { grid-column: span 6; }
+.col-span-7 { grid-column: span 7; }
+.col-span-8 { grid-column: span 8; }
+.col-span-9 { grid-column: span 9; }
+.col-span-10 { grid-column: span 10; }
+.col-span-11 { grid-column: span 11; }
+.col-span-12 { grid-column: span 12; }
+@media (max-width: 900px) {
+  .stack-tablet > .dsg-col, .stack-mobile > .dsg-col { grid-column: 1 / -1; }
+  .hide-tablet { display: none; }
+}
+@media (max-width: 600px) {
+  .hide-mobile { display: none; }
+}
+
+/* ── Texto ────────────────────────────────────────────────────────── */
+.align-center { text-align: center; }
+.align-right { text-align: right; }
+.tone-primary { color: var(--color-primary-text); }
+.tone-muted { color: var(--color-text-muted); }
+.tone-inverse { color: var(--color-on-primary); }
+.dsg-heading { margin: 0 0 var(--space-sm); }
+.dsg-text { margin: 0; }
+.h-display { font-size: var(--text-display); line-height: 1.05; }
+.h-xl { font-size: var(--text-h1); }
+.h-lg { font-size: var(--text-h2); }
+.h-md { font-size: var(--text-h3); }
+.h-sm { font-size: var(--text-h4); }
+
+/* ── Botones ──────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 1.2rem; font: inherit; font-weight: 600;
+  text-decoration: none; border: 2px solid transparent;
+  border-radius: var(--radius-md); cursor: pointer;
+  transition: filter 0.15s ease, background 0.15s ease;
+}
+.btn:hover { filter: brightness(0.94); }
+.btn-solid { background: var(--btn-color, var(--color-primary)); color: var(--btn-on, var(--color-on-primary)); }
+.btn-outline { background: transparent; color: var(--btn-on, var(--color-primary-text)); border-color: currentColor; }
+.btn-ghost { background: transparent; color: var(--btn-on, var(--color-primary-text)); }
+.btn-ghost:hover { background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
+.btn-soft { background: color-mix(in srgb, var(--btn-color, var(--color-primary)) 18%, transparent); color: var(--btn-on, var(--color-primary-text)); }
+.btn-gradient { background: linear-gradient(135deg, var(--color-primary), var(--color-accent)); color: var(--color-on-primary); }
+.btn-glass {
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  backdrop-filter: blur(8px); color: var(--btn-on, var(--color-text));
+  border-color: color-mix(in srgb, var(--color-text) 25%, transparent);
+}
+.btn-neon {
+  background: transparent; border-color: var(--color-accent); color: var(--color-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-accent) 60%, transparent);
+}
+.btn-brutal {
+  background: var(--color-surface); color: var(--btn-on, var(--color-text));
+  border-color: currentColor; box-shadow: 4px 4px 0 currentColor;
+}
+.btn-sm { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+.btn-lg { padding: 0.85rem 1.7rem; font-size: 1.05rem; }
+.btn-theme { border-radius: var(--radius-md); }
+.btn-rect { border-radius: 0; }
+.btn-rounded { border-radius: var(--radius-lg); }
+.btn-pill { border-radius: var(--radius-pill); }
+.btn-circle { border-radius: 50%; aspect-ratio: 1; width: 2.75rem; padding: 0; justify-content: center; }
+.btn-tag { border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
+.btn-bubble { border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px; }
+.btn-group { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+
+/* ── Badges y chips ───────────────────────────────────────────────── */
+.badge {
+  display: inline-block; padding: 0.15rem 0.7rem; font-size: 0.8rem;
+  font-weight: 700; border-radius: var(--radius-pill);
+}
+.badge-primary { background: var(--color-primary); color: var(--color-on-primary); }
+.badge-secondary { background: var(--color-secondary); color: var(--color-on-secondary); }
+.badge-accent { background: var(--color-accent); color: var(--color-on-accent); }
+.badge-neutral { background: color-mix(in srgb, var(--color-text) 12%, transparent); color: var(--color-text); }
+
+/* ── Imágenes ─────────────────────────────────────────────────────── */
+.dsg-img { position: relative; overflow: hidden; }
+.dsg-img img { width: 100%; height: 100%; object-fit: cover; }
+.ratio-auto img { height: auto; }
+.ratio-1x1 { aspect-ratio: 1 / 1; }
+.ratio-4x3 { aspect-ratio: 4 / 3; }
+.ratio-16x9 { aspect-ratio: 16 / 9; }
+.ratio-3x4 { aspect-ratio: 3 / 4; }
+.ratio-21x9 { aspect-ratio: 21 / 9; }
+.dsg-overlay { position: absolute; inset: 0; pointer-events: none; }
+
+/* ── Cards ────────────────────────────────────────────────────────── */
+.card {
+  display: flex; flex-direction: column; gap: var(--space-xs);
+  background: var(--color-surface); padding: var(--space-lg);
+  border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+}
+.card-title { margin: 0; font-size: var(--text-h4); }
+.card-text { margin: 0; color: var(--color-text-muted); }
+.card-icon { font-size: 1.6rem; line-height: 1; }
+.feature-list { display: grid; gap: var(--space-md); }
+.pricing { align-items: center; text-align: center; }
+.pricing--highlight { border-color: var(--color-primary); box-shadow: var(--shadow-lg); }
+.pricing-plan { margin: 0; font-size: var(--text-h4); }
+.pricing-amount { font-size: var(--text-h1); font-weight: var(--weight-heading); color: var(--color-primary-text); }
+.pricing-period { color: var(--color-text-muted); font-size: var(--text-small); }
+.pricing-features {
+  list-style: none; margin: var(--space-sm) 0; padding: 0;
+  display: flex; flex-direction: column; gap: 0.4rem; color: var(--color-text-muted);
+}
+.pricing-features li::before { content: "✓ "; color: var(--color-success); }
+.testimonial blockquote { margin: 0; font-style: italic; }
+.testimonial figcaption {
+  display: flex; gap: 0.5rem; align-items: center;
+  color: var(--color-text-muted); font-size: var(--text-small);
+}
+.avatar { width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; }
+.rating { color: var(--color-warning); letter-spacing: 0.1em; }
+.stat { display: flex; flex-direction: column; gap: 0.25rem; text-align: center; }
+.stat-value { font-size: var(--text-h1); font-weight: var(--weight-heading); color: var(--color-primary-text); }
+.stat-label { color: var(--color-text-muted); }
+.logo-cloud {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap;
+  gap: var(--space-lg); align-items: center; justify-content: center;
+}
+.logo-cloud img { max-height: 3rem; width: auto; }
+.is-gray img { filter: grayscale(1); opacity: 0.7; }
+
+/* ── FAQ, carrusel, divisores ─────────────────────────────────────── */
+.faq { display: flex; flex-direction: column; gap: var(--space-sm); }
+.faq-item {
+  background: var(--color-surface); padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+}
+.faq-item summary { cursor: pointer; font-weight: 600; }
+.faq-item p { margin: 0.5rem 0 0; color: var(--color-text-muted); }
+.carousel { display: flex; flex-direction: column; gap: var(--space-md); }
+.carousel-slide { margin: 0; }
+.carousel-slide figcaption { padding-top: var(--space-xs); color: var(--color-text-muted); }
+.dsg-divider { border: 0; margin-block: var(--space-md); opacity: 0.35; }
+.spacer { display: block; }
+
+/* ── Formularios y countdown ──────────────────────────────────────── */
+.dsg-form { display: flex; flex-direction: column; gap: var(--space-sm); max-width: 36rem; }
+.dsg-form label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 600; font-size: var(--text-small); }
+.dsg-input, .dsg-textarea {
+  font: inherit; padding: 0.6rem 0.8rem; color: var(--color-text);
+  background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
+  border-radius: var(--radius-sm);
+}
+.dsg-textarea { min-height: 7rem; resize: vertical; }
+.dsg-input:focus, .dsg-textarea:focus { border-color: var(--color-primary); }
+.countdown { display: flex; flex-direction: column; gap: 0.35rem; align-items: center; text-align: center; }
+.countdown-label { margin: 0; color: var(--color-text-muted); }
+.countdown-target { margin: 0; font-size: var(--text-h2); font-variant-numeric: tabular-nums; }
+.countdown-expired { margin: 0; color: var(--color-error); font-weight: 600; }
+
+/* ── Cabecera ─────────────────────────────────────────────────────── */
+.site-header {
+  position: sticky; top: 0; z-index: 40; background: var(--color-surface);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+.site-header.is-static { position: static; }
+.site-inner {
+  display: flex; align-items: center; gap: var(--space-lg); flex-wrap: wrap;
+  max-width: var(--container-max); margin-inline: auto;
+  padding: 0.75rem var(--space-section-x);
+}
+.brand {
+  display: flex; align-items: center; gap: 0.5rem; text-decoration: none;
+  font-family: var(--font-heading); font-weight: var(--weight-heading);
+  font-size: var(--text-h4); color: inherit;
+}
+.brand img { max-height: 2.4rem; width: auto; }
+.site-nav { margin-left: auto; }
+.nav-list {
+  list-style: none; display: flex; gap: var(--space-md);
+  margin: 0; padding: 0; flex-wrap: wrap; align-items: center;
+}
+.nav-item { position: relative; }
+.nav-link {
+  display: inline-block; padding: 0.4rem 0.2rem; text-decoration: none;
+  font-weight: 600; color: inherit;
+}
+.nav-link:hover { color: var(--color-primary-text); }
+.nav-sub > summary { list-style: none; cursor: pointer; }
+.nav-sub > summary::-webkit-details-marker { display: none; }
+.nav-sublist {
+  list-style: none; margin: 0.4rem 0 0; padding: 0.5rem; position: absolute;
+  left: 0; top: 100%; min-width: 11rem; z-index: 50; display: flex;
+  flex-direction: column; gap: 0.35rem; background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
+}
+.nav-sublist a { text-decoration: none; color: var(--color-text); }
+.nav-badge {
+  margin-left: 0.35rem; padding: 0.05rem 0.4rem; font-size: 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent); color: var(--color-on-accent);
+}
+.header-cta { display: inline-flex; }
+
+/* ── Pie ──────────────────────────────────────────────────────────── */
+.site-footer {
+  margin-top: var(--space-section-y); padding-block: var(--space-xl);
+  background: var(--color-surface);
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+.footer-inner {
+  max-width: var(--container-max); margin-inline: auto;
+  padding-inline: var(--space-section-x);
+  display: flex; flex-direction: column; gap: var(--space-lg);
+}
+.footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-lg); }
+.footer-col h3 { margin: 0 0 var(--space-sm); font-size: var(--text-h4); }
+.footer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.footer-links a { color: var(--color-text-muted); text-decoration: none; }
+.footer-links a:hover { color: inherit; text-decoration: underline; }
+.footer-brand { margin: 0; color: var(--color-text-muted); }
+.social-list { list-style: none; display: flex; gap: var(--space-sm); margin: 0; padding: 0; }
+.social-list a {
+  display: inline-flex; padding: 0.4rem 0.7rem; text-decoration: none;
+  color: var(--color-text); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+.newsletter { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.copyright { margin: 0; text-align: center; color: var(--color-text-muted); font-size: var(--text-small); }
+.site-footer--centered { text-align: center; }
+.site-footer--centered .footer-grid { justify-items: center; }
+.site-footer--centered .footer-links { align-items: center; }
+.site-footer--minimal { border-top: none; }
+.not-found {
+  min-height: 60vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: var(--space-sm);
+  text-align: center; padding: var(--space-section-x);
+}
+`;
+}
+
+/**
+ * Genera el proyecto HTML plano: una página por ruta + `styles.css` +
+ * `404.html`. Aplica las traducciones vigentes (`meta.lang`) para que el
+ * HTML salga en el idioma del diseño.
+ */
+export function plainFiles(spec: DesignSpec): ExportedFile[] {
+  const design = applyTranslations(spec);
+  const files = hrefMap(design);
+
+  const pages: ExportedFile[] = design.pages.map((page) => ({
+    path: files.get(page.path)!,
+    content: pageHtml(design, page, files),
+  }));
+
+  return [
+    { path: 'index.html', content: pageHtml(design, null, files) },
+    ...pages,
+    { path: 'styles.css', content: stylesCss(design) },
+    { path: '404.html', content: notFoundHtml(design, files) },
+  ].sort((left, right) => left.path.localeCompare(right.path));
+}

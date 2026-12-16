@@ -131,6 +131,9 @@ importers:
 
   packages/codegen:
     dependencies:
+      '@designed/components':
+        specifier: workspace:*
+        version: link:../components
       '@designed/schema':
         specifier: workspace:*
         version: link:../schema

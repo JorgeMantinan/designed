@@ -6,6 +6,7 @@
   "description": "Primitivas headless: Button, Card, Header, Nav, Section, Carousel, Footer, Panel...",
   "exports": {
     ".": "./src/index.ts",
+    "./translations": "./src/translations.ts",
     "./styles.css": "./src/styles/global.scss"
   },
   "scripts": {

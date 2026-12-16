@@ -11,8 +11,8 @@ interface TopBarProps {
   onGallery: () => void;
   onImport: (file: File) => void;
   onExportJson: () => void;
-  /** Exporta el ZIP; `isStatic` = solo frontend (sin backend). */
-  onExportZip: (isStatic?: boolean) => void;
+  /** Exporta el ZIP; `mode`: proyecto completo, solo frontend o HTML plano. */
+  onExportZip: (mode?: 'full' | 'static' | 'plain') => void;
 }
 
 /** Builder chrome: back, design name, undo/redo, replay, import/export. */
@@ -95,8 +95,16 @@ export function TopBar({ onGallery, onImport, onExportJson, onExportZip }: TopBa
       <button
         type="button"
         className={s.ghostButton}
+        title="HTML plano: index.html + styles.css, sin build ni JavaScript"
+        onClick={() => onExportZip('plain')}
+      >
+        🌐 HTML plano
+      </button>
+      <button
+        type="button"
+        className={s.ghostButton}
         title="Solo frontend, sin backend (ideal para hosting estático)"
-        onClick={() => onExportZip(true)}
+        onClick={() => onExportZip('static')}
       >
         ↓ ZIP estático
       </button>

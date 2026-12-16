@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { generateProject, slugify } from '@designed/codegen';
+import { generateProject, plainFiles, slugify } from '@designed/codegen';
 import type { ExportedFile } from '@designed/codegen';
 import { parseDesignSpec } from '@designed/schema';
 import type { DesignSpec } from '@designed/schema';
@@ -54,8 +54,13 @@ async function readBodyCapped(request: Request, max: number): Promise<string | n
  * viajan también dentro del ZIP para que el export sea autónomo.
  * Rutas blindadas: solo `[A-Za-z0-9._-]` tras `/uploads/` y tope de
  *50 ficheros /20 MB (además del propio límite de2 MB del cuerpo).
+ * En modo plano van a la raíz (`uploads/…`, junto a `index.html`); en el
+ * proyecto Vite van bajo `public/` (única carpeta que Vite copia).
  */
-async function collectUploads(spec: DesignSpec): Promise<ExportedFile[]> {
+async function collectUploads(
+  spec: DesignSpec,
+  options: { plain?: boolean } = {},
+): Promise<ExportedFile[]> {
   const refs = new Set<string>();
   const scan = (value: unknown): void => {
     if (typeof value === 'string') {
@@ -74,7 +79,7 @@ async function collectUploads(spec: DesignSpec): Promise<ExportedFile[]> {
       const buffer = await readFile(path.join(process.cwd(), 'public', ref));
       total += buffer.byteLength;
       if (total > 20 * 1024 * 1024) break;
-      files.push({ path: `public${ref}`, content: buffer });
+      files.push({ path: options.plain ? ref.slice(1) : `public${ref}`, content: buffer });
     } catch {
       // Fichero borrado o ruta manipulada: se omite en lugar de fallar.
     }
@@ -92,7 +97,10 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   // ?static=1 → solo frontend (sin server/, PROMPT.md ni workspaces).
-  const wantStatic = new URL(request.url).searchParams.get('static') === '1';
+  // ?plain=1 → HTML plano (páginas + styles.css, sin build ni JavaScript).
+  const searchParams = new URL(request.url).searchParams;
+  const wantStatic = searchParams.get('static') === '1';
+  const wantPlain = searchParams.get('plain') === '1';
 
   const contentLength = Number(request.headers.get('content-length') ?? '0');
   if (contentLength > MAX_BODY_BYTES) {
@@ -125,8 +133,10 @@ export async function POST(request: Request): Promise<Response> {
 
   let files;
   try {
-    files = await generateProject(parsed.data, { static: wantStatic });
-    files.push(...(await collectUploads(parsed.data)));
+    files = wantPlain
+      ? plainFiles(parsed.data)
+      : await generateProject(parsed.data, { static: wantStatic });
+    files.push(...(await collectUploads(parsed.data, { plain: wantPlain })));
   } catch (error) {
     // Log the detail server-side only: never leak internal paths to clients.
     console.error('[export] generación fallida:', error);

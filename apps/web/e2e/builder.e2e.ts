@@ -147,6 +147,23 @@ test('exportar ZIP: descarga un archivo válido', async ({ page }) => {
   expect(staticBuffer.byteLength).toBeGreaterThan(10_000);
 });
 
+test('HTML plano: descarga un ZIP con index.html y styles.css', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: /HTML plano/ }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain('-plano.zip');
+
+  // Las cabeceras ZIP guardan cada entrada en claro: se pueden buscar los
+  // nombres (el contenido va comprimido y se verifica en los tests de codegen).
+  const buffer = await readFile((await download.path())!);
+  expect(buffer.includes('index.html')).toBe(true);
+  expect(buffer.includes('styles.css')).toBe(true);
+  expect(buffer.includes('404.html')).toBe(true);
+});
+
 test('exportar JSON: descarga el diseño editable', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();

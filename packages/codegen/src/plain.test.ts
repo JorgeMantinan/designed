@@ -1,0 +1,180 @@
+import { parseDesignSpec } from '@designed/schema';
+import type { DesignSpec } from '@designed/schema';
+import { exampleDesignSpec, minimalDesignSpec } from '@designed/schema/fixtures';
+import { describe, expect, it } from 'vitest';
+
+import type { ExportedProject } from './index';
+import { plainFiles } from './plain-files';
+
+function parse(input: unknown): DesignSpec {
+  const result = parseDesignSpec(input);
+  if (!result.success) throw new Error(result.errors.join('\n'));
+  return result.data;
+}
+
+/** Spec de ejemplo con página "/tienda", hrefs internos y uploads. */
+function buildSpec(mutate?: (input: Record<string, unknown>) => void): DesignSpec {
+  const input: Record<string, unknown> = structuredClone(exampleDesignSpec);
+  const header = input.header as { items?: { href: string }[]; brand?: Record<string, unknown> };
+  const firstItem = header.items?.[0];
+  if (firstItem) firstItem.href = '/tienda';
+  header.brand = { href: '/' };
+  input.pages = [
+    {
+      id: 'pg-tienda',
+      name: 'Tienda',
+      path: '/tienda',
+      sections: [
+        {
+          id: 'sec-tienda',
+          rows: [
+            {
+              id: 'fila-tienda',
+              columns: [
+                {
+                  id: 'col-tienda',
+                  components: [{ type: 'heading', id: 'tit-tienda', level: 1, text: 'Mi tienda' }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ];
+  mutate?.(input);
+  return parse(input);
+}
+
+function contentOf(files: ExportedProject, path: string): string {
+  const file = files.find((candidate) => candidate.path === path);
+  expect(file, `Falta el archivo ${path}`).toBeDefined();
+  return file!.content as string;
+}
+
+/** Cambia el PRIMER `src` de imagen que encuentre en cualquier nivel. */
+function mutateFirstSrc(node: unknown, replacement: string): boolean {
+  if (Array.isArray(node)) {
+    for (const item of node) if (mutateFirstSrc(item, replacement)) return true;
+    return false;
+  }
+  if (node !== null && typeof node === 'object') {
+    const record = node as Record<string, unknown>;
+    if (typeof record.src === 'string') {
+      record.src = replacement;
+      return true;
+    }
+    for (const value of Object.values(record)) if (mutateFirstSrc(value, replacement)) return true;
+  }
+  return false;
+}
+
+/** Aplica un parche al primer objeto con el `id` dado (búsqueda profunda). */
+function mutateById(node: unknown, id: string, patch: Record<string, unknown>): boolean {
+  if (Array.isArray(node)) return node.some((item) => mutateById(item, id, patch));
+  if (node !== null && typeof node === 'object') {
+    const record = node as Record<string, unknown>;
+    if (record.id === id) {
+      Object.assign(record, patch);
+      return true;
+    }
+    return Object.values(record).some((value) => mutateById(value, id, patch));
+  }
+  return false;
+}
+
+describe('plainFiles (export HTML plano)', () => {
+  it('genera index.html, styles.css, 404.html y una página por ruta', () => {
+    const files = plainFiles(buildSpec());
+    expect(files.map((file) => file.path)).toEqual([
+      '404.html',
+      'index.html',
+      'styles.css',
+      'tienda.html',
+    ]);
+  });
+
+  it('funciona con el spec mínimo (sin páginas ni chrome explícito)', () => {
+    const files = plainFiles(parse(minimalDesignSpec));
+    expect(contentOf(files, 'index.html')).toContain('Hola, mundo');
+    expect(contentOf(files, 'styles.css')).toContain('--color-primary');
+  });
+
+  it('no emite ningún <script> en todo el proyecto', () => {
+    const files = plainFiles(buildSpec());
+    for (const file of files) {
+      if (file.path.endsWith('.html') || file.path.endsWith('.css')) {
+        expect((file.content as string).toLowerCase()).not.toContain('<script');
+      }
+    }
+  });
+
+  it('reescribe los enlaces internos a los ficheros planos', () => {
+    const files = plainFiles(buildSpec());
+    const html = contentOf(files, 'index.html');
+    expect(html).toContain('href="tienda.html"'); // nav → /tienda
+    expect(html).toContain('href="index.html"'); // brand → /
+    expect(html).toContain('href="#servicios"'); // anclas intactas
+    expect(html).toContain('https://github.com/ejemplo'); // externos intactos
+  });
+
+  it('escapa el contenido del usuario (nada de marcado inyectado)', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        const found = mutateById(input, 'tit-tienda', {
+          text: '<img src=x onerror=alert(1)>',
+        });
+        expect(found).toBe(true);
+      }),
+    );
+    const html = contentOf(files, 'tienda.html');
+    expect(html).not.toContain('<img src=x');
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+  });
+
+  it('reescribe las imágenes subidas a rutas relativas (uploads/)', () => {
+    const input: Record<string, unknown> = structuredClone(exampleDesignSpec);
+    expect(mutateFirstSrc(input, '/uploads/foto.png')).toBe(true);
+    const html = contentOf(plainFiles(parse(input)), 'index.html');
+    expect(html).toContain('uploads/foto.png');
+    expect(html).not.toContain('"/uploads/foto.png"');
+  });
+
+  it('aplica el idioma del diseño (meta.lang + traducciones)', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        const meta = input.meta as Record<string, unknown>;
+        meta.lang = 'en';
+        input.translations = { en: { 'hero-titulo': { text: 'Design without limits' } } };
+      }),
+    );
+    const html = contentOf(files, 'index.html');
+    expect(html).toContain('Design without limits');
+    expect(html).not.toContain('Diseña tu web sin límites');
+    expect(html).toContain('<html lang="en">');
+  });
+
+  it('emite HTML semántico: header, main, footer y headings reales', () => {
+    const html = contentOf(plainFiles(buildSpec()), 'index.html');
+    expect(html).toContain('<header class="site-header');
+    expect(html).toContain('<main id="contenido">');
+    expect(html).toContain('<footer class="site-footer');
+    expect(html).toContain('<h1');
+    expect(html).toContain('<link rel="stylesheet" href="styles.css">');
+    expect(html).toContain('<meta name="viewport"');
+  });
+
+  it('el 404 enlaza de vuelta a la portada', () => {
+    const files = plainFiles(buildSpec());
+    const html = contentOf(files, '404.html');
+    expect(html).toContain('href="index.html"');
+    expect(html).toContain('Página no encontrada');
+  });
+
+  it('pinta los tokens del tema como variables CSS', () => {
+    const css = contentOf(plainFiles(buildSpec()), 'styles.css');
+    expect(css).toContain('--color-primary: #6C5CE7;');
+    expect(css).toContain('--color-background: #0B0B10;');
+    expect(css).toContain('--font-body:');
+  });
+});
