@@ -263,6 +263,73 @@ describe('páginas (multi-página)', () => {
   });
 });
 
+describe('footer: filas de columnas (migración del formato antiguo)', () => {
+  it('el formato antiguo (columns) se convierte en una fila implícita', () => {
+    const result = parseDesignSpec({
+      ...minimalDesignSpec,
+      footer: {
+        columns: [
+          { id: 'col-uno', title: 'Uno', links: [{ label: 'Ir', href: '#ir' }] },
+          { id: 'col-dos', title: 'Dos', links: [] },
+        ],
+      },
+    });
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.footer.rows).toHaveLength(1);
+    expect(result.data.footer.rows[0]?.columns.map((column) => column.title)).toEqual([
+      'Uno',
+      'Dos',
+    ]);
+    expect('columns' in result.data.footer).toBe(false);
+  });
+
+  it('rows explícitas se conservan tal cual (varias filas)', () => {
+    const result = parseDesignSpec({
+      ...minimalDesignSpec,
+      footer: {
+        rows: [
+          { columns: [{ id: 'a1', title: 'A', links: [] }] },
+          { columns: [{ id: 'b1', title: 'B', links: [] }] },
+        ],
+      },
+    });
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.footer.rows).toHaveLength(2);
+    expect(result.data.footer.rows[1]?.columns[0]?.title).toBe('B');
+  });
+
+  it('si hay columns Y rows, gana rows (el legacy no pisa)', () => {
+    const result = parseDesignSpec({
+      ...minimalDesignSpec,
+      footer: {
+        columns: [{ id: 'legacy', title: 'Legacy', links: [] }],
+        rows: [{ columns: [{ id: 'nuevo', title: 'Nuevo', links: [] }] }],
+      },
+    });
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.footer.rows).toHaveLength(1);
+    expect(result.data.footer.rows[0]?.columns[0]?.title).toBe('Nuevo');
+  });
+
+  it('el DEFAULT_FOOTER entra como una fila con sus columnas', () => {
+    const result = parseDesignSpec(minimalDesignSpec);
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.footer.rows).toHaveLength(1);
+    expect(result.data.footer.rows[0]?.columns).toHaveLength(2);
+  });
+
+  it('un footer sin columnas sale con cero filas', () => {
+    const result = parseDesignSpec({ ...minimalDesignSpec, footer: { columns: [] } });
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.footer.rows).toEqual([]);
+  });
+});
+
 describe('collectIds', () => {
   it('recorre arrays y objetos anidados', () => {
     expect(collectIds({ id: 'a', nested: { id: 'b' }, list: [{ id: 'c' }] })).toEqual([

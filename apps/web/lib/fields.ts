@@ -27,6 +27,11 @@ export type FieldDescriptor =
       hint?: string;
     }
   | { key: string; kind: 'color'; label: string; hint?: string }
+  /**
+   * Color de un botón: además del campo normal muestra la fila de
+   * combinaciones con la paleta (chips con preview del fg legible).
+   */
+  | { key: string; kind: 'buttonColor'; label: string; hint?: string }
   | { key: string; kind: 'icon'; label: string }
   | {
       key: string;
@@ -133,6 +138,50 @@ export const HEADER_MENU_FIELDS: FieldDescriptor[] = [
   },
 ];
 
+/**
+ * Descriptores de UNA columna del pie + su lista completa: los usa el
+ * editor de filas (FooterRowsEditor), que agrupa varias listas de estas.
+ */
+export const FOOTER_COLUMN_LIST: Extract<FieldDescriptor, { kind: 'list' }> = {
+  key: 'columns',
+  kind: 'list',
+  label: 'Columnas de enlaces',
+  addLabel: 'Añadir columna',
+  maxItems: 6,
+  createItem: () => ({
+    id: newId('footer-col'),
+    title: 'Nueva columna',
+    links: [],
+    contentAlign: 'start',
+  }),
+  itemFields: [
+    { key: 'title', kind: 'text', label: 'Título' },
+    {
+      key: 'contentAlign',
+      kind: 'select',
+      label: 'Alineación del contenido',
+      hint: 'Cómo se coloca el título y los enlaces dentro de esta columna.',
+      options: [
+        { value: 'start', label: 'Izquierda' },
+        { value: 'center', label: 'Centro' },
+        { value: 'end', label: 'Derecha' },
+      ],
+    },
+    {
+      key: 'links',
+      kind: 'list',
+      label: 'Enlaces',
+      addLabel: 'Añadir enlace',
+      maxItems: 12,
+      createItem: () => ({ label: 'Enlace', href: '#' }),
+      itemFields: [
+        { key: 'label', kind: 'text', label: 'Texto' },
+        { key: 'href', kind: 'text', label: 'Destino' },
+      ],
+    },
+  ],
+};
+
 export const FOOTER_FIELDS: FieldDescriptor[] = [
   {
     key: 'layout',
@@ -148,7 +197,7 @@ export const FOOTER_FIELDS: FieldDescriptor[] = [
     key: 'columnsPerRow',
     kind: 'select',
     label: 'Columnas por fila',
-    hint: 'En pantallas grandes: N columnas de enlaces por fila (se apilan en móvil).',
+    hint: 'Solo con UNA fila de columnas: en pantallas grandes, N columnas por fila (en móvil se apilan).',
     options: [
       { value: 'auto', label: 'Automático (las que quepan)' },
       { value: '1', label: '1 por fila' },
@@ -176,40 +225,6 @@ export const FOOTER_FIELDS: FieldDescriptor[] = [
   },
   { key: 'brandText', kind: 'textarea', label: 'Texto de la marca', rows: 2 },
   { key: 'copyright', kind: 'text', label: 'Copyright', placeholder: '© 2026 Mi web' },
-  {
-    key: 'columns',
-    kind: 'list',
-    label: 'Columnas de enlaces',
-    addLabel: 'Añadir columna',
-    maxItems: 6,
-    createItem: () => ({ id: newId('footer-col'), title: 'Nueva columna', links: [] }),
-    itemFields: [
-      { key: 'title', kind: 'text', label: 'Título' },
-      {
-        key: 'contentAlign',
-        kind: 'select',
-        label: 'Alineación del contenido',
-        hint: 'Cómo se coloca el título y los enlaces dentro de esta columna.',
-        options: [
-          { value: 'start', label: 'Izquierda' },
-          { value: 'center', label: 'Centro' },
-          { value: 'end', label: 'Derecha' },
-        ],
-      },
-      {
-        key: 'links',
-        kind: 'list',
-        label: 'Enlaces',
-        addLabel: 'Añadir enlace',
-        maxItems: 12,
-        createItem: () => ({ label: 'Enlace', href: '#' }),
-        itemFields: [
-          { key: 'label', kind: 'text', label: 'Texto' },
-          { key: 'href', kind: 'text', label: 'Destino' },
-        ],
-      },
-    ],
-  },
   {
     key: 'social',
     kind: 'list',
@@ -272,7 +287,7 @@ const BUTTON_ITEM_FIELDS: FieldDescriptor[] = [
       { value: 'bubble', label: 'Burbuja' },
     ],
   },
-  { key: 'color', kind: 'color', label: 'Color del botón (vacío = paleta)' },
+  { key: 'color', kind: 'buttonColor', label: 'Color del botón (vacío = paleta)' },
   { key: 'hoverColor', kind: 'color', label: 'Color al pasar el ratón (opcional)' },
   { key: 'icon', kind: 'icon', label: 'Icono' },
 ];

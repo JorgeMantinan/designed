@@ -18,6 +18,14 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
+// Varias filas de columnas apiladas (cada una es su propio grid/flex).
+.rowsGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+
 // ── Diseños alternativos del pie ────────────────────────────────────────────
 
 // Centrado: todo el contenido del pie alineado al centro.

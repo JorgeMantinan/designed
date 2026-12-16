@@ -1,10 +1,11 @@
 'use client';
 
 import { FONT_STACK } from '@designed/schema';
-import { Icon, ICON_NAMES } from '@designed/components';
+import { Icon, ICON_NAMES, readableText } from '@designed/components';
 import type { ReactNode } from 'react';
 
 import { buildShadow, DEFAULT_SHADOW_PARTS, parseShadow } from '../lib/shadow';
+import { useBuilder } from '../lib/store';
 
 import { ColorField, TextField, useLocalValue } from './ui';
 
@@ -117,6 +118,67 @@ export function PresetRow({
             <span className={s.presetLabel}>{option.label}</span>
           </button>
         ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Combinaciones de color para botones ─────────────────────────────────────
+
+/**
+ * Fila de combinaciones bg/fg de UN botón con la paleta actual: cada chip es
+ * una muestra real (fondo de la paleta + texto legible con la MISMA regla que
+ * el `Button` renderizado, vía `readableText`). El chip "Paleta" quita el
+ * color propio y deja que el botón siga los colores del tema.
+ */
+export function ButtonColorRow({
+  value,
+  onPick,
+  label = 'Combinaciones con tu paleta',
+}: {
+  /** Color propio del botón; `undefined` = sigue la paleta. */
+  value: string | undefined;
+  onPick: (color: string | undefined) => void;
+  label?: string;
+}) {
+  const { state } = useBuilder();
+  const palette = state.spec.theme.palette;
+
+  const combos: { id: string; text: string; color: string | undefined }[] = [
+    { id: 'palette', text: 'Paleta', color: undefined },
+    { id: 'primary', text: 'Primaria', color: palette.primary },
+    { id: 'secondary', text: 'Secundaria', color: palette.secondary },
+    { id: 'accent', text: 'Acento', color: palette.accent },
+    { id: 'surface', text: 'Superficie', color: palette.surface },
+    { id: 'text', text: 'Texto', color: palette.text ?? '#111827' },
+    { id: 'white', text: 'Blanco', color: '#FFFFFF' },
+    { id: 'black', text: 'Negro', color: '#000000' },
+  ];
+  const isActive = (color: string | undefined): boolean =>
+    color === undefined ? value == null : value === color;
+
+  return (
+    <div className={s.field}>
+      <span className={s.fieldLabel}>{label}</span>
+      <div className={s.presetRow} role="radiogroup" aria-label={label}>
+        {combos.map((combo) => {
+          // "Paleta" muestra el primario como representante del estilo auto.
+          const background = combo.color ?? palette.primary;
+          return (
+            <button
+              key={combo.id}
+              type="button"
+              role="radio"
+              aria-checked={isActive(combo.color)}
+              className={isActive(combo.color) ? s.presetActive : s.preset}
+              style={{ background, color: readableText(background) }}
+              title={combo.color ? `Usar ${combo.color}` : 'Seguir la paleta (sin color propio)'}
+              onClick={() => onPick(combo.color)}
+            >
+              <span className={s.presetLabel}>{combo.text}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

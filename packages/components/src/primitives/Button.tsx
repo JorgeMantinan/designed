@@ -36,7 +36,7 @@ export interface ButtonProps {
 }
 
 /** Readable label color (near-black/near-white) for a custom background. */
-function readableText(hex: string): string {
+export function readableText(hex: string): string {
   const raw = hex.replace('#', '');
   if (!/^(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(raw)) return '#ffffff';
   const full =

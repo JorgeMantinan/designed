@@ -65,6 +65,11 @@ function allSections(spec: DesignSpec): DesignSpec['sections'] {
   return [...spec.sections, ...spec.pages.flatMap((page) => page.sections)];
 }
 
+/** Columnas del pie en todas sus filas (el formato vigente agrupa en `rows`). */
+function footerColumns(spec: DesignSpec): DesignSpec['footer']['rows'][number]['columns'] {
+  return spec.footer.rows.flatMap((row) => row.columns);
+}
+
 /** Etiqueta legible del nodo dueño de un texto. */
 function ownerLabel(spec: DesignSpec, owner: string): string {
   if (owner === 'meta') return 'Datos del sitio';
@@ -80,7 +85,7 @@ function ownerLabel(spec: DesignSpec, owner: string): string {
     }
   }
 
-  const column = spec.footer.columns.find((item) => item.id === owner);
+  const column = footerColumns(spec).find((item) => item.id === owner);
   if (column) return `Pie · ${column.title}`;
 
   for (const section of allSections(spec)) {
@@ -110,7 +115,7 @@ function selectionForOwner(spec: DesignSpec, owner: string): Selection | null {
   ) {
     return { kind: 'header' };
   }
-  if (spec.footer.columns.some((column) => column.id === owner)) return { kind: 'footer' };
+  if (footerColumns(spec).some((column) => column.id === owner)) return { kind: 'footer' };
 
   for (const sections of [spec.sections, ...spec.pages.map((page) => page.sections)]) {
     for (const section of sections) {

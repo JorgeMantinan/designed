@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { idSchema } from './common';
-import { footerSchema, headerSchema, DEFAULT_FOOTER, DEFAULT_HEADER } from './navigation';
+import { footerSchema, headerSchema, DEFAULT_HEADER } from './navigation';
 import { sectionSchema } from './layout';
 import { themeSchema } from './tokens';
 
@@ -81,7 +81,7 @@ export const designSpecSchema = z.object({
   theme: themeSchema,
   header: headerSchema.default({ ...DEFAULT_HEADER }),
   sections: z.array(sectionSchema).min(1).max(40),
-  footer: footerSchema.default({ ...DEFAULT_FOOTER }),
+  footer: footerSchema,
   /** Extra pages beyond the home page. Empty for single-page designs. */
   pages: z.array(pageSchema).max(50).default([]),
   /** Texts translated per language (see `translationsSchema`). */

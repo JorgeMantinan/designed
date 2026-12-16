@@ -44,7 +44,7 @@ export type { LangSwitcherProps } from './LangSwitcher';
 export { DesignLangProvider, useDesignLang } from './lang';
 export type { DesignLang } from './lang';
 
-export { Button } from './primitives/Button';
+export { Button, readableText } from './primitives/Button';
 export type { ButtonProps, ButtonSize, ButtonVariant } from './primitives/Button';
 export { ButtonGroup } from './primitives/ButtonGroup';
 export type { ButtonGroupProps } from './primitives/ButtonGroup';

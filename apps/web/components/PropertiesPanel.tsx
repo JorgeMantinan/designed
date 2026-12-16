@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react';
 
 import {
   createDefaultComponent,
+  FOOTER_COLUMN_LIST,
   FOOTER_FIELDS,
   HEADER_MENU_FIELDS,
   newId,
@@ -21,6 +22,7 @@ import { useBuilder } from '../lib/store';
 
 import { AnimationPicker } from './AnimationPicker';
 import {
+  ButtonColorRow,
   currentDensityPresetId,
   currentRadiusPresetId,
   currentShadowPresetId,
@@ -35,7 +37,7 @@ import {
   SliderNumberField,
   WEIGHT_OPTIONS,
 } from './controls';
-import { FieldsEditor, FieldsForm } from './FieldsEditor';
+import { FieldsEditor, FieldsForm, ListEditor } from './FieldsEditor';
 import { PalettePanel } from './PalettePanel';
 import { TranslationsPanel } from './TranslationsPanel';
 import { UploadButton } from './UploadButton';
@@ -814,6 +816,16 @@ function HeaderForm() {
                 update((d) => d.header.cta && void (d.header.cta.color = v))
               }
             />
+            <ButtonColorRow
+              value={header.cta.color}
+              onPick={(color) =>
+                update((d) => {
+                  if (!d.header.cta) return;
+                  if (color) d.header.cta.color = color;
+                  else delete d.header.cta.color;
+                })
+              }
+            />
             <ColorField
               label="Color al pasar el ratón"
               hint="Así se ve hoy. Vacío = oscurece el color del botón automáticamente."
@@ -918,6 +930,118 @@ function HeaderForm() {
 
 // ── Footer ───────────────────────────────────────────────────────────────────
 
+// ── Filas de columnas del pie ───────────────────────────────────────────────
+
+/**
+ * Editor de las filas de columnas del pie: cada fila es una lista de
+ * columnas (con sus enlaces) y se pinta como un grid propio en la preview.
+ * Sustituye al antiguo campo `columns` plano del formulario genérico.
+ */
+function FooterRowsEditor() {
+  const update = useUpdate('Filas del pie');
+  const rows = useBuilder().state.spec.footer.rows;
+
+  const mutateRows = (mutate: (draft: typeof rows) => void): void => {
+    update((draft) => mutate(draft.footer.rows));
+  };
+
+  return (
+    <div className={s.field}>
+      <span className={s.fieldLabel}>Filas de columnas ({rows.length})</span>
+
+      {rows.map((row, index) => (
+        <div
+          key={row.id ?? `fila-${index}`}
+          className={s.listItem}
+          role="group"
+          aria-label={`Fila ${index + 1}`}
+        >
+          <div className={s.listItemHeader}>
+            <span className={s.listItemIndex}>Fila {index + 1}</span>
+            <button
+              type="button"
+              className={s.treeMini}
+              title="Subir fila"
+              aria-label={`Subir la fila ${index + 1}`}
+              disabled={index === 0}
+              onClick={() =>
+                mutateRows((draft) => {
+                  const [moved] = draft.splice(index, 1);
+                  if (moved) draft.splice(index - 1, 0, moved);
+                })
+              }
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              className={s.treeMini}
+              title="Bajar fila"
+              aria-label={`Bajar la fila ${index + 1}`}
+              disabled={index === rows.length - 1}
+              onClick={() =>
+                mutateRows((draft) => {
+                  const [moved] = draft.splice(index, 1);
+                  if (moved) draft.splice(index + 1, 0, moved);
+                })
+              }
+            >
+              ↓
+            </button>
+            <button
+              type="button"
+              className={s.treeMiniDanger}
+              title="Eliminar fila"
+              aria-label={`Eliminar la fila ${index + 1}`}
+              onClick={() => mutateRows((draft) => void draft.splice(index, 1))}
+            >
+              ✕
+            </button>
+          </div>
+          <ListEditor
+            path={`rows.${index}.columns`}
+            field={FOOTER_COLUMN_LIST}
+            value={row.columns}
+            onChange={(next) =>
+              mutateRows((draft) => {
+                const target = draft[index];
+                if (target) target.columns = next as typeof target.columns;
+              })
+            }
+          />
+        </div>
+      ))}
+
+      <button
+        type="button"
+        className={s.ghostButton}
+        disabled={rows.length >= 5}
+        onClick={() =>
+          mutateRows((draft) => {
+            draft.push({
+              columns: [
+                {
+                  id: newId('footer-col'),
+                  title: 'Nueva columna',
+                  links: [],
+                  contentAlign: 'start',
+                },
+              ],
+            });
+          })
+        }
+      >
+        + Añadir fila
+      </button>
+      {rows.length > 1 && (
+        <p className={s.hint}>
+          Con varias filas cada una es su propio grid: «Columnas por fila» solo aplica con una.
+        </p>
+      )}
+    </div>
+  );
+}
+
 function FooterForm() {
   const { state } = useBuilder();
   const update = useUpdate('Pie de página');
@@ -934,6 +1058,7 @@ function FooterForm() {
           })
         }
       />
+      <FooterRowsEditor />
       <BackgroundEditor
         background={footer.background}
         onChange={(next) => update((draft) => void (draft.footer.background = next))}

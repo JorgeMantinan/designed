@@ -4,6 +4,7 @@ import { componentSchema, parseDesignSpec } from '@designed/schema';
 
 import {
   COMPONENT_FIELDS,
+  FOOTER_COLUMN_LIST,
   FOOTER_FIELDS,
   HEADER_MENU_FIELDS,
   createDefaultComponent,
@@ -165,16 +166,16 @@ describe('HEADER_MENU_FIELDS / FOOTER_FIELDS', () => {
   });
 
   it('el footer crea columnas con enlaces y redes válidas', () => {
-    const columns = FOOTER_FIELDS.find((field) => field.key === 'columns');
     const social = FOOTER_FIELDS.find((field) => field.key === 'social');
-    expect(columns?.kind).toBe('list');
+    // Las columnas viven en FOOTER_COLUMN_LIST (las edita el editor de filas).
+    expect(FOOTER_COLUMN_LIST.kind).toBe('list');
     expect(social?.kind).toBe('list');
 
-    if (columns?.kind === 'list') {
-      const column = columns.createItem() as Record<string, unknown>;
-      expect(column.id).toMatch(/^[a-z0-9-]+$/);
-      expect(column.title).toBeTruthy();
-    }
+    const column = FOOTER_COLUMN_LIST.createItem() as Record<string, unknown>;
+    expect(column.id).toMatch(/^[a-z0-9-]+$/);
+    expect(column.title).toBeTruthy();
+    expect(column.contentAlign).toBe('start');
+
     if (social?.kind === 'list') {
       expect(social.createItem()).toEqual({ platform: 'github', href: 'https://github.com/' });
     }

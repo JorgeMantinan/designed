@@ -337,11 +337,15 @@ export type SocialPlatform =
   | 'facebook';
 
 export interface FooterSpec {
-  columns: {
-    id: string;
-    title: string;
-    links: { label: string; href?: string }[];
-    contentAlign?: 'start' | 'center' | 'end';
+  /** Rows of columns; each row is its own grid in the rendered footer. */
+  rows: {
+    id?: string;
+    columns: {
+      id: string;
+      title: string;
+      links: { label: string; href?: string }[];
+      contentAlign?: 'start' | 'center' | 'end';
+    }[];
   }[];
   brandText?: string;
   social: { platform: SocialPlatform; href: string }[];

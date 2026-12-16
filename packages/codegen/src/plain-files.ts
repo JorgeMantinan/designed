@@ -515,25 +515,32 @@ function footerHtml(footer: FooterSpec, files: Map<string, string>): string {
         ? ' site-footer--minimal'
         : '';
 
-  const gridStyle: string[] = [];
-  if (footer.columnsPerRow !== 'auto') {
-    gridStyle.push(`grid-template-columns: repeat(${footer.columnsPerRow}, minmax(0, 1fr))`);
-  }
-
-  const columns = footer.columns
-    .map((column) => {
-      const titleStyle = footer.titleColor ? ` style="color: ${footer.titleColor}"` : '';
-      const links = column.links
-        .map(
-          (link) =>
-            `<li><a href="${esc(rewriteHref(link.href, files))}"` +
-            `${footer.linkColor ? ` style="color: ${footer.linkColor}"` : ''}>${esc(link.label)}</a></li>`,
-        )
+  // Con UNA fila se respeta `columnsPerRow`; con varias, cada fila es su
+  // propio grid (auto-fit) y se apilan verticalmente.
+  const singleRow = footer.rows.length === 1;
+  const grids = footer.rows
+    .map((row) => {
+      const gridStyle: string[] = [];
+      if (singleRow && footer.columnsPerRow !== 'auto') {
+        gridStyle.push(`grid-template-columns: repeat(${footer.columnsPerRow}, minmax(0, 1fr))`);
+      }
+      const columns = row.columns
+        .map((column) => {
+          const titleStyle = footer.titleColor ? ` style="color: ${footer.titleColor}"` : '';
+          const links = column.links
+            .map(
+              (link) =>
+                `<li><a href="${esc(rewriteHref(link.href, files))}"` +
+                `${footer.linkColor ? ` style="color: ${footer.linkColor}"` : ''}>${esc(link.label)}</a></li>`,
+            )
+            .join('');
+          return (
+            `<div class="footer-col" style="text-align: ${column.contentAlign}">` +
+            `<h3${titleStyle}>${esc(column.title)}</h3><ul class="footer-links">${links}</ul></div>`
+          );
+        })
         .join('');
-      return (
-        `<div class="footer-col" style="text-align: ${column.contentAlign}">` +
-        `<h3${titleStyle}>${esc(column.title)}</h3><ul class="footer-links">${links}</ul></div>`
-      );
+      return `<div class="footer-grid"${styleAttr(gridStyle)}>${columns}</div>`;
     })
     .join('');
 
@@ -559,7 +566,7 @@ function footerHtml(footer: FooterSpec, files: Map<string, string>): string {
 
   return (
     `<footer class="site-footer${layoutClass}"${styleAttr(styles)}>` +
-    `<div class="footer-inner"><div class="footer-grid"${styleAttr(gridStyle)}>${columns}</div>` +
+    `<div class="footer-inner">${grids}` +
     `${brandText}${social}${newsletter}${copyright}</div></footer>`
   );
 }

@@ -16,7 +16,7 @@ export interface FooterProps extends FooterSpec {
 
 /** Multi-column footer with optional newsletter form and social links. */
 export function Footer({
-  columns,
+  rows,
   brandText,
   social,
   newsletter,
@@ -29,7 +29,8 @@ export function Footer({
   columnsPerRow = 'auto',
   className,
 }: FooterProps) {
-  const hasTop = columns.length > 0 || Boolean(brandText) || newsletter;
+  const columnCount = rows.reduce((total, row) => total + row.columns.length, 0);
+  const hasTop = columnCount > 0 || Boolean(brandText) || newsletter;
   const linkHover = hoverAttribute({ hover: itemAnimation ?? undefined });
   const linkStyle = motionStyle({ hover: itemAnimation ?? undefined });
   // Textos de la newsletter según el idioma del sitio (meta.lang).
@@ -38,7 +39,9 @@ export function Footer({
   const newsPlaceholder = lang === 'en' ? 'you@email.com' : 'tu@email.com';
   const newsSubmit = lang === 'en' ? 'Subscribe' : 'Suscribirme';
   // 'auto' = flex clásico; un número fuerza filas de N columnas (grid).
-  const rowsClass = columnsPerRow === 'auto' ? undefined : s[`rows${columnsPerRow}`];
+  // Solo aplica con UNA fila: con varias, cada fila es su propio grid.
+  const singleRow = rows.length === 1;
+  const rowsClass = !singleRow || columnsPerRow === 'auto' ? undefined : s[`rows${columnsPerRow}`];
 
   return (
     <footer
@@ -56,36 +59,43 @@ export function Footer({
           <div className={s.top}>
             {brandText && <p className={s.brandText}>{brandText}</p>}
 
-            {columns.length > 0 && (
-              <div className={cx(s.columns, rowsClass)}>
-                {columns.map((column) => (
-                  <nav
-                    key={column.id}
-                    className={cx(
-                      s.column,
-                      column.contentAlign === 'center' && s.columnCenter,
-                      column.contentAlign === 'end' && s.columnEnd,
-                    )}
-                    aria-label={column.title}
+            {columnCount > 0 && (
+              <div className={s.rowsGroup}>
+                {rows.map((row, index) => (
+                  <div
+                    key={row.id ?? `fila-${index}`}
+                    className={cx(s.columns, singleRow && rowsClass)}
                   >
-                    <h3 className={s.columnTitle} style={{ color: titleColor || undefined }}>
-                      {column.title}
-                    </h3>
-                    <ul className={s.linkList}>
-                      {column.links.map((link) => (
-                        <li key={link.label}>
-                          <a
-                            className={s.link}
-                            href={link.href}
-                            data-hover={linkHover ?? 'underline'}
-                            style={{ color: linkColor || undefined, ...linkStyle }}
-                          >
-                            {link.label}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </nav>
+                    {row.columns.map((column) => (
+                      <nav
+                        key={column.id}
+                        className={cx(
+                          s.column,
+                          column.contentAlign === 'center' && s.columnCenter,
+                          column.contentAlign === 'end' && s.columnEnd,
+                        )}
+                        aria-label={column.title}
+                      >
+                        <h3 className={s.columnTitle} style={{ color: titleColor || undefined }}>
+                          {column.title}
+                        </h3>
+                        <ul className={s.linkList}>
+                          {column.links.map((link) => (
+                            <li key={link.label}>
+                              <a
+                                className={s.link}
+                                href={link.href}
+                                data-hover={linkHover ?? 'underline'}
+                                style={{ color: linkColor || undefined, ...linkStyle }}
+                              >
+                                {link.label}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </nav>
+                    ))}
+                  </div>
                 ))}
               </div>
             )}

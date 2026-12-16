@@ -8,8 +8,7 @@ import { COMPONENT_FIELDS, getPath, setPath } from '../lib/fields';
 import type { FieldDescriptor } from '../lib/fields';
 import { useBuilder } from '../lib/store';
 
-import { SliderNumberField } from './controls';
-import { IconField } from './controls';
+import { ButtonColorRow, IconField, SliderNumberField } from './controls';
 import s from './builder.module.scss';
 import { UploadButton } from './UploadButton';
 import {
@@ -170,6 +169,22 @@ export function FieldsForm({
           </span>
         );
 
+      case 'buttonColor':
+        return (
+          <span key={field.key} className={s.field}>
+            <ColorField
+              label={field.label}
+              value={current as string | undefined}
+              hint={field.hint}
+              onCommit={(next) => change(field.key, next)}
+            />
+            <ButtonColorRow
+              value={current as string | undefined}
+              onPick={(next) => change(field.key, next)}
+            />
+          </span>
+        );
+
       case 'icon':
         return (
           <IconField
@@ -248,7 +263,7 @@ export function FieldsEditor({
   );
 }
 
-function ListEditor({
+export function ListEditor({
   path,
   field,
   value,

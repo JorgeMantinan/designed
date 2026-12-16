@@ -400,6 +400,64 @@ test('árbol de páginas: renombrar y duplicar desde el árbol', async ({ page }
   await expect(treeRow(page, 'Catálogo (copia)')).toBeVisible();
 });
 
+test('combinaciones de color para botones con la paleta', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Panel de cabecera desde el árbol (el CTA se edita ahí).
+  await page.getByRole('button', { name: /Menú superior/ }).click();
+
+  // La plantilla ya trae CTA; si no, se añade.
+  if (!(await page.getByRole('radio', { name: 'Negro' }).isVisible())) {
+    await page.getByRole('button', { name: /Añadir botón/ }).click();
+  }
+
+  // Chip "Negro": la preview real del CTA del panel se pinta de negro.
+  await page.getByRole('radio', { name: 'Negro' }).click();
+  const cta = page.locator('[class*="ctaPreview"] a');
+  await expect(cta).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await expect(page.getByRole('radio', { name: 'Negro' })).toHaveAttribute('aria-checked', 'true');
+
+  // Chip "Paleta": quita el color propio y el botón vuelve al color del tema.
+  await page.getByRole('radio', { name: 'Paleta' }).click();
+  await expect(page.getByRole('radio', { name: 'Paleta' })).toHaveAttribute('aria-checked', 'true');
+  await expect(cta).not.toHaveCSS('background-color', 'rgb(0, 0, 0)');
+});
+
+test('pie con filas múltiples de columnas', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Panel del pie desde el árbol.
+  await page.getByRole('button', { name: /Pie de página/ }).click();
+
+  // Añadir una segunda fila con SU columna dentro.
+  await page.getByRole('button', { name: /Añadir fila/ }).click();
+  const fila2 = page.getByRole('group', { name: 'Fila 2' });
+  await expect(fila2).toBeVisible();
+  await fila2.getByRole('button', { name: /Añadir columna/ }).click();
+
+  // Título de la columna nueva (el TextField confirma al salir con Tab).
+  await fila2.getByRole('textbox').first().fill('Tienda física');
+  await page.keyboard.press('Tab');
+
+  // La preview pinta las columnas en DOS grids de fila, con la columna nueva.
+  const grids = preview(page).locator('footer [class*="columns"]');
+  await expect(grids).toHaveCount(2);
+  await expect(preview(page).getByRole('navigation', { name: 'Tienda física' })).toBeVisible();
+
+  // Reordenar filas: subir la2 → el orden de los grids se invierte.
+  await fila2.getByRole('button', { name: 'Subir la fila 2' }).click();
+  await expect(preview(page).locator('footer nav').first()).toHaveAttribute(
+    'aria-label',
+    'Tienda física',
+  );
+
+  // Eliminar la fila: la preview vuelve a un solo grid.
+  await fila2.getByRole('button', { name: 'Eliminar la fila 2' }).click();
+  await expect(grids).toHaveCount(1);
+});
+
 test('i18n de contenido: traducir un título sin perder el original', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();
