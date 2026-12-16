@@ -89,7 +89,14 @@ export async function copyComponentSources(): Promise<ExportedFile[]> {
   }
 
   for (const copy of EXPLICIT_COPIES) {
-    const raw = await readFile(join(root, copy.from), 'utf8');
+    // La ruta es dinámica (repoRoot + fichero) y Turbopack "trazaría el
+    // proyecto entero" para el bundle del route: los turbopackIgnore marcan
+    // que aquí solo se leen los3 ficheros conocidos de EXPLICIT_COPIES.
+    /*turbopackIgnore: true*/
+    const raw = await readFile(
+      /*turbopackIgnore: true*/ join(/*turbopackIgnore: true*/ root, copy.from),
+      'utf8',
+    );
     files.push({
       path: copy.to,
       content: copy.rewrite ? rewriteSource(raw, copy.to) : raw,
