@@ -84,7 +84,7 @@ function bestOn(hex: string): string {
 }
 
 /** Mapa ruta pública → fichero plano (`/` → `index.html`, `/tienda` → …). */
-function hrefMap(design: DesignSpec): Map<string, string> {
+export function hrefMap(design: DesignSpec): Map<string, string> {
   const map = new Map<string, string>([['/', 'index.html']]);
   for (const page of design.pages) {
     map.set(page.path, `${slugify(page.path.replace(/^\//, ''))}.html`);
@@ -637,7 +637,7 @@ function rowHtml(row: RowSpec, files: Map<string, string>): string {
   return `<div class="dsg-row${stack}"${styleAttr(style)}>${columns}</div>`;
 }
 
-function sectionHtml(section: SectionSpec, files: Map<string, string>): string {
+export function sectionHtml(section: SectionSpec, files: Map<string, string>): string {
   const styles = backgroundCss(section.background);
   const vertical = section.padding?.topBottomPx;
   const horizontal = section.padding?.leftRightPx;
@@ -658,7 +658,7 @@ function sectionHtml(section: SectionSpec, files: Map<string, string>): string {
   );
 }
 
-function headerHtml(header: HeaderSpec, files: Map<string, string>): string {
+export function headerHtml(header: HeaderSpec, files: Map<string, string>): string {
   const style = header.backgroundColor ? [`background: ${header.backgroundColor}`] : [];
   const linkStyle = header.linkColor ? ` style="color: ${header.linkColor}"` : '';
   const brandStyle = header.brandColor ? ` style="color: ${header.brandColor}"` : '';
@@ -702,7 +702,7 @@ function headerHtml(header: HeaderSpec, files: Map<string, string>): string {
   );
 }
 
-function footerHtml(footer: FooterSpec, files: Map<string, string>): string {
+export function footerHtml(footer: FooterSpec, files: Map<string, string>): string {
   const styles = backgroundCss(footer.background);
   const layoutClass =
     footer.layout === 'centered'
@@ -817,7 +817,7 @@ function notFoundHtml(design: DesignSpec, files: Map<string, string>): string {
 }
 
 /** Tokens del tema + base de estilos del HTML plano. */
-function stylesCss(design: DesignSpec): string {
+export function stylesCss(design: DesignSpec): string {
   const tokens = Object.entries(flattenTokens(design.theme))
     .map(([name, value]) => `  --${name}: ${String(value).replace(/[;{}]/g, '')};`)
     .join('\n');

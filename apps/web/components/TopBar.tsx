@@ -11,8 +11,8 @@ interface TopBarProps {
   onGallery: () => void;
   onImport: (file: File) => void;
   onExportJson: () => void;
-  /** Exporta el ZIP; `mode`: proyecto completo, solo frontend o HTML plano. */
-  onExportZip: (mode?: 'full' | 'static' | 'plain') => void;
+  /** Exporta el ZIP; `mode`: proyecto completo, solo frontend, HTML plano o Astro. */
+  onExportZip: (mode?: 'full' | 'static' | 'plain' | 'astro') => void;
 }
 
 /** Builder chrome: back, design name, undo/redo, replay, import/export. */
@@ -99,6 +99,14 @@ export function TopBar({ onGallery, onImport, onExportJson, onExportZip }: TopBa
         onClick={() => onExportZip('plain')}
       >
         🌐 HTML plano
+      </button>
+      <button
+        type="button"
+        className={s.ghostButton}
+        title="Proyecto Astro estático (build con formato file, sin JavaScript)"
+        onClick={() => onExportZip('astro')}
+      >
+        🚀 Astro
       </button>
       <button
         type="button"

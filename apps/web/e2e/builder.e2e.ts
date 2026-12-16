@@ -164,6 +164,23 @@ test('HTML plano: descarga un ZIP con index.html y styles.css', async ({ page })
   expect(buffer.includes('404.html')).toBe(true);
 });
 
+test('export Astro: descarga un proyecto con layout y páginas', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Astro/ }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain('-astro.zip');
+
+  // Las cabeceras ZIP guardan cada entrada en claro.
+  const buffer = await readFile((await download.path())!);
+  expect(buffer.includes('astro.config.mjs')).toBe(true);
+  expect(buffer.includes('index.astro')).toBe(true);
+  expect(buffer.includes('global.css')).toBe(true);
+  expect(buffer.includes('BaseLayout')).toBe(true);
+});
+
 test('exportar JSON: descarga el diseño editable', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();
