@@ -77,7 +77,7 @@ const KEY_FILES = [
 function contentOf(files: ExportedProject, path: string): string {
   const file = files.find((candidate) => candidate.path === path);
   expect(file, `Falta el archivo ${path}`).toBeDefined();
-  return file!.content;
+  return file!.content as string;
 }
 
 describe('generateProject', () => {

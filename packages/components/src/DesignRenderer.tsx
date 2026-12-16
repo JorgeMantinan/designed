@@ -15,6 +15,25 @@ export interface DesignRendererProps {
   pageId?: string;
 }
 
+// Caché de un solo uso por valor de theme: `flattenTokens` hace cálculos de
+// contraste por token y el spec cambia en cada edición aunque el tema no
+// (ediciones de texto, reordenados…). Clave por JSON del theme para que dos
+// DesignRenderer distintos (preview, tests) no compartan estado inválido.
+let lastThemeJson: string | null = null;
+let lastThemeVars: CSSProperties | null = null;
+
+function cssVariablesFor(spec: DesignSpec): CSSProperties {
+  const json = JSON.stringify(spec.theme);
+  if (json === lastThemeJson && lastThemeVars) return lastThemeVars;
+
+  const variables = Object.fromEntries(
+    Object.entries(flattenTokens(spec.theme)).map(([name, value]) => [`--${name}`, value]),
+  ) as CSSProperties;
+  lastThemeJson = json;
+  lastThemeVars = variables;
+  return variables;
+}
+
 /**
  * Renders a full design (header + sections + footer) from a DesignSpec.
  * Injects the theme as CSS custom properties on the root element, so the
@@ -35,10 +54,7 @@ export function DesignRenderer({ spec, pageId }: DesignRendererProps) {
   const sections = page?.sections ?? design.sections;
   /** Public path of the rendered page ('/' = home): drives the active menu link. */
   const activePath = page ? page.path : '/';
-  const tokens = flattenTokens(design.theme);
-  const cssVariables = Object.fromEntries(
-    Object.entries(tokens).map(([name, value]) => [`--${name}`, value]),
-  ) as CSSProperties;
+  const cssVariables = cssVariablesFor(design);
 
   // Layout-aware root classes: fixed sidebars/bottom bar reserve space.
   const layoutClasses = cx(

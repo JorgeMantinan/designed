@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
+import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -79,6 +80,43 @@ test('flujo completo: template → editor → propiedades → deshacer', async (
   await page.getByRole('button', { name: /Cifras con spotlight/ }).click();
   await expect(page.getByText(/Sección \d+ · Cifras/)).toBeVisible();
   await expect(page.getByText('Tipo de fondo')).toBeVisible();
+});
+
+const PNG_1X1 = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+test('subir imagen: URL local en el campo y viaja dentro del ZIP', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Sección con imágenes (Galería) y clic en la primera imagen de la preview.
+  await page.getByRole('button', { name: /Añadir sección/ }).click();
+  await page.getByRole('button', { name: /Galería de imágenes/ }).click();
+  await preview(page).locator('img').first().click();
+
+  // Subir desde el campo "URL de la imagen" (input oculto del botón).
+  const campo = page.getByRole('textbox', { name: 'URL de la imagen' });
+  await page
+    .locator('input[type="file"][accept*="image"]')
+    .setInputFiles({ name: 'prueba.png', mimeType: 'image/png', buffer: PNG_1X1 });
+  await expect(campo).toHaveValue(/^\/uploads\/[0-9a-f-]+\.png$/);
+
+  // El servidor sirve la imagen recién subida.
+  const url = await campo.inputValue();
+  const served = await page.request.get(url);
+  expect(served.status()).toBe(200);
+
+  // El ZIP exportado incluye el asset (la cabecera zip guarda el nombre).
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Exportar ZIP/ }).click();
+  const download = await downloadPromise;
+  const buffer = await readFile((await download.path())!);
+  expect(buffer.includes('uploads/')).toBe(true);
+
+  // Limpieza del fichero subido.
+  await rm(path.join(process.cwd(), 'public', url), { force: true });
 });
 
 test('exportar ZIP: descarga un archivo válido', async ({ page }) => {

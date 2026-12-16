@@ -1,9 +1,8 @@
 'use client';
 
 import { collectTranslatable, setNodeText } from '@designed/components';
-import type { TranslatableEntry } from '@designed/components';
 import type { ComponentSpec, DesignSpec } from '@designed/schema';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useBuilder } from '../lib/store';
 import type { Selection } from '../lib/store';
@@ -144,6 +143,20 @@ export function TranslationsPanel() {
   const [aiState, setAiState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [aiMessage, setAiMessage] = useState('');
 
+  // Memoizados y ANTES del return temprano (las hooks deben ejecutarse en el
+  // mismo orden siempre): el panel no re-recorre el spec por cada clic del
+  // builder (solo depende del origen, no de la selección).
+  const entries = useMemo(() => collectTranslatable(spec), [spec]);
+  const rows = useMemo(
+    () =>
+      entries.map((entry) => ({
+        ...entry,
+        label: `${ownerLabel(spec, entry.owner)} · ${FIELD_LABELS[entry.field] ?? entry.field}`,
+        done: entry.base !== entry.current,
+      })),
+    [entries, spec],
+  );
+
   if (lang === baseLang) {
     return (
       <p className={s.hint}>
@@ -154,9 +167,10 @@ export function TranslationsPanel() {
     );
   }
 
-  const entries: TranslatableEntry[] = collectTranslatable(spec);
-  const translated = entries.filter((entry) => entry.base !== entry.current).length;
-  const pending = entries.filter((entry) => entry.base === entry.current);
+  // Memoizados: el panel no debe re-recorrer todo el spec en cada clic del
+  // builder (la selección cambia a menudo y esto solo depende del origen).
+  const translated = rows.filter((row) => row.done).length;
+  const pending = rows.filter((row) => !row.done);
 
   /**
    * Traducción con IA de todos los pendientes: el endpoint (con la clave del
@@ -247,12 +261,12 @@ export function TranslationsPanel() {
         </p>
       )}
 
-      {entries.length === 0 ? (
+      {rows.length === 0 ? (
         <p className={s.hint}>Este diseño no tiene campos de texto.</p>
       ) : (
         <ul className={s.historyList}>
-          {entries.map((entry) => {
-            const done = entry.base !== entry.current;
+          {rows.map((entry) => {
+            const done = entry.done;
             return (
               <li key={`${entry.owner}:${entry.path}`}>
                 <button
@@ -260,9 +274,7 @@ export function TranslationsPanel() {
                   className={done ? s.historyCurrent : s.historyItem}
                   onClick={() => goTo(entry.owner)}
                 >
-                  <span className={s.historyLabel}>
-                    {ownerLabel(spec, entry.owner)} · {FIELD_LABELS[entry.field] ?? entry.field}
-                  </span>
+                  <span className={s.historyLabel}>{entry.label}</span>
                   <span className={done ? s.chipDone : s.chipPending}>
                     {done ? '✓ traducido' : 'pendiente'}
                   </span>

@@ -14,6 +14,8 @@ const VIEWPORTS: ReadonlyArray<{ mode: ViewportMode; label: string }> = [
   { mode: 'mobile', label: '📱 Móvil' },
 ];
 
+const SEND_DELAY_MS = 120;
+
 /**
  * Live preview rendered inside an IFRAME (`/builder/preview`).
  *
@@ -50,16 +52,38 @@ export function Preview() {
     };
   }, [state.source, state.activePageId, state.previewKey]);
 
-  const send = useCallback(() => {
+  const sendTimer = useRef<number | null>(null);
+
+  /** Envío inmediato (handshake del iframe). */
+  const sendNow = useCallback(() => {
     frameRef.current?.contentWindow?.postMessage(latest.current, window.location.origin);
   }, []);
 
-  // Envía el spec al iframe en cada cambio (diseño, página activa, replay).
+  /**
+   * Envío con retardo (trailing): durante ráfagas de edición o de drag sólo
+   * viaja el último estado, en vez de re-renderizar el iframe en cada paso.
+   */
+  const send = useCallback(() => {
+    if (sendTimer.current !== null) window.clearTimeout(sendTimer.current);
+    sendTimer.current = window.setTimeout(() => {
+      sendTimer.current = null;
+      sendNow();
+    }, SEND_DELAY_MS);
+  }, [sendNow]);
+
+  // Programa el envío en cada cambio (diseño, página activa, replay) y
+  // cancela el pendiente al desmontar.
   useEffect(() => {
     send();
+    return () => {
+      if (sendTimer.current !== null) {
+        window.clearTimeout(sendTimer.current);
+        sendTimer.current = null;
+      }
+    };
   }, [send, state.source, state.activePageId, state.previewKey]);
 
-  // Handshake + mensajes de vuelta (selección y navegación).
+  // Handshake + mensajes de vuelta (selección, navegación e idioma).
   useEffect(() => {
     const onMessage = (event: MessageEvent): void => {
       if (event.origin !== window.location.origin) return;
@@ -67,7 +91,8 @@ export function Preview() {
       if (!isPreviewMessage(data)) return;
 
       if (data.type === 'ready') {
-        send();
+        // El iframe acaba de cargar: nada de esperar al retardo.
+        sendNow();
         return;
       }
       if (data.type === 'select') {
@@ -99,7 +124,7 @@ export function Preview() {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [dispatch, send]);
+  }, [dispatch, sendNow]);
 
   return (
     <div className={s.previewArea}>

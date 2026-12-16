@@ -7,7 +7,15 @@ import type { ComponentSpec, ComponentType } from '@designed/schema';
  */
 
 export type FieldDescriptor =
-  | { key: string; kind: 'text'; label: string; placeholder?: string; hint?: string }
+  | {
+      key: string;
+      kind: 'text';
+      label: string;
+      placeholder?: string;
+      hint?: string;
+      /** Muestra el botón "Subir imagen" junto al campo (archivos locales). */
+      upload?: boolean;
+    }
   | { key: string; kind: 'textarea'; label: string; rows?: number; hint?: string }
   | {
       key: string;
@@ -364,7 +372,7 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
     },
   ],
   image: [
-    { key: 'src', kind: 'text', label: 'URL de la imagen' },
+    { key: 'src', kind: 'text', label: 'URL de la imagen', upload: true },
     { key: 'alt', kind: 'text', label: 'Texto alternativo' },
     {
       key: 'ratio',
@@ -507,7 +515,7 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
       kind: 'list',
       label: 'Logos',
       itemFields: [
-        { key: 'src', kind: 'text', label: 'URL' },
+        { key: 'src', kind: 'text', label: 'URL', upload: true },
         { key: 'alt', kind: 'text', label: 'Texto alternativo' },
       ],
       createItem: () => ({ src: 'https://placehold.co/120x40', alt: 'Logo' }),
@@ -544,7 +552,7 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
       kind: 'list',
       label: 'Diapositivas',
       itemFields: [
-        { key: 'src', kind: 'text', label: 'URL' },
+        { key: 'src', kind: 'text', label: 'URL', upload: true },
         { key: 'alt', kind: 'text', label: 'Texto alternativo' },
         { key: 'title', kind: 'text', label: 'Título' },
       ],

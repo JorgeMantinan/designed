@@ -602,6 +602,42 @@
   color: var(--color-error, #dc2626);
 }
 
+// ── Campos de imagen con subida de archivo ──────────────────────────────────
+
+.fieldBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.uploadRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.uploadBtn {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ui-text);
+  background: transparent;
+  border: 1px dashed var(--ui-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.uploadBtn:hover:not(:disabled) {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+}
+
+.uploadBtn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .historyLabel {
   overflow: hidden;
   text-overflow: ellipsis;

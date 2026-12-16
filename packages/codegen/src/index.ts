@@ -10,8 +10,8 @@
 export interface ExportedFile {
   /** Ruta relativa dentro del proyecto, con `/` como separador. */
   path: string;
-  /** Contenido completo del archivo. */
-  content: string;
+  /** Contenido completo del archivo (texto o binario, p. ej. imágenes). */
+  content: string | Buffer;
 }
 
 /** Estructura completa de un proyecto exportado. */

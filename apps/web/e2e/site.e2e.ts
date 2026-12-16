@@ -1,3 +1,6 @@
+import { rm } from 'node:fs/promises';
+import path from 'node:path';
+
 import { expect, test } from '@playwright/test';
 
 test('landing: SEO semántico, CTA al editor y JSON-LD', async ({ page }) => {
@@ -115,4 +118,44 @@ test('api/translate: valida la entrada y responde503 sin clave', async ({ reques
     // Con clave configurada el endpoint debe poder hablar con el proveedor.
     expect([200, 502]).toContain(valid.status());
   }
+});
+
+const PNG_1X1 = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+test('api/upload: valida tipo, firma y guarda la imagen', async ({ request }) => {
+  // Sin archivo →400.
+  const empty = await request.post('/api/upload', { multipart: {} });
+  expect(empty.status()).toBe(400);
+
+  // Tipo fuera de la lista blanca →415 (el SVG se rechaza a propósito).
+  const text = await request.post('/api/upload', {
+    multipart: { file: { name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') } },
+  });
+  expect(text.status()).toBe(415);
+
+  // Firma mágica: texto con MIME de imagen →415.
+  const fake = await request.post('/api/upload', {
+    multipart: {
+      file: { name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('no soy un png') },
+    },
+  });
+  expect(fake.status()).toBe(415);
+
+  // PNG válido →200 + URL pública que el servidor sirve.
+  const ok = await request.post('/api/upload', {
+    multipart: { file: { name: 'prueba.png', mimeType: 'image/png', buffer: PNG_1X1 } },
+  });
+  expect(ok.status()).toBe(200);
+  const body = (await ok.json()) as { url: string };
+  expect(body.url).toMatch(/^\/uploads\/[0-9a-f-]+\.png$/);
+
+  const served = await request.get(body.url);
+  expect(served.status()).toBe(200);
+  expect(served.headers()['content-type']).toContain('image/png');
+
+  // Limpieza: no dejar ficheros de prueba en el repo.
+  await rm(path.join(process.cwd(), 'public', body.url), { force: true });
 });

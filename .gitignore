@@ -9,6 +9,9 @@ build/
 .turbo/
 coverage/
 
+# Imágenes subidas en runtime por el builder
+public/uploads/
+
 # Playwright
 playwright-report/
 test-results/

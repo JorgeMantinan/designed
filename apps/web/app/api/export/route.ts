@@ -1,5 +1,10 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+
 import { generateProject, slugify } from '@designed/codegen';
+import type { ExportedFile } from '@designed/codegen';
 import { parseDesignSpec } from '@designed/schema';
+import type { DesignSpec } from '@designed/schema';
 import { ZipArchive } from 'archiver';
 import { PassThrough, Readable } from 'node:stream';
 
@@ -44,6 +49,39 @@ async function readBodyCapped(request: Request, max: number): Promise<string | n
  * validation with schema-bounded sizes, and sanitized error responses.
  * The archive streams to the response while the browser downloads it.
  */
+/**
+ * Assets `/uploads/…` referenciados en el diseño (subidos en el builder):
+ * viajan también dentro del ZIP para que el export sea autónomo.
+ * Rutas blindadas: solo `[A-Za-z0-9._-]` tras `/uploads/` y tope de
+ *50 ficheros /20 MB (además del propio límite de2 MB del cuerpo).
+ */
+async function collectUploads(spec: DesignSpec): Promise<ExportedFile[]> {
+  const refs = new Set<string>();
+  const scan = (value: unknown): void => {
+    if (typeof value === 'string') {
+      if (/^\/uploads\/[A-Za-z0-9._-]+$/.test(value) && !value.includes('..')) refs.add(value);
+      return;
+    }
+    if (Array.isArray(value)) value.forEach(scan);
+    else if (value && typeof value === 'object') Object.values(value).forEach(scan);
+  };
+  scan(spec);
+
+  const files: ExportedFile[] = [];
+  let total = 0;
+  for (const ref of [...refs].slice(0, 50)) {
+    try {
+      const buffer = await readFile(path.join(process.cwd(), 'public', ref));
+      total += buffer.byteLength;
+      if (total > 20 * 1024 * 1024) break;
+      files.push({ path: `public${ref}`, content: buffer });
+    } catch {
+      // Fichero borrado o ruta manipulada: se omite en lugar de fallar.
+    }
+  }
+  return files;
+}
+
 export async function POST(request: Request): Promise<Response> {
   const ip = clientIp(request);
   if (!rateLimit(`export:${ip}`, RATE)) {
@@ -88,6 +126,7 @@ export async function POST(request: Request): Promise<Response> {
   let files;
   try {
     files = await generateProject(parsed.data, { static: wantStatic });
+    files.push(...(await collectUploads(parsed.data)));
   } catch (error) {
     // Log the detail server-side only: never leak internal paths to clients.
     console.error('[export] generación fallida:', error);

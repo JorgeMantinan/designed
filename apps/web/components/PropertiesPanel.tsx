@@ -38,6 +38,7 @@ import {
 import { FieldsEditor, FieldsForm } from './FieldsEditor';
 import { PalettePanel } from './PalettePanel';
 import { TranslationsPanel } from './TranslationsPanel';
+import { UploadButton } from './UploadButton';
 import s from './builder.module.scss';
 import {
   ButtonRow,
@@ -1517,17 +1518,27 @@ function BackgroundEditor({
 
       {background?.type === 'image' && (
         <>
-          <TextField
-            label="URL de la imagen"
-            value={background.src}
-            onCommit={(v) =>
-              typeof v === 'string' &&
-              patchBackground((bg) => {
-                if (bg.type !== 'image') return;
-                bg.src = v;
-              })
-            }
-          />
+          <div className={s.fieldBlock}>
+            <TextField
+              label="URL de la imagen"
+              value={background.src}
+              onCommit={(v) =>
+                typeof v === 'string' &&
+                patchBackground((bg) => {
+                  if (bg.type !== 'image') return;
+                  bg.src = v;
+                })
+              }
+            />
+            <UploadButton
+              onUploaded={(url) =>
+                patchBackground((bg) => {
+                  if (bg.type !== 'image') return;
+                  bg.src = url;
+                })
+              }
+            />
+          </div>
           <div className={s.twoCols}>
             <SelectField
               label="Encaje"

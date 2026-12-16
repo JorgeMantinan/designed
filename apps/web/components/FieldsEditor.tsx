@@ -11,6 +11,7 @@ import { useBuilder } from '../lib/store';
 import { SliderNumberField } from './controls';
 import { IconField } from './controls';
 import s from './builder.module.scss';
+import { UploadButton } from './UploadButton';
 import {
   CheckboxField,
   ColorField,
@@ -91,10 +92,9 @@ export function FieldsForm({
     const current = getPath(value, field.key);
 
     switch (field.kind) {
-      case 'text':
-        return (
+      case 'text': {
+        const input = (
           <TextField
-            key={field.key}
             label={field.label}
             value={current as string | undefined}
             placeholder={field.placeholder}
@@ -102,6 +102,14 @@ export function FieldsForm({
             onCommit={(next) => change(field.key, next)}
           />
         );
+        // Campos de imagen: además de pegar una URL, subir un archivo local.
+        return (
+          <div key={field.key} className={field.upload ? s.fieldBlock : undefined}>
+            {input}
+            {field.upload && <UploadButton onUploaded={(url) => change(field.key, url)} />}
+          </div>
+        );
+      }
 
       case 'textarea':
         return (
@@ -412,8 +420,8 @@ function ItemField({
           onChange={(next) => onChange({ ...item, [field.key]: next })}
         />
       );
-    default:
-      return (
+    default: {
+      const textField = (
         <TextField
           label={field.label}
           value={current as string | undefined}
@@ -421,6 +429,16 @@ function ItemField({
           onCommit={(next) => onChange({ ...item, [field.key]: next })}
         />
       );
+      const upload = 'upload' in field && field.upload === true;
+      return upload ? (
+        <div className={s.fieldBlock}>
+          {textField}
+          <UploadButton onUploaded={(url) => onChange({ ...item, [field.key]: url })} />
+        </div>
+      ) : (
+        textField
+      );
+    }
   }
 }
 
