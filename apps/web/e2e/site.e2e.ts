@@ -159,3 +159,29 @@ test('api/upload: valida tipo, firma y guarda la imagen', async ({ request }) =>
   // Limpieza: no dejar ficheros de prueba en el repo.
   await rm(path.join(process.cwd(), 'public', body.url), { force: true });
 });
+
+test('auth GitHub: sin sesión las APIs responden401 y el botón guía', async ({ page, request }) => {
+  // Estado: sin sesión (y en CI tampoco está configurado el OAuth).
+  const status = await request.get('/api/auth/status');
+  expect(status.status()).toBe(200);
+  const body = (await status.json()) as { user: unknown; configured: boolean };
+  expect(body.user).toBeNull();
+  expect(typeof body.configured).toBe('boolean');
+
+  // Las APIs de diseños exigen sesión (nada de listar/leer sin cookie).
+  expect((await request.get('/api/designs')).status()).toBe(401);
+  expect((await request.get('/api/designs/abc123')).status()).toBe(401);
+
+  // Sin configurar, el login explica qué variables faltan (503 con guía).
+  if (!body.configured) {
+    const login = await request.get('/api/auth/login');
+    expect(login.status()).toBe(503);
+    const data = (await login.json()) as { errors: string[] };
+    expect(data.errors[0]).toContain('GITHUB_CLIENT_ID');
+  }
+
+  // El TopBar (y su botón de GitHub) aparece con un diseño cargado.
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+  await expect(page.getByRole('button', { name: /GitHub/ })).toBeVisible();
+});

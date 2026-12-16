@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { useBuilder } from '../lib/store';
 
 import s from './builder.module.scss';
+import { GitHubDesigns } from './GitHubDesigns';
 import { TextField } from './ui';
 
 interface TopBarProps {
@@ -89,6 +90,7 @@ export function TopBar({ onGallery, onImport, onExportJson, onExportZip }: TopBa
           event.target.value = '';
         }}
       />
+      <GitHubDesigns />
       <button type="button" className={s.ghostButton} onClick={onExportJson}>
         JSON
       </button>

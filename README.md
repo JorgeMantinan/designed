@@ -76,7 +76,32 @@ pnpm check          # format:check + lint + typecheck + test
 pnpm format         # formatear todo con Prettier
 ```
 
-## 🗺 Roadmap
+## ☁ Diseños en GitHub (opcional)
+
+Guarda y abre tus diseños desde el builder como **gists privados de
+GitHub** — sin base de datos propia, con el OAuth oficial:
+
+1. En GitHub: **Settings → Developer settings → OAuth Apps → New OAuth App**
+   - _Authorization callback URL_: `http://localhost:3100/api/auth/callback`
+     (en producción, `<tu-dominio>/api/auth/callback`).
+2. Añade al `.env` (ver `.env.example`):
+
+   ```bash
+   GITHUB_CLIENT_ID=...
+   GITHUB_CLIENT_SECRET=...
+   SESSION_SECRET=...   # ≥32 caracteres aleatorios (cifra la cookie)
+   ```
+
+3. Reinicia el dev server: en el TopBar aparece **"🔗 Conectar GitHub"**.
+   El scope pedido es solo `gist` (leer/escribir tus diseños): sin acceso
+   a repos, emails ni datos personales. La sesión vive en una cookie
+   httpOnly **cifrada** (JWE) y el token de GitHub nunca se guarda en
+   localStorage ni se envía al navegador.
+
+Sin configurar, el botón queda deshabilitado con la guía en su tooltip y
+el resto del builder sigue funcionando100% local.
+
+## 🛣 Roadmap
 
 - [x] **Fase 0** — Repo + monorepo + CI + hooks de Git
 - [ ] **Fase 1** — `schema`: DesignSpec (el corazón)
