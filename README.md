@@ -1,5 +1,7 @@
 # designed
 
+> 🇬🇧 [English](README.en.md) · 🇪🇸 Español
+
 [![CI](https://github.com/JorgeMantinan/designed/actions/workflows/ci.yml/badge.svg)](https://github.com/JorgeMantinan/designed/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![pnpm](https://img.shields.io/badge/pnpm-11-orange.svg)](https://pnpm.io)
@@ -43,7 +45,7 @@ Todo lo que el usuario configura se serializa en un **`design-spec.json` validad
 | Lenguaje | TypeScript (estricto)                                |
 | Estilos  | SCSS + CSS custom properties                         |
 | Schema   | Zod                                                  |
-| Tests    | Vitest + Playwright (E2E, fase posterior)            |
+| Tests    | Vitest + Playwright (4 specs E2E ejecutados en CI)   |
 | Calidad  | ESLint 10 (flat config) + Prettier + CommitLint      |
 | CI       | GitHub Actions (lint, typecheck, test, build, audit) |
 
@@ -72,9 +74,13 @@ pnpm build          # build de producción
 pnpm lint           # ESLint en todos los paquetes
 pnpm typecheck      # tsc --noEmit en todos los paquetes
 pnpm test           # Vitest en todos los paquetes
+pnpm e2e            # Playwright (4 specs E2E en apps/web/e2e)
 pnpm check          # format:check + lint + typecheck + test
 pnpm format         # formatear todo con Prettier
 ```
+
+> **Despliegue:** aún no hay nada configurado: no existe `vercel.json`
+> ni `Dockerfile` en el repo.
 
 ## ☁ Diseños en GitHub (opcional)
 
@@ -101,16 +107,37 @@ GitHub** — sin base de datos propia, con el OAuth oficial:
 Sin configurar, el botón queda deshabilitado con la guía en su tooltip y
 el resto del builder sigue funcionando100% local.
 
+## ⚙️ Variables de entorno
+
+Copia `.env.example` a `.env` en `apps/web/`:
+
+| Variable               | Descripción                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL` | URL canónica del sitio (sitemap, robots, JSON-LD, OpenGraph); `localhost:3000` en local |
+| `GITHUB_CLIENT_ID`     | Client ID del OAuth App de GitHub (opcional; para guardar diseños en gists)             |
+| `GITHUB_CLIENT_SECRET` | Client secret correspondiente (opcional)                                                |
+| `SESSION_SECRET`       | Cifra la cookie de sesión (JWE); ≥32 caracteres aleatorios                              |
+
+## 🔌 API
+
+Rutas en `apps/web/app/api/` (todas bajo `runtime = 'nodejs'`):
+
+- **`POST /api/export`** — genera el ZIP del proyecto a partir del `design-spec.json`.
+- **`GET /api/designs`** · **`GET/PUT/DELETE /api/designs/[id]`** — CRUD de diseños guardados (gists de GitHub).
+- **`POST /api/auth/login`** · **`GET /api/auth/callback`** · **`POST /api/auth/logout`** · **`GET /api/auth/status`** — sesión OAuth de GitHub (cookie httpOnly cifrada).
+- **`POST /api/upload`** — subida de imágenes para los campos de imagen del builder (rate limit, MIME con firma mágica, 5 MB máx.).
+- **`POST /api/translate`** — traducción de textos del builder (opcional, con `TRANSLATE_API_KEY` en servidor; responde 503 si no está configurada).
+
 ## 🛣 Roadmap
 
 - [x] **Fase 0** — Repo + monorepo + CI + hooks de Git
-- [ ] **Fase 1** — `schema`: DesignSpec (el corazón)
-- [ ] **Fase 2** — `tokens` + `palettes` (SCSS/CSS vars + WCAG)
-- [ ] **Fase 3** — `components`: primitivas ★★★
-- [ ] **Fase 4** — `animations`: catálogo + fondos interactivos
-- [ ] **Fase 5** — Builder UI (galería, paneles, preview en vivo)
-- [ ] **Fase 6** — `codegen` + export ZIP
-- [ ] **Fase 7** — SEO/LLMO + tests E2E
+- [x] **Fase 1** — `schema`: DesignSpec (el corazón)
+- [x] **Fase 2** — `tokens` + `palettes` (SCSS/CSS vars + WCAG)
+- [x] **Fase 3** — `components`: primitivas ★★★
+- [x] **Fase 4** — `animations`: catálogo + fondos interactivos
+- [x] **Fase 5** — Builder UI (galería, paneles, preview en vivo)
+- [x] **Fase 6** — `codegen` + export ZIP
+- [ ] **Fase 7** — SEO/LLMO + tests E2E _(en curso: `llms.txt`, `sitemap.ts`, `robots.ts` y OpenGraph ya implementados; 4 specs E2E corriendo en CI)_
 - [ ] **Fase 8** — Security audit completo
 
 ## 🤝 Contribuir
