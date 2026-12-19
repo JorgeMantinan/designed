@@ -417,8 +417,11 @@ test('hero a pantalla completa con titular typewriter', async ({ page }) => {
   // El panel de la sección expone la altura de pantalla completa.
   await expect(page.getByRole('combobox', { name: 'Altura' })).toHaveValue('screen');
 
-  // La sección ocupa exactamente el alto del viewport de la preview.
+  // La sección nueva ya está en la preview (clase screen) y ocupa exactamente
+  // el alto del viewport. El gate por clase evita medir el hero anterior
+  // mientras el preview aún no se re-renderiza.
   const hero = preview(page).locator('section[data-kind="hero"]').last();
+  await expect(hero).toHaveClass(/screen/);
   const dims = await hero.evaluate((el) => ({
     minHeight: parseFloat(getComputedStyle(el).minHeight),
     viewport: el.ownerDocument.defaultView?.innerHeight ?? 0,
