@@ -43,6 +43,8 @@ describe('SECTION_PRESETS', () => {
     // Nuevos presets del catálogo ampliado.
     for (const extra of [
       'hero-full',
+      'split-60-40',
+      'split-70-30',
       'video',
       'descarga',
       'ventajas',
@@ -106,6 +108,12 @@ describe('SECTION_PRESETS', () => {
 
     const pricing = createSectionFromPreset('pricing');
     expect(pricing?.rows[0]?.columns.every((column) => column.span === 4)).toBe(true);
+
+    // Splits asimétricos:7/5 (60/40) y4/8 (70/30 con imagen lateral).
+    const split60 = createSectionFromPreset('split-60-40');
+    expect(split60?.rows[0]?.columns.map((column) => column.span)).toEqual([7, 5]);
+    const split70 = createSectionFromPreset('split-70-30');
+    expect(split70?.rows[0]?.columns.map((column) => column.span)).toEqual([4, 8]);
   });
 
   it('createSectionFromPreset devuelve null con ids desconocidos', () => {

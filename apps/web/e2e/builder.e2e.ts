@@ -703,6 +703,25 @@ test('pie con filas múltiples de columnas', async ({ page }) => {
   await expect(grids).toHaveCount(1);
 });
 
+test('pie con barra legal editable', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Panel del pie desde el árbol.
+  await page.getByRole('button', { name: /Pie de página/ }).click();
+
+  // Añadir un enlace legal y nombrarlo (el TextField confirma al salir con Tab).
+  await page.getByRole('button', { name: '+ Añadir enlace legal' }).click();
+  const list = page.locator('[aria-label="Enlaces legales"]');
+  await list.getByRole('textbox').first().fill('Privacidad');
+  await page.keyboard.press('Tab');
+
+  // La preview pinta la barra legal en la parte inferior del pie.
+  const legal = preview(page).locator('footer nav[aria-label="Legal"]');
+  await expect(legal).toBeVisible();
+  await expect(legal.getByRole('link', { name: 'Privacidad' })).toBeVisible();
+});
+
 test('i18n de contenido: traducir un título sin perder el original', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();

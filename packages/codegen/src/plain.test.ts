@@ -164,6 +164,25 @@ describe('plainFiles (export HTML plano)', () => {
     expect(html).toContain('<meta name="viewport"');
   });
 
+  it('emite la barra legal del pie con sus estilos', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        input.footer = {
+          legal: [
+            { label: 'Aviso legal', href: '#aviso' },
+            { label: 'Privacidad', href: '#privacidad' },
+          ],
+        };
+      }),
+    );
+
+    const html = contentOf(files, 'index.html');
+    expect(html).toContain('<nav class="footer-legal" aria-label="Legal"');
+    expect(html).toContain('>Aviso legal<');
+    expect(html).toContain('href="#privacidad"');
+    expect(contentOf(files, 'styles.css')).toContain('.footer-legal');
+  });
+
   it('el 404 enlaza de vuelta a la portada', () => {
     const files = plainFiles(buildSpec());
     const html = contentOf(files, '404.html');

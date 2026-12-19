@@ -337,6 +337,29 @@ describe('Footer', () => {
     expect((html.match(/<nav/g) ?? []).length).toBe(2);
   });
 
+  it('renderiza la barra legal con sus enlaces', () => {
+    const footer = parseFooter({
+      legal: [
+        { label: 'Aviso legal', href: '#aviso' },
+        { label: 'Privacidad', href: '#privacidad' },
+      ],
+      copyright: '© 2026 Mi web',
+    });
+
+    const html = renderToStaticMarkup(<Footer {...footer} />);
+
+    expect(html).toContain('aria-label="Legal"');
+    expect(html).toContain('href="#aviso"');
+    expect(html).toContain('>Aviso legal<');
+    expect(html).toContain('>Privacidad<');
+  });
+
+  it('sin enlaces legales no pinta la barra legal', () => {
+    const html = renderToStaticMarkup(<Footer {...parseFooter({ copyright: '© 2026' })} />);
+
+    expect(html).not.toContain('aria-label="Legal"');
+  });
+
   it('renderiza un footer con defaults sin errores', () => {
     const footer = parseFooter({});
     const html = renderToStaticMarkup(<Footer {...footer} />);

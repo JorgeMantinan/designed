@@ -98,6 +98,8 @@ const footerBaseSchema = z.object({
   social: z.array(socialLinkSchema).max(8).default([]),
   newsletter: z.boolean().default(false),
   copyright: z.string().max(140).optional(),
+  /** Bottom-bar legal links (Aviso legal, Privacidad, Cookies…). */
+  legal: z.array(footerLinkSchema).max(6).default([]),
   /** Overall visual layout of the footer. */
   layout: z.enum(['classic', 'centered', 'minimal']).default('classic'),
   /** Custom color for the column titles; defaults to text color. */
@@ -157,6 +159,7 @@ export const DEFAULT_FOOTER = {
   ],
   social: [],
   newsletter: false,
+  legal: [],
   layout: 'classic',
   columnsPerRow: 'auto',
 } as const satisfies z.input<typeof footerBaseSchema>;

@@ -849,10 +849,16 @@ export function footerHtml(footer: FooterSpec, files: Map<string, string>): stri
   const brandText = footer.brandText ? `<p class="footer-brand">${esc(footer.brandText)}</p>` : '';
   const copyright = footer.copyright ? `<p class="copyright">${esc(footer.copyright)}</p>` : '';
 
+  const legal = footer.legal.length
+    ? `<nav class="footer-legal" aria-label="Legal">${footer.legal
+        .map((link) => `<a href="${esc(rewriteHref(link.href, files))}">${esc(link.label)}</a>`)
+        .join('')}</nav>`
+    : '';
+
   return (
     `<footer class="site-footer${layoutClass}"${styleAttr(styles)}>` +
     `<div class="footer-inner">${grids}` +
-    `${brandText}${social}${newsletter}${copyright}</div></footer>`
+    `${brandText}${social}${newsletter}${legal}${copyright}</div></footer>`
   );
 }
 
@@ -1196,6 +1202,9 @@ p { margin: 0 0 var(--space-sm); }
 }
 .newsletter { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .copyright { margin: 0; text-align: center; color: var(--color-text-muted); font-size: var(--text-small); }
+.footer-legal { display: flex; flex-wrap: wrap; gap: var(--space-md, 1rem); justify-content: center; }
+.footer-legal a { color: var(--color-text-muted, #6b7280); font-size: var(--text-small); text-decoration: none; }
+.footer-legal a:hover { text-decoration: underline; }
 .site-footer--centered { text-align: center; }
 .site-footer--centered .footer-grid { justify-items: center; }
 .site-footer--centered .footer-links { align-items: center; }

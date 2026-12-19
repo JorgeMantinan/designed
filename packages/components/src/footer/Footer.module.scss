@@ -258,3 +258,22 @@
   font-size: 0.875rem;
   color: var(--color-text-muted);
 }
+
+// ── Barra legal (Aviso legal, Privacidad, Cookies…) ──────────────────────────
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: center;
+}
+
+.legalLink {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.legalLink:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}

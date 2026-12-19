@@ -532,6 +532,8 @@ export interface FooterSpec {
   social: { platform: SocialPlatform; href: string }[];
   newsletter?: boolean;
   copyright?: string;
+  /** Bottom-bar legal links (Aviso legal, Privacidad, Cookies…). */
+  legal?: { label: string; href: string }[];
   layout?: 'classic' | 'centered' | 'minimal';
   titleColor?: string;
   linkColor?: string;

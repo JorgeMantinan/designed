@@ -228,6 +228,19 @@ export const FOOTER_FIELDS: FieldDescriptor[] = [
   { key: 'brandText', kind: 'textarea', label: 'Texto de la marca', rows: 2 },
   { key: 'copyright', kind: 'text', label: 'Copyright', placeholder: '© 2026 Mi web' },
   {
+    key: 'legal',
+    kind: 'list',
+    label: 'Enlaces legales',
+    hint: 'Barra inferior del pie: Aviso legal, Privacidad, Cookies…',
+    addLabel: 'Añadir enlace legal',
+    maxItems: 6,
+    createItem: () => ({ label: 'Aviso legal', href: '#' }),
+    itemFields: [
+      { key: 'label', kind: 'text', label: 'Texto' },
+      { key: 'href', kind: 'text', label: 'Enlace', placeholder: '#' },
+    ],
+  },
+  {
     key: 'social',
     kind: 'list',
     label: 'Redes sociales',

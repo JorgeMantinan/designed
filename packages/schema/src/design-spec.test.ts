@@ -57,6 +57,7 @@ describe('parseDesignSpec', () => {
       intensity: 0.5,
     });
     expect(spec.footer.newsletter).toBe(false);
+    expect(spec.footer.legal).toEqual([]);
     expect(spec.theme.typography.scale).toBe('normal');
     expect(spec.theme.spacing.sectionYPx).toBe(64);
     expect(spec.sections[0]?.kind).toBe('generic');
@@ -287,6 +288,36 @@ describe('páginas (multi-página)', () => {
 });
 
 describe('footer: filas de columnas (migración del formato antiguo)', () => {
+  it('acepta la barra legal con sus enlaces', () => {
+    const result = parseDesignSpec({
+      ...minimalDesignSpec,
+      footer: {
+        legal: [
+          { label: 'Aviso legal', href: '#aviso' },
+          { label: 'Privacidad', href: '#privacidad' },
+        ],
+      },
+    });
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.footer.legal.map((link) => link.label)).toEqual([
+      'Aviso legal',
+      'Privacidad',
+    ]);
+
+    // Más de6 enlaces legales: fuera de límite.
+    const tooMany = parseDesignSpec({
+      ...minimalDesignSpec,
+      footer: {
+        legal: Array.from({ length: 7 }, (_, index) => ({
+          label: `Link ${index}`,
+          href: '#x',
+        })),
+      },
+    });
+    expect(tooMany.success).toBe(false);
+  });
+
   it('el formato antiguo (columns) se convierte en una fila implícita', () => {
     const result = parseDesignSpec({
       ...minimalDesignSpec,

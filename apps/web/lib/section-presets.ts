@@ -1283,6 +1283,100 @@ export const SECTION_PRESETS: readonly SectionPreset[] = [
       ),
   },
   {
+    id: 'split-60-40',
+    label: 'Split asimétrico (60/40)',
+    description: 'Relato en7/12 a la izquierda e imagen lateral en5/12.',
+    icon: '◧',
+    build: () =>
+      makeSection(
+        'generic',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('badge', newId('badge'), { label: 'Destacado', tone: 'accent' }),
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'Tu contenido, a tu medida',
+                  animation: { entrance: { type: 'slide-left' } },
+                }),
+                comp('text', newId('texto'), {
+                  text: 'Combina bloques de texto e imagen con proporciones distintas: siete de doce para el relato y cinco para la imagen.',
+                  animation: { entrance: { type: 'fade-in', delayMs: 100 } },
+                }),
+                comp('buttonGroup', newId('botones'), {
+                  buttons: [{ id: newId('cta'), label: 'Saber más', href: '#', variant: 'solid' }],
+                }),
+              ],
+              7,
+            ),
+            makeColumn(
+              [
+                comp('image', newId('imagen'), {
+                  src: 'https://placehold.co/720x560?text=Imagen',
+                  alt: 'Imagen lateral del bloque dividido',
+                  ratio: '4:3',
+                  radius: 'lg',
+                  shadow: 'md',
+                  animation: { entrance: { type: 'reveal-up' } },
+                }),
+              ],
+              5,
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'fade-in' } } },
+      ),
+  },
+  {
+    id: 'split-70-30',
+    label: 'Split asimétrico (70/30)',
+    description: 'Imagen lateral en4/12 y contenido amplio en8/12.',
+    icon: '◨',
+    build: () =>
+      makeSection(
+        'generic',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('image', newId('imagen'), {
+                  src: 'https://placehold.co/560x640?text=Imagen',
+                  alt: 'Imagen estrecha del bloque dividido',
+                  ratio: '3:4',
+                  radius: 'lg',
+                  shadow: 'md',
+                  animation: { entrance: { type: 'reveal-up' } },
+                }),
+              ],
+              4,
+            ),
+            makeColumn(
+              [
+                comp('badge', newId('badge'), { label: 'En detalle', tone: 'accent' }),
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'Más espacio para lo importante',
+                  animation: { entrance: { type: 'slide-right' } },
+                }),
+                comp('text', newId('texto'), {
+                  text: 'Ocho de doce unidades para el mensaje y cuatro para la imagen: ideal cuando el texto manda y la foto acompaña.',
+                  animation: { entrance: { type: 'fade-in', delayMs: 100 } },
+                }),
+                comp('buttonGroup', newId('botones'), {
+                  buttons: [
+                    { id: newId('cta'), label: 'Ver ejemplo', href: '#', variant: 'outline' },
+                  ],
+                }),
+              ],
+              8,
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'fade-in' } } },
+      ),
+  },
+  {
     id: 'timeline',
     label: 'Nuestra historia (línea de tiempo)',
     description: 'Hitos de la marca en vertical con separadores animados.',

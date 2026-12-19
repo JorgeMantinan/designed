@@ -21,6 +21,7 @@ export function Footer({
   social,
   newsletter,
   copyright,
+  legal = [],
   layout = 'classic',
   titleColor,
   linkColor,
@@ -144,6 +145,21 @@ export function Footer({
                 </li>
               ))}
             </ul>
+          )}
+          {legal.length > 0 && (
+            <nav className={s.legal} aria-label="Legal">
+              {legal.map((link) => (
+                <a
+                  key={link.label}
+                  className={s.legalLink}
+                  href={link.href}
+                  data-hover={linkHover ?? 'underline'}
+                  style={linkStyle}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
           )}
           {copyright && <p className={s.copyright}>{copyright}</p>}
         </div>
