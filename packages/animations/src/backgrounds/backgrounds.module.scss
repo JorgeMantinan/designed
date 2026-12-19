@@ -177,3 +177,102 @@
     animation: none;
   }
 }
+
+// ── Blobs morphing ─────────────────────────────────────────────────────────
+
+.blobs {
+  opacity: calc(var(--effect-intensity, 0.5) * 0.8);
+  background-image:
+    radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--effect-color) 70%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-accent) 65%, transparent),
+      transparent
+    );
+  background-repeat: no-repeat;
+  background-size:
+    55% 55%,
+    45% 45%;
+  background-position:
+    25% 35%,
+    70% 65%;
+  filter: blur(46px);
+  animation: blobs-morph calc(16s / var(--effect-speed, 1)) ease-in-out infinite alternate;
+}
+
+@keyframes blobs-morph {
+  0% {
+    background-position:
+      20% 30%,
+      75% 60%;
+    background-size:
+      50% 50%,
+      50% 50%;
+  }
+
+  50% {
+    background-position:
+      70% 55%,
+      25% 40%;
+    background-size:
+      65% 60%,
+      40% 55%;
+  }
+
+  100% {
+    background-position:
+      35% 70%,
+      60% 25%;
+    background-size:
+      55% 65%,
+      60% 45%;
+  }
+}
+
+// ── Ruido / grano ──────────────────────────────────────────────────────────
+
+.noise {
+  opacity: calc(var(--effect-intensity, 0.5) * 0.6);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: noise-shift calc(0.6s / var(--effect-speed, 1)) steps(5) infinite;
+}
+
+@keyframes noise-shift {
+  0% {
+    background-position: 0 0;
+  }
+
+  20% {
+    background-position: -35px 20px;
+  }
+
+  40% {
+    background-position: 25px -30px;
+  }
+
+  60% {
+    background-position: -20px -25px;
+  }
+
+  80% {
+    background-position: 30px 35px;
+  }
+
+  100% {
+    background-position: 0 0;
+  }
+}
+
+// ── Reduced motion (blobs y ruido también) ─────────────────────────────────
+
+@media (prefers-reduced-motion: reduce) {
+  .blobs,
+  .noise {
+    animation: none;
+  }
+}

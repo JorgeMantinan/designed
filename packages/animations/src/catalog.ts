@@ -263,6 +263,18 @@ export const BACKGROUND_EFFECTS: readonly BackgroundEffectEntry[] = [
     description: 'Burbujas subiendo con balanceo, como en agua.',
     tracksPointer: false,
   },
+  {
+    id: 'blobs',
+    name: 'Blobs morphing',
+    description: 'Manchas de color desenfocadas que se deforman lentamente, como lava.',
+    tracksPointer: false,
+  },
+  {
+    id: 'noise',
+    name: 'Ruido / grano',
+    description: 'Grano fotográfico que parpadea sutilmente sobre el fondo.',
+    tracksPointer: false,
+  },
 ];
 
 /** Catalog entries for one family (entrance | hover). */

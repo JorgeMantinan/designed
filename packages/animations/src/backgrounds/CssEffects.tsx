@@ -59,6 +59,16 @@ export function Waves({ effect }: EffectProps) {
   );
 }
 
+/** Morphing blobs: two blurred gradient stains that deform slowly (pure CSS). */
+export function Blobs({ effect }: EffectProps) {
+  return <div className={`${s.layer} ${s.blobs}`} data-effect="blobs" style={effectVars(effect)} />;
+}
+
+/** Film grain: an SVG turbulence tile that shifts a few pixels (no JS). */
+export function Noise({ effect }: EffectProps) {
+  return <div className={`${s.layer} ${s.noise}`} data-effect="noise" style={effectVars(effect)} />;
+}
+
 /** Retro synthwave grid scrolling in perspective from the horizon. */
 export function RetroGrid({ effect }: EffectProps) {
   return (

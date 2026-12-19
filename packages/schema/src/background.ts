@@ -47,6 +47,8 @@ export const INTERACTIVE_BACKGROUND_EFFECTS = [
   'equalizer',
   'shapes',
   'bubbles',
+  'blobs',
+  'noise',
 ] as const;
 
 export const backgroundSchema = z.discriminatedUnion('type', [

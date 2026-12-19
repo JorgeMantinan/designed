@@ -379,6 +379,18 @@ function componentHtml(component: ComponentSpec, files: Map<string, string>): st
           `background: linear-gradient(90deg, transparent, ${color}, transparent)">`
         );
       }
+      if (component.style === 'wave') {
+        const stroke = Math.min(10, Math.max(1, component.thicknessPx));
+        const color = component.color ?? 'var(--color-primary)';
+        return (
+          `<div class="dsg-divider dsg-divider--wave" role="separator"` +
+          ` aria-orientation="horizontal" style="height: ${Math.max(stroke * 4, 20)}px">` +
+          `<svg viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">` +
+          `<path d="M0 30 Q 90 6 180 30 T 360 30 T 540 30 T 720 30 T 900 30 T 1080 30` +
+          ` T 1260 30 T 1440 30" fill="none" stroke="${esc(color)}"` +
+          ` stroke-width="${stroke}" stroke-linecap="round" /></svg></div>`
+        );
+      }
       const color = component.color ?? 'var(--color-text-muted)';
       return `<hr class="dsg-divider" style="border-top: ${component.thicknessPx}px ${component.style} ${color}">`;
     }
@@ -1018,6 +1030,8 @@ p { margin: 0 0 var(--space-sm); }
 .carousel-slide { margin: 0; }
 .carousel-slide figcaption { padding-top: var(--space-xs); color: var(--color-text-muted); }
 .dsg-divider { border: 0; margin-block: var(--space-md); opacity: 0.35; }
+.dsg-divider--wave { background: none; opacity: 1; }
+.dsg-divider--wave svg { display: block; width: 100%; height: 100%; }
 .spacer { display: block; }
 
 /* ── Formularios y countdown ──────────────────────────────────────── */

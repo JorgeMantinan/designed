@@ -115,7 +115,9 @@ export type BackgroundSpec =
         | 'shooting-stars'
         | 'equalizer'
         | 'shapes'
-        | 'bubbles';
+        | 'bubbles'
+        | 'blobs'
+        | 'noise';
       baseColor?: string;
       effectColor?: string;
       intensity: number;
@@ -245,7 +247,7 @@ export type ComponentSpec =
       type: 'divider';
       id: string;
       thicknessPx?: number;
-      style?: 'solid' | 'dashed' | 'dotted' | 'double' | 'gradient';
+      style?: 'solid' | 'dashed' | 'dotted' | 'double' | 'gradient' | 'wave';
       color?: string;
       animated?: boolean;
     }

@@ -589,6 +589,7 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
         { value: 'dotted', label: 'Punteada (puntos)' },
         { value: 'double', label: 'Doble (dos líneas)' },
         { value: 'gradient', label: 'Degradado (se desvanece)' },
+        { value: 'wave', label: 'Onda SVG (ornamento)' },
       ],
     },
     { key: 'color', kind: 'color', label: 'Color de la línea (opcional)' },
