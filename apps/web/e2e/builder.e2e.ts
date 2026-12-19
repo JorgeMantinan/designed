@@ -406,6 +406,33 @@ test('mega menú con columnas y nuevas plantillas de página', async ({ page }) 
   await expect(treeRow(page, '/faq')).toBeVisible();
 });
 
+test('hero a pantalla completa con titular typewriter', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Nueva sección desde el catálogo: hero de altura completa.
+  await page.getByRole('button', { name: /Añadir sección/ }).click();
+  await page.getByRole('button', { name: /Hero a pantalla completa/ }).click();
+
+  // El panel de la sección expone la altura de pantalla completa.
+  await expect(page.getByRole('combobox', { name: 'Altura' })).toHaveValue('screen');
+
+  // La sección ocupa exactamente el alto del viewport de la preview.
+  const hero = preview(page).locator('section[data-kind="hero"]').last();
+  const dims = await hero.evaluate((el) => ({
+    minHeight: parseFloat(getComputedStyle(el).minHeight),
+    viewport: el.ownerDocument.defaultView?.innerHeight ?? 0,
+  }));
+  expect(Math.abs(dims.minHeight - dims.viewport)).toBeLessThanOrEqual(1);
+
+  // El titular se escribe letra a letra (entrada "Máquina de escribir").
+  const title = preview(page).locator('.dsg-entrance--typewriter');
+  await title.scrollIntoViewIfNeeded();
+  await expect(title).toBeVisible();
+  await expect(title).toHaveAttribute('data-typing');
+  await expect(title).toHaveText('De la idea a la web en un solo lugar');
+});
+
 test('multi-página: starter con páginas y cambio entre ellas', async ({ page }) => {
   // Arranque directo desde la landing (?start=ecommerce).
   await page.goto('/builder?start=ecommerce');

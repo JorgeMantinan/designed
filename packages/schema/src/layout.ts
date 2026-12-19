@@ -74,6 +74,8 @@ export const sectionSchema = z.object({
   padding: sectionPaddingSchema.optional(),
   /** `full` removes the max-width container (full-bleed heroes, carousels...). */
   width: z.enum(['contained', 'full']).default('contained'),
+  /** `screen` fills the viewport height and centers the content (full-height heroes). */
+  minHeight: z.enum(['auto', 'screen']).default('auto'),
   /** Entrance animation applied to the whole section. */
   animation: animationSchema.optional(),
 });

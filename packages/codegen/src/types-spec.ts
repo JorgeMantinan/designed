@@ -17,7 +17,10 @@ export interface EntranceAnimationInput {
     | 'slide-right'
     | 'zoom-in'
     | 'blur-in'
-    | 'reveal-up';
+    | 'reveal-up'
+    | 'flip-in'
+    | 'bounce-in'
+    | 'typewriter';
   durationMs?: number;
   delayMs?: number;
   easing?: 'linear' | 'ease' | 'ease-in' | 'ease-out' | 'ease-in-out';
@@ -469,6 +472,7 @@ export interface SectionSpec {
   background?: BackgroundSpec;
   padding?: SectionPadding;
   width?: 'contained' | 'full';
+  minHeight?: 'auto' | 'screen';
   animation?: AnimationInput;
 }
 

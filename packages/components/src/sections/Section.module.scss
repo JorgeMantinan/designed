@@ -26,6 +26,17 @@
   max-width: none;
 }
 
+// ── Altura de pantalla completa (heroes a pantalla completa) ─────────────────
+// La sección ocupa todo el alto del viewport y centra su contenido; el layer
+// de efectos (absoluto) sigue cubriendo el bloque completo.
+.screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 .row {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

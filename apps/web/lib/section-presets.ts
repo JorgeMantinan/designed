@@ -135,6 +135,68 @@ export const SECTION_PRESETS: readonly SectionPreset[] = [
       ),
   },
   {
+    id: 'hero-full',
+    label: 'Hero a pantalla completa',
+    description: 'Ocupa toda la pantalla con fondo interactivo y titular que se escribe.',
+    icon: '🖥️',
+    build: () =>
+      makeSection(
+        'hero',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('badge', newId('badge'), { label: 'Nueva web', tone: 'accent' }),
+                comp('heading', newId('titulo'), {
+                  level: 1,
+                  text: 'De la idea a la web en un solo lugar',
+                  size: 'display',
+                  align: 'center',
+                  tone: 'inverse',
+                  animation: {
+                    entrance: {
+                      type: 'typewriter',
+                      durationMs: 3000,
+                      delayMs: 400,
+                      trigger: 'load',
+                    },
+                  },
+                }),
+                comp('text', newId('texto'), {
+                  text: 'Diseña, publica y exporta tu sitio sin escribir una línea de código.',
+                  align: 'center',
+                  maxWidthPx: 560,
+                  tone: 'inverse',
+                }),
+                comp('buttonGroup', newId('botones'), {
+                  buttons: [
+                    { id: newId('cta'), label: 'Empezar gratis', href: '#', variant: 'gradient' },
+                    { id: newId('cta'), label: 'Ver plantillas', href: '#', variant: 'outline' },
+                  ],
+                  align: 'center',
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+        ],
+        {
+          width: 'full',
+          minHeight: 'screen',
+          background: {
+            type: 'interactive',
+            effect: 'spotlight',
+            baseColor: '#0F172A',
+            effectColor: '#FFFFFF',
+            intensity: 0.55,
+            speed: 0.4,
+          },
+          animation: { entrance: { type: 'fade-in' } },
+        },
+      ),
+  },
+  {
     id: 'features',
     label: 'Funciones (3 columnas)',
     description: 'Tres tarjetas con icono y efecto de elevación al pasar el ratón.',

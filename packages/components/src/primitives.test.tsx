@@ -8,7 +8,7 @@ import { ButtonGroup } from './primitives/ButtonGroup';
 import { ContactForm } from './primitives/ContactForm';
 import { Countdown } from './primitives/Countdown';
 import { Divider } from './primitives/Divider';
-import { Heading } from './primitives/Heading';
+import { Heading, typewriterSlice } from './primitives/Heading';
 import { Icon } from './icons';
 import { Image } from './primitives/Image';
 import { Spacer } from './primitives/Spacer';
@@ -97,6 +97,31 @@ describe('Heading', () => {
 
     expect(html).toContain('dsg-reveal');
     expect(html).toContain('dsg-entrance--slide-up');
+  });
+
+  it('con la entrada typewriter el servidor manda el texto completo', () => {
+    const html = renderToStaticMarkup(
+      <Heading
+        level={1}
+        text="De la idea a la web"
+        animation={{ entrance: { type: 'typewriter', trigger: 'load' } }}
+      />,
+    );
+
+    expect(html).toContain('dsg-entrance--typewriter');
+    expect(html).toContain('>De la idea a la web<');
+    // El cursor es un marcador de JS (data-typing): nunca en el SSR.
+    expect(html).not.toContain('data-typing');
+  });
+
+  it('typewriterSlice recorta el texto según el tiempo transcurrido', () => {
+    expect(typewriterSlice('Hola mundo', 0, 1000)).toBe('');
+    expect(typewriterSlice('Hola mundo', 250, 1000)).toBe('Ho');
+    expect(typewriterSlice('Hola mundo', 500, 1000)).toBe('Hola ');
+    expect(typewriterSlice('Hola mundo', 1000, 1000)).toBe('Hola mundo');
+    // Más allá de la duración (o sin duración): texto entero.
+    expect(typewriterSlice('Hola mundo', 1500, 1000)).toBe('Hola mundo');
+    expect(typewriterSlice('Hola mundo', 10, 0)).toBe('Hola mundo');
   });
 });
 

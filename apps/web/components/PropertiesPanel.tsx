@@ -1362,6 +1362,18 @@ function SectionForm({ sectionId }: { sectionId: string }) {
             patch((target) => void (target.width = value as SectionDraft['width']))
           }
         />
+        <SelectField
+          label="Altura"
+          value={section.minHeight ?? 'auto'}
+          options={[
+            { value: 'auto', label: 'Automática (según el contenido)' },
+            { value: 'screen', label: 'Pantalla completa (100dvh)' },
+          ]}
+          hint="Pantalla completa: la sección ocupa todo el alto y centra su contenido (hero a página completa)."
+          onChange={(value) =>
+            patch((target) => void (target.minHeight = value as SectionDraft['minHeight']))
+          }
+        />
         <div className={s.twoCols}>
           <SliderNumberField
             label="Altura interna"

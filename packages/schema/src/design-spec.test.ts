@@ -61,6 +61,7 @@ describe('parseDesignSpec', () => {
     expect(spec.theme.spacing.sectionYPx).toBe(64);
     expect(spec.sections[0]?.kind).toBe('generic');
     expect(spec.sections[0]?.width).toBe('contained');
+    expect(spec.sections[0]?.minHeight).toBe('auto');
 
     const heading = spec.sections[0]?.rows[0]?.columns[0]?.components[0];
     expect(heading?.type).toBe('heading');
@@ -69,6 +70,28 @@ describe('parseDesignSpec', () => {
       expect(heading.align).toBe('left');
       expect(heading.tone).toBe('default');
     }
+  });
+
+  it('acepta minHeight screen y rechaza alturas desconocidas', () => {
+    const rows = [
+      {
+        id: 'fila',
+        columns: [{ id: 'col', components: [{ type: 'heading', id: 'h', text: 'Hola' }] }],
+      },
+    ];
+
+    const ok = parseDesignSpec({
+      ...minimalDesignSpec,
+      sections: [{ id: 's-hero', minHeight: 'screen', rows }],
+    });
+    expect(ok.success).toBe(true);
+    if (ok.success) expect(ok.data.sections[0]?.minHeight).toBe('screen');
+
+    const bad = parseDesignSpec({
+      ...minimalDesignSpec,
+      sections: [{ id: 's-hero', minHeight: 'gigante', rows }],
+    });
+    expect(bad.success).toBe(false);
   });
 
   it('aplica defaults a los botones anidados', () => {

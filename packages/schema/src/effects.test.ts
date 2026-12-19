@@ -11,8 +11,8 @@ import { backgroundSchema, gradientSchema } from './background';
 import { OVERLAY_DIRECTIONS, imageOverlaySchema } from './overlay';
 
 describe('animationSchema', () => {
-  it('cuenta con10 entradas y12 hovers en el catálogo', () => {
-    expect(ENTRANCE_ANIMATION_TYPES).toHaveLength(10);
+  it('cuenta con11 entradas y12 hovers en el catálogo', () => {
+    expect(ENTRANCE_ANIMATION_TYPES).toHaveLength(11);
     expect(HOVER_ANIMATION_TYPES).toHaveLength(12);
   });
 

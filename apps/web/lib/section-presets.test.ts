@@ -42,6 +42,7 @@ describe('SECTION_PRESETS', () => {
     expect(presetIds).toContain('fondo-interactivo');
     // Nuevos presets del catálogo ampliado.
     for (const extra of [
+      'hero-full',
       'video',
       'descarga',
       'ventajas',

@@ -21,6 +21,7 @@ export const ENTRANCE_ANIMATION_TYPES = [
   'reveal-up',
   'flip-in',
   'bounce-in',
+  'typewriter',
 ] as const;
 
 export const entranceAnimationSchema = z.object({

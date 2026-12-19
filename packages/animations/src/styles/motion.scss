@@ -61,6 +61,43 @@
   animation-name: dsg-bounce-in;
 }
 
+// ── Typewriter: el texto se escribe letra a letra con JS (Heading) ──────────
+// La animación solo mantiene el contenido visible mientras se escribe (el
+// texto vacío antes de revelar ya lo oculta `.dsg-reveal`); sin JS el
+// contenido aparece entero, como el resto de entradas.
+.dsg-entrance--typewriter.is-revealed {
+  animation-name: dsg-typewriter;
+}
+
+// Cursor de máquina de escribir mientras el texto se escribe (Heading marca
+// y desmarca `data-typing` al terminar).
+.dsg-entrance--typewriter[data-typing]::after {
+  content: '';
+  display: inline-block;
+  width: 0.08em;
+  height: 0.9em;
+  margin-inline-start: 0.06em;
+  vertical-align: -0.08em;
+  background: currentColor;
+  animation: dsg-caret-blink 0.8s steps(1) infinite;
+}
+
+@keyframes dsg-typewriter {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dsg-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 @keyframes dsg-fade-in {
   from {
     opacity: 0;

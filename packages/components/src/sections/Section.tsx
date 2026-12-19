@@ -40,6 +40,7 @@ export function Section({
   background,
   padding,
   width,
+  minHeight,
   animation,
   className,
 }: SectionProps) {
@@ -52,7 +53,13 @@ export function Section({
     <section
       id={id}
       ref={ref}
-      className={cx(s.section, width === 'full' && s.full, motion.className, className)}
+      className={cx(
+        s.section,
+        width === 'full' && s.full,
+        minHeight === 'screen' && s.screen,
+        motion.className,
+        className,
+      )}
       data-kind={kind}
       data-effect={interactiveEffect}
       data-node="section"

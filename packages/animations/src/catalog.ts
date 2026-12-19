@@ -83,6 +83,12 @@ export const ANIMATION_CATALOG: readonly AnimationCatalogEntry[] = [
     name: 'Entrada elástica',
     description: 'Llega rebotando de forma alegre y controlada.',
   },
+  {
+    id: 'typewriter',
+    family: 'entrance',
+    name: 'Máquina de escribir',
+    description: 'El texto se escribe letra a letra con un cursor parpadeante.',
+  },
 
   // ── Hover ──────────────────────────────────────────────────────────────────
   {

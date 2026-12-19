@@ -22,6 +22,8 @@ export interface MotionValues {
   style?: CSSProperties;
   /** Value for the `data-hover` attribute (undefined when no hover effect). */
   hoverType?: string;
+  /** True once the entrance reveal has fired (used by JS-driven entrances). */
+  revealed: boolean;
 }
 
 /** Pure: entrance classes for a given animation slot and reveal state. */
@@ -146,6 +148,7 @@ export function useMotion<T extends HTMLElement = HTMLDivElement>(
     className: motionClassName(animation, revealed),
     style: motionStyle(animation),
     hoverType: hoverAttribute(animation),
+    revealed,
   };
 }
 

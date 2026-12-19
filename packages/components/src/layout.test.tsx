@@ -184,6 +184,25 @@ describe('Section', () => {
     expect(html).toContain('padding-bottom:120px');
   });
 
+  it('aplica la altura de pantalla completa (minHeight screen)', () => {
+    const html = renderToStaticMarkup(
+      <Section
+        {...parseSection({
+          id: 'hero-full',
+          minHeight: 'screen',
+          rows: [
+            {
+              id: 'r',
+              columns: [{ id: 'c', components: [{ type: 'heading', id: 'h', text: 'Hola' }] }],
+            },
+          ],
+        })}
+      />,
+    );
+
+    expect(html).toContain('screen');
+  });
+
   it('oculta columnas según breakpoint con data-hide', () => {
     const html = renderToStaticMarkup(
       <Section
