@@ -489,7 +489,7 @@ export interface NavItem {
 }
 
 export interface HeaderSpec {
-  layout: 'top' | 'angled' | 'sidebar' | 'minimal' | 'corner' | 'floating' | 'bottom';
+  layout: 'top' | 'angled' | 'sidebar' | 'minimal' | 'corner' | 'floating' | 'bottom' | 'mega';
   sidebarPosition?: 'left' | 'right';
   sticky: boolean;
   transparentOnTop: boolean;

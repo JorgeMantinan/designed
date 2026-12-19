@@ -151,7 +151,14 @@ export function Header({
                 routeOf(item.href) === activePath;
 
               return (
-                <li key={item.id} className={cx(s.item, layout === 'angled' && s.itemAngled)}>
+                <li
+                  key={item.id}
+                  className={cx(
+                    s.item,
+                    layout === 'angled' && s.itemAngled,
+                    layout === 'mega' && item.children.length > 0 && s.itemMega,
+                  )}
+                >
                   <a
                     className={cx(s.link, isActive && s.itemActive)}
                     href={item.href}
@@ -162,7 +169,7 @@ export function Header({
                     {item.label}
                   </a>
                   {item.children.length > 0 && (
-                    <ul className={s.dropdown}>
+                    <ul className={cx(s.dropdown, layout === 'mega' && s.dropdownMega)}>
                       {item.children.map((child) => (
                         <li key={child.id}>
                           <a className={s.dropdownLink} href={child.href}>

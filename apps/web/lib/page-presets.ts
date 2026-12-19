@@ -372,6 +372,55 @@ export const PAGE_PRESETS: readonly PagePreset[] = [
       ],
     }),
   },
+  {
+    id: 'servicios',
+    label: 'Servicios',
+    icon: '🧰',
+    description: 'Qué ofreces, cómo funciona y llamada a la acción.',
+    path: '/servicios',
+    build: () => ({
+      name: 'Servicios',
+      sections: [
+        hero(
+          'Nuestros servicios',
+          'Soluciones a medida para cada etapa de tu negocio.',
+          'A medida',
+        ),
+        ...fromPresets(['features', 'proceso-pasos', 'cta']),
+      ],
+    }),
+  },
+  {
+    id: 'faq',
+    label: 'Preguntas frecuentes',
+    icon: '❓',
+    description: 'Dudas resueltas con un acordeón y cierre de contacto.',
+    path: '/faq',
+    build: () => ({
+      name: 'Preguntas frecuentes',
+      sections: [
+        hero(
+          'Todo lo que necesitas saber',
+          'Resolvemos las dudas más habituales antes de empezar.',
+        ),
+        ...fromPresets(['faq', 'contact']),
+      ],
+    }),
+  },
+  {
+    id: 'equipo',
+    label: 'Equipo',
+    icon: '👥',
+    description: 'Perfiles del equipo con redes y lo que dicen de vosotros.',
+    path: '/equipo',
+    build: () => ({
+      name: 'Equipo',
+      sections: [
+        hero('Las personas detrás', 'Conoce a quien hará realidad tu proyecto.'),
+        ...fromPresets(['team', 'testimonials']),
+      ],
+    }),
+  },
 ];
 
 export interface NewPage {

@@ -354,3 +354,31 @@ describe('findDuplicateIds', () => {
     expect(findDuplicateIds({ a: { id: 'x' }, b: { id: 'y' } })).toEqual([]);
   });
 });
+
+describe('header layout mega', () => {
+  it('parsea el layout mega y sus submenús', () => {
+    const result = parseDesignSpec({
+      ...minimalDesignSpec,
+      header: {
+        layout: 'mega',
+        items: [
+          {
+            id: 'nav-servicios',
+            label: 'Servicios',
+            href: '#servicios',
+            children: [{ id: 'nav-web', label: 'Diseño web', href: '#web' }],
+          },
+        ],
+      },
+    });
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.header.layout).toBe('mega');
+    expect(result.data.header.items[0]?.children).toHaveLength(1);
+  });
+
+  it('rechaza un layout desconocido', () => {
+    const result = parseDesignSpec({ ...minimalDesignSpec, header: { layout: 'holograma' } });
+    expect(result.success).toBe(false);
+  });
+});

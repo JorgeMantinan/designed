@@ -36,7 +36,7 @@ export const brandSchema = z.object({
 export const headerSchema = z.object({
   /** `angled` = diagonal items that expand on hover (flagship menu). */
   layout: z
-    .enum(['top', 'angled', 'sidebar', 'minimal', 'corner', 'floating', 'bottom'])
+    .enum(['top', 'angled', 'sidebar', 'minimal', 'corner', 'floating', 'bottom', 'mega'])
     .default('top'),
   /** Side of the fixed sidebar layout (left or right). */
   sidebarPosition: z.enum(['left', 'right']).default('left'),

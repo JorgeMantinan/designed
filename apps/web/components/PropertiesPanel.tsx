@@ -623,6 +623,7 @@ function HeaderForm() {
             { value: 'top', label: 'Superior horizontal' },
             { value: 'floating', label: 'Barra flotante (tipo app)' },
             { value: 'angled', label: 'Esquinado (hover)' },
+            { value: 'mega', label: 'Mega menú (desplegable con columnas)' },
             { value: 'sidebar', label: 'Lateral (rail que se despliega)' },
             { value: 'bottom', label: 'Inferior (estilo barra del sistema)' },
             { value: 'minimal', label: 'Mínimo' },

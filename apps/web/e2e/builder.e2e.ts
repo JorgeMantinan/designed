@@ -380,6 +380,32 @@ test('hover magnético y parallax: llegan al elemento en la preview', async ({ p
   await expect(preview(page).locator('[data-hover="magnetic"]')).toHaveCount(0);
 });
 
+test('mega menú con columnas y nuevas plantillas de página', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Cambiar la composición del menú a "Mega menú".
+  await page.getByRole('button', { name: /Menú superior/ }).click();
+  await page.getByRole('combobox', { name: 'Composición' }).selectOption('mega');
+
+  // El menú de la plantilla no trae submenús: se añade uno al primer
+  // elemento desde el editor (el panel solo se aplica con children).
+  await page.getByRole('button', { name: '+ Añadir subelemento' }).first().click();
+
+  // El panel existe pero oculto con el menú cerrado; al abrir el burger
+  // (iframe estrecho <1024px) el submenú del mega se despliega en
+  // columnas. El scope al <header> evita el "Funciones" del pie.
+  const mega = preview(page).locator('[class*="dropdownMega"]').first();
+  await expect(mega).toBeHidden();
+  await preview(page).getByRole('button', { name: 'Abrir menú' }).click();
+  await expect(mega).toBeVisible();
+
+  // Añadir la página desde el catálogo de páginas.
+  await page.getByRole('button', { name: /Añadir página/ }).click();
+  await page.getByRole('button', { name: /Preguntas frecuentes/ }).click();
+  await expect(treeRow(page, '/faq')).toBeVisible();
+});
+
 test('multi-página: starter con páginas y cambio entre ellas', async ({ page }) => {
   // Arranque directo desde la landing (?start=ecommerce).
   await page.goto('/builder?start=ecommerce');
