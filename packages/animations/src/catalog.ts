@@ -135,6 +135,18 @@ export const ANIMATION_CATALOG: readonly AnimationCatalogEntry[] = [
     name: 'Rebote',
     description: 'Da un salto corto y vuelve a su sitio.',
   },
+  {
+    id: 'magnetic',
+    family: 'hover',
+    name: 'Magnético',
+    description: 'El elemento sigue al puntero con suavidad (la intensidad fija el alcance).',
+  },
+  {
+    id: 'parallax',
+    family: 'hover',
+    name: 'Parallax de puntero',
+    description: 'El contenido se separa en dirección opuesta al puntero al pasar el ratón.',
+  },
 ];
 
 export interface BackgroundEffectEntry {

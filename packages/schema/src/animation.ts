@@ -46,6 +46,8 @@ export const HOVER_ANIMATION_TYPES = [
   'border-draw',
   'jelly',
   'bounce',
+  'magnetic',
+  'parallax',
 ] as const;
 
 export const hoverAnimationSchema = z.object({

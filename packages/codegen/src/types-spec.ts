@@ -26,7 +26,19 @@ export interface EntranceAnimationInput {
 }
 
 export interface HoverAnimationInput {
-  type: 'none' | 'lift' | 'scale' | 'glow' | 'tilt' | 'shine' | 'underline' | 'border-draw';
+  type:
+    | 'none'
+    | 'lift'
+    | 'scale'
+    | 'glow'
+    | 'tilt'
+    | 'shine'
+    | 'underline'
+    | 'border-draw'
+    | 'jelly'
+    | 'bounce'
+    | 'magnetic'
+    | 'parallax';
   durationMs?: number;
   easing?: 'linear' | 'ease' | 'ease-in' | 'ease-out' | 'ease-in-out';
   intensity?: number;

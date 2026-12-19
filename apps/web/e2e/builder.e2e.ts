@@ -359,6 +359,27 @@ test('carrusel de tarjetas y buscador sin JavaScript', async ({ page }) => {
   await expect(search.locator('button[type="submit"]')).toBeVisible();
 });
 
+test('hover magnético y parallax: llegan al elemento en la preview', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Seleccionar el titular del hero: la ficha de componente incluye el
+  // picker de entrada + hover (el de sección es solo de entrada).
+  await preview(page).getByRole('heading', { level: 1 }).first().click();
+
+  // El picker viene plegado tras el botón "✨ Animaciones".
+  await page.getByRole('button', { name: /Animaciones/ }).click();
+
+  // Aplicar el hover magnético: el atributo data-hover llega al elemento.
+  await page.getByRole('button', { name: 'Magnético' }).click();
+  await expect(preview(page).locator('[data-hover="magnetic"]').first()).toBeVisible();
+
+  // Cambiar a parallax: mismo slot, otro efecto.
+  await page.getByRole('button', { name: 'Parallax de puntero' }).click();
+  await expect(preview(page).locator('[data-hover="parallax"]').first()).toBeVisible();
+  await expect(preview(page).locator('[data-hover="magnetic"]')).toHaveCount(0);
+});
+
 test('multi-página: starter con páginas y cambio entre ellas', async ({ page }) => {
   // Arranque directo desde la landing (?start=ecommerce).
   await page.goto('/builder?start=ecommerce');
