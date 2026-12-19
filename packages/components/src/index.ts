@@ -84,6 +84,8 @@ export { Tabs } from './primitives/Tabs';
 export type { TabsProps, TabsItem } from './primitives/Tabs';
 export { Breadcrumbs } from './primitives/Breadcrumbs';
 export type { BreadcrumbsProps, BreadcrumbItem } from './primitives/Breadcrumbs';
+export { SearchBar } from './primitives/SearchBar';
+export type { SearchBarProps } from './primitives/SearchBar';
 
 export { FeatureCard } from './cards/FeatureCard';
 export type { FeatureCardProps } from './cards/FeatureCard';
@@ -113,6 +115,8 @@ export { FlipCard } from './cards/FlipCard';
 export type { FlipCardProps } from './cards/FlipCard';
 export { HoverRevealCard } from './cards/HoverRevealCard';
 export type { HoverRevealCardProps } from './cards/HoverRevealCard';
+export { CardCarousel } from './cards/CardCarousel';
+export type { CardCarouselProps } from './cards/CardCarousel';
 
 export { Carousel } from './carousel/Carousel';
 export type { CarouselProps, CarouselSlideData } from './carousel/Carousel';

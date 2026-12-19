@@ -38,7 +38,7 @@ describe('SpecRenderer', () => {
   });
 });
 
-describe('SpecRenderer: catálogo ampliado (17 primitivas nuevas)', () => {
+describe('SpecRenderer: catálogo ampliado (19 primitivas nuevas)', () => {
   const newSamples = [
     { type: 'progressBar', id: 'n-progreso', label: 'Completado', value: 72 },
     { type: 'callout', id: 'n-aviso', tone: 'info', text: 'Mensaje de ejemplo.' },
@@ -112,6 +112,19 @@ describe('SpecRenderer: catálogo ampliado (17 primitivas nuevas)', () => {
         { label: 'Página actual', href: '#' },
       ],
     },
+    {
+      type: 'cardCarousel',
+      id: 'n-card-carousel',
+      items: [
+        {
+          type: 'testimonialCard',
+          id: 'n-slide-1',
+          quote: 'Primera opinión del carrusel.',
+          author: 'Ana',
+        },
+      ],
+    },
+    { type: 'searchBar', id: 'n-search' },
   ] as const;
 
   it.each(newSamples)('renderiza $type sin excepciones', (sample) => {

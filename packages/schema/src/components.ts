@@ -493,6 +493,39 @@ export const breadcrumbsSchema = z.object({
 });
 
 /**
+ * Carousel of card-like components (testimonials, products, features…).
+ * The slide union is explicit (no `z.lazy` recursion) so TypeScript can
+ * infer the whole schema without circularity; each slide keeps its own
+ * globally-unique id.
+ */
+const cardSlideSchema = z.discriminatedUnion('type', [
+  testimonialCardSchema,
+  productCardSchema,
+  featureCardSchema,
+  imageCardSchema,
+  blogPostCardSchema,
+  hoverRevealCardSchema,
+]);
+
+export const cardCarouselSchema = z.object({
+  type: z.literal('cardCarousel'),
+  id: idSchema,
+  items: z.array(cardSlideSchema).min(1).max(6),
+  animation: animationSchema.optional(),
+});
+
+/** Search form that really works without JavaScript: plain GET submit. */
+export const searchBarSchema = z.object({
+  type: z.literal('searchBar'),
+  id: idSchema,
+  placeholder: z.string().max(60).default('Buscar…'),
+  buttonText: z.string().max(30).default('Buscar'),
+  /** Where the GET goes (site search endpoint or a listing page). */
+  action: cssUrlSchema.default('/'),
+  animation: animationSchema.optional(),
+});
+
+/**
  * Every component that can live inside a column.
  * Keep the MVP set here (★★★ primitives) and extend additively.
  */
@@ -531,6 +564,8 @@ export const componentSchema = z.discriminatedUnion('type', [
   tabsSchema,
   hoverRevealCardSchema,
   breadcrumbsSchema,
+  cardCarouselSchema,
+  searchBarSchema,
 ]);
 
 export type ButtonSpec = z.infer<typeof buttonSchema>;
@@ -573,3 +608,5 @@ export type FlipCardSpec = z.infer<typeof flipCardSchema>;
 export type TabsSpec = z.infer<typeof tabsSchema>;
 export type HoverRevealCardSpec = z.infer<typeof hoverRevealCardSchema>;
 export type BreadcrumbsSpec = z.infer<typeof breadcrumbsSchema>;
+export type CardCarouselSpec = z.infer<typeof cardCarouselSchema>;
+export type SearchBarSpec = z.infer<typeof searchBarSchema>;

@@ -418,6 +418,20 @@ export type ComponentSpec =
       id: string;
       items: { label: string; href: string }[];
       animation?: AnimationInput;
+    }
+  | {
+      type: 'cardCarousel';
+      id: string;
+      items: ComponentSpec[];
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'searchBar';
+      id: string;
+      placeholder?: string;
+      buttonText?: string;
+      action?: string;
+      animation?: AnimationInput;
     };
 
 export interface RowSpec {

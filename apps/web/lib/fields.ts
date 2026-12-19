@@ -53,6 +53,7 @@ export type FieldDescriptor =
       maxItems?: number;
       /** List of plain strings rendered as a single text field per item. */
       itemKind?: 'text';
+      hint?: string;
       createItem: () => Record<string, unknown> | string;
     }
   | {
@@ -920,6 +921,34 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
       ],
     },
   ],
+  cardCarousel: [
+    {
+      key: 'items',
+      kind: 'list',
+      label: 'Tarjetas del carrusel',
+      addLabel: 'Añadir tarjeta',
+      maxItems: 6,
+      hint: 'Los campos son los del testimonio (el caso más habitual); el tipo de cada tarjeta se respeta al renderizar.',
+      createItem: () => createDefaultComponent('testimonialCard'),
+      itemFields: [
+        { key: 'quote', kind: 'textarea', label: 'Cita', rows: 3 },
+        { key: 'author', kind: 'text', label: 'Autor' },
+        { key: 'role', kind: 'text', label: 'Cargo' },
+        { key: 'avatarUrl', kind: 'text', label: 'URL del avatar' },
+        { key: 'rating', kind: 'number', label: 'Valoración (0-5)', min: 0, max: 5, step: 1 },
+      ],
+    },
+  ],
+  searchBar: [
+    { key: 'placeholder', kind: 'text', label: 'Texto de ayuda' },
+    { key: 'buttonText', kind: 'text', label: 'Texto del botón' },
+    {
+      key: 'action',
+      kind: 'text',
+      label: 'Destino de la búsqueda',
+      hint: 'URL que recibe ?q=… (una página de resultados o tu buscador).',
+    },
+  ],
 };
 
 // ── Path utilities (supports `a.b` and `a[0].b`) ─────────────────────────────
@@ -1066,6 +1095,18 @@ export function createDefaultComponent(type: ComponentType): ComponentSpec {
         { label: 'Página actual', href: '#' },
       ],
     },
+    cardCarousel: {
+      items: [
+        {
+          type: 'testimonialCard',
+          id: newId('testimonio'),
+          quote: 'Opinión de ejemplo para el carrusel.',
+          author: 'Autor',
+          rating: 5,
+        },
+      ],
+    },
+    searchBar: {},
   };
 
   return { ...base, ...presets[type] } as unknown as ComponentSpec;

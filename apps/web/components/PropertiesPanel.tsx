@@ -108,6 +108,8 @@ const COMPONENT_TYPE_LABELS: Record<string, string> = {
   tabs: 'Pestañas',
   hoverRevealCard: 'Tarjeta con revelado',
   breadcrumbs: 'Miga de pan',
+  cardCarousel: 'Carrusel de tarjetas',
+  searchBar: 'Buscador',
 };
 
 const ANIMATABLE_TYPES = new Set(

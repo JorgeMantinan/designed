@@ -1663,6 +1663,60 @@ export const SECTION_PRESETS: readonly SectionPreset[] = [
         { animation: { entrance: { type: 'blur-in' } } },
       ),
   },
+  {
+    id: 'opiniones-carrusel',
+    label: 'Opiniones en carrusel',
+    description: 'Testimonios deslizables con flechas y puntos.',
+    icon: '🎠',
+    build: () =>
+      makeSection(
+        'testimonials',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'Lo que dicen de nosotros',
+                  align: 'center',
+                }),
+                comp('cardCarousel', newId('carrusel'), {
+                  items: [
+                    {
+                      type: 'testimonialCard',
+                      id: newId('testimonio'),
+                      quote: 'Nos entregaron la web en dos semanas y el tráfico se duplicó.',
+                      author: 'Carla Ruiz',
+                      role: 'Directora, Alma Studio',
+                      rating: 5,
+                    },
+                    {
+                      type: 'testimonialCard',
+                      id: newId('testimonio'),
+                      quote: 'El editor es tan simple que mi equipo publica sin llamarme.',
+                      author: 'Diego Sanz',
+                      role: 'Fundador, Nube Verde',
+                      rating: 5,
+                    },
+                    {
+                      type: 'testimonialCard',
+                      id: newId('testimonio'),
+                      quote: 'Cero sorpresas: el código exportado es exactamente lo que veía.',
+                      author: 'Marta León',
+                      role: 'CTO, Faro Digital',
+                      rating: 5,
+                    },
+                  ],
+                }),
+              ],
+              8,
+              'center',
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'slide-up' } } },
+      ),
+  },
 ];
 
 /** Builds a fresh section for a preset id (null when unknown). */

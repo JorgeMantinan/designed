@@ -107,11 +107,24 @@ const validSamples = [
       { label: 'Tienda', href: '/tienda' },
     ],
   },
+  {
+    type: 'cardCarousel',
+    id: 'c-carrusel-tarjetas',
+    items: [
+      {
+        type: 'testimonialCard',
+        id: 'c-slide-testimonio',
+        quote: 'Una opinión para el carrusel.',
+        author: 'Autor',
+      },
+    ],
+  },
+  { type: 'searchBar', id: 'c-buscador' },
 ] as const;
 
 describe('componentSchema', () => {
   it('tiene un sample válido por cada tipo del catálogo', () => {
-    expect(validSamples).toHaveLength(34);
+    expect(validSamples).toHaveLength(36);
   });
 
   it.each(validSamples)('acepta el componente $type', (sample) => {

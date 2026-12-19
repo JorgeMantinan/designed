@@ -330,6 +330,35 @@ test('pestañas sin JavaScript: cambian con el CSS nativo', async ({ page }) => 
   ).toBeChecked();
 });
 
+test('carrusel de tarjetas y buscador sin JavaScript', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Carrusel de opiniones: navegar con la flecha cambia la tarjeta activa.
+  await page.getByRole('button', { name: /Añadir sección/ }).click();
+  await page.getByRole('button', { name: /Opiniones en carrusel/ }).click();
+  const carousel = preview(page).locator('[class*="CardCarousel-module"]');
+  await expect(
+    carousel.getByText('Nos entregaron la web en dos semanas y el tráfico se duplicó.'),
+  ).toBeVisible();
+  await carousel.getByRole('button', { name: 'Tarjeta siguiente' }).click();
+  await expect(
+    carousel.getByText('El editor es tan simple que mi equipo publica sin llamarme.'),
+  ).toBeVisible();
+
+  // Buscador: landmark role=search con campo y botón (el envío es GET puro).
+  await page.getByRole('button', { name: /^Sección 1$/ }).click();
+  await page
+    .getByRole('button', { name: /^Columna · \d+\/12$/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: '+ Buscador' }).click();
+  const search = preview(page).getByRole('search');
+  await expect(search).toBeVisible();
+  await expect(search.locator('input[name="q"]')).toBeVisible();
+  await expect(search.locator('button[type="submit"]')).toBeVisible();
+});
+
 test('multi-página: starter con páginas y cambio entre ellas', async ({ page }) => {
   // Arranque directo desde la landing (?start=ecommerce).
   await page.goto('/builder?start=ecommerce');

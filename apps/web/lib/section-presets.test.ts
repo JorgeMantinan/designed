@@ -58,6 +58,7 @@ describe('SECTION_PRESETS', () => {
       'proceso-pasos',
       'reproductor',
       'contenido-en-pestanas',
+      'opiniones-carrusel',
     ]) {
       expect(presetIds, extra).toContain(extra);
     }

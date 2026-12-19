@@ -1,6 +1,7 @@
 import type { ComponentSpec } from '@designed/schema';
 
 import { BlogPostCard } from './cards/BlogPostCard';
+import { CardCarousel } from './cards/CardCarousel';
 import { FeatureCard } from './cards/FeatureCard';
 import { FeatureList } from './cards/FeatureList';
 import { FaqList } from './cards/FaqList';
@@ -30,6 +31,7 @@ import { Image } from './primitives/Image';
 import { Marquee } from './primitives/Marquee';
 import { ProgressBar } from './primitives/ProgressBar';
 import { Rating } from './primitives/Rating';
+import { SearchBar } from './primitives/SearchBar';
 import { Spacer } from './primitives/Spacer';
 import { Steps } from './primitives/Steps';
 import { Tabs } from './primitives/Tabs';
@@ -110,6 +112,11 @@ export function SpecRenderer({ spec }: SpecRendererProps) {
       return <HoverRevealCard {...spec} />;
     case 'breadcrumbs':
       return <Breadcrumbs {...spec} />;
+    case 'cardCarousel':
+      // `renderChild` evita el import circular CardCarousel ↔ renderer.
+      return <CardCarousel {...spec} renderChild={(child) => <SpecRenderer spec={child} />} />;
+    case 'searchBar':
+      return <SearchBar {...spec} />;
     default:
       return null;
   }

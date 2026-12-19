@@ -678,6 +678,24 @@ function componentHtml(component: ComponentSpec, files: Map<string, string>): st
         .join('');
       return `<nav class="breadcrumbs" aria-label="Miga de pan"><ol class="crumb-list">${items}</ol></nav>`;
     }
+
+    case 'cardCarousel':
+      // Sin JavaScript: las tarjetas se apilan (como el carrusel de imágenes).
+      return `<div class="card-carousel">${component.items
+        .map((child) => `<div class="card-carousel-slide">${componentHtml(child, files)}</div>`)
+        .join('')}</div>`;
+
+    case 'searchBar':
+      return (
+        `<form class="dsg-search" role="search" method="get"` +
+        ` action="${esc(rewriteHref(component.action, files))}">` +
+        `<label class="dsg-search-label" for="${esc(component.id)}-q">${esc(component.placeholder)}</label>` +
+        `<span class="dsg-search-row">` +
+        `<input id="${esc(component.id)}-q" class="dsg-search-input" type="search" name="q"` +
+        ` placeholder="${esc(component.placeholder)}">` +
+        `<button class="dsg-search-button" type="submit">${esc(component.buttonText)}</button>` +
+        `</span></form>`
+      );
   }
 }
 
@@ -1424,6 +1442,27 @@ p { margin: 0 0 var(--space-sm); }
 .crumb-link:hover { color: var(--color-primary-text); text-decoration: underline; }
 .crumb-current { font-weight: 600; color: var(--color-text); }
 .crumb-sep { color: var(--color-text-muted); opacity: 0.6; }
+
+/* ── Carrusel de tarjetas (sin JS: apilado) ───────────────────────────────── */
+.card-carousel { display: flex; flex-direction: column; gap: var(--space-md); }
+
+/* ── Buscador (GET nativo, sin JS) ────────────────────────────────────────── */
+.dsg-search { display: flex; flex-direction: column; gap: 0.35rem; width: 100%; max-width: 32rem; }
+.dsg-search-label { font-size: var(--text-small); font-weight: 600; color: var(--color-text-muted); }
+.dsg-search-row { display: flex; gap: 0.5rem; }
+.dsg-search-input {
+  flex: 1; min-width: 0; font: inherit; padding: 0.6rem 0.9rem;
+  color: var(--color-text); background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
+  border-radius: var(--radius-pill);
+}
+.dsg-search-input:focus { border-color: var(--color-primary); outline: 3px solid color-mix(in srgb, var(--color-primary) 35%, transparent); }
+.dsg-search-button {
+  font: inherit; font-weight: 600; padding: 0.6rem 1.3rem;
+  color: var(--color-on-primary); background: var(--color-primary);
+  border: 0; border-radius: var(--radius-pill); cursor: pointer;
+}
+.dsg-search-button:hover { filter: brightness(0.94); }
 `;
 }
 
