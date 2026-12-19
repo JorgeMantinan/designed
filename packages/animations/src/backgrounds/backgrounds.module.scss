@@ -26,6 +26,34 @@
   );
 }
 
+// ── Cursor follower ──────────────────────────────────────────────────────────
+// Un orbe luminoso persigue al puntero: la capa sigue --spot-x/--spot-y y el
+// orbe se desplaza con una transición cuya duración baja con la velocidad
+// (el retardo ES el efecto). Sin puntero se queda al centro de la sección.
+
+.cursorFollower {
+  opacity: calc(var(--effect-intensity, 0.5) * 0.9);
+}
+
+.followerOrb {
+  position: absolute;
+  top: var(--spot-y, 50%);
+  left: var(--spot-x, 50%);
+  width: clamp(6rem, 14vw, 12rem);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--effect-color) 65%, transparent),
+    transparent 75%
+  );
+  border-radius: 50%;
+  filter: blur(4px);
+  transform: translate(-50%, -50%);
+  transition:
+    top calc((1.1 - var(--effect-speed, 0.5)) * 0.55s) ease-out,
+    left calc((1.1 - var(--effect-speed, 0.5)) * 0.55s) ease-out;
+}
+
 // ── Dots ─────────────────────────────────────────────────────────────────────
 
 .dots {
@@ -175,6 +203,11 @@
   .retroGrid,
   .rippleRing {
     animation: none;
+  }
+
+  // El seguidor salta a la posición sin animar la persecución.
+  .followerOrb {
+    transition: none;
   }
 }
 

@@ -56,6 +56,16 @@ describe('InteractiveBackground', () => {
     expect(render('waves')).toContain('<path');
   });
 
+  it('el seguidor de cursor pinta su orbe persiguible', () => {
+    const html = renderToStaticMarkup(
+      <InteractiveBackground background={{ ...base, effect: 'cursor-follower' }} />,
+    );
+
+    expect(html).toContain('data-effect="cursor-follower"');
+    expect(html).toContain('followerOrb');
+    expect(html).toContain('aria-hidden="true"');
+  });
+
   it('devuelve null con un efecto desconocido', () => {
     const html = renderToStaticMarkup(
       <InteractiveBackground background={{ ...base, effect: 'telepatia' } as never} />,

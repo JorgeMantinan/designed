@@ -27,6 +27,25 @@ export function Spotlight({ effect, hostRef }: EffectProps) {
   );
 }
 
+/**
+ * Glowing orb that chases the pointer: the layer tracks --spot-x/--spot-y and
+ * the orb eases toward them with a transition (the lag IS the effect).
+ */
+export function CursorFollower({ effect, hostRef }: EffectProps) {
+  const layerRef = usePointerVars(hostRef);
+
+  return (
+    <div
+      ref={layerRef}
+      className={`${s.layer} ${s.cursorFollower}`}
+      data-effect="cursor-follower"
+      style={effectVars(effect)}
+    >
+      <span className={s.followerOrb} aria-hidden="true" />
+    </div>
+  );
+}
+
 /** Slow-drifting radial gradients tinted with the effect color. */
 /** Dot grid revealed in a circle around the pointer. */
 export function Dots({ effect, hostRef }: EffectProps) {

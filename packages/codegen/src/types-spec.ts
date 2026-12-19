@@ -113,6 +113,7 @@ export type BackgroundSpec =
       type: 'interactive';
       effect:
         | 'spotlight'
+        | 'cursor-follower'
         | 'particles'
         | 'dots'
         | 'waves'

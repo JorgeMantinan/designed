@@ -2,7 +2,16 @@ import type { InteractiveBackgroundSpec } from '@designed/schema';
 import type { CSSProperties, RefObject } from 'react';
 import { useCallback, useEffect, useRef } from 'react';
 
-import { Dots, RetroGrid, Ripples, Spotlight, Waves, Blobs, Noise } from './CssEffects';
+import {
+  CursorFollower,
+  Dots,
+  RetroGrid,
+  Ripples,
+  Spotlight,
+  Waves,
+  Blobs,
+  Noise,
+} from './CssEffects';
 import { AuroraCurtains } from './AuroraCurtains';
 import { Bubbles } from './Bubbles';
 import { Confetti } from './Confetti';
@@ -87,6 +96,8 @@ export function InteractiveBackground({ background, hostRef }: InteractiveBackgr
   switch (background.effect) {
     case 'spotlight':
       return <Spotlight {...props} />;
+    case 'cursor-follower':
+      return <CursorFollower {...props} />;
     case 'particles':
       return <Particles {...props} />;
     case 'dots':

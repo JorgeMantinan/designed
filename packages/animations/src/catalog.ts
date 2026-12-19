@@ -165,12 +165,18 @@ export interface BackgroundEffectEntry {
   tracksPointer: boolean;
 }
 
-/** The19 interactive backgrounds offered in the builder. */
+/** The23 interactive backgrounds offered in the builder. */
 export const BACKGROUND_EFFECTS: readonly BackgroundEffectEntry[] = [
   {
     id: 'spotlight',
     name: 'Spotlight',
     description: 'Luz suave que sigue al ratón.',
+    tracksPointer: true,
+  },
+  {
+    id: 'cursor-follower',
+    name: 'Seguidor de cursor',
+    description: 'Un orbe luminoso persigue al puntero con suavidad.',
     tracksPointer: true,
   },
   {

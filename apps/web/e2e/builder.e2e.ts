@@ -722,6 +722,27 @@ test('pie con barra legal editable', async ({ page }) => {
   await expect(legal.getByRole('link', { name: 'Privacidad' })).toBeVisible();
 });
 
+test('fondo interactivo: seguidor de cursor', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Fondo de la primera sección: interactivo con el nuevo efecto.
+  await page.getByRole('button', { name: /^Sección 1$/ }).click();
+  await page.getByRole('combobox', { name: 'Tipo de fondo' }).selectOption('interactive');
+  await page.getByRole('combobox', { name: 'Efecto', exact: true }).selectOption('cursor-follower');
+
+  // La sección marca el efecto y su capa pinta el orbe persiguible.
+  const section = preview(page).locator('section[data-effect="cursor-follower"]');
+  await expect(section).toBeVisible();
+  const layer = section.locator('[data-effect="cursor-follower"]');
+  await expect(layer.locator('[class*="followerOrb"]')).toBeVisible();
+
+  // Al pasar el ratón por la sección, la capa registra la posición puntero.
+  await section.hover();
+  const spotX = await layer.evaluate((el) => el.style.getPropertyValue('--spot-x'));
+  expect(spotX).toMatch(/px$/);
+});
+
 test('i18n de contenido: traducir un título sin perder el original', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();
