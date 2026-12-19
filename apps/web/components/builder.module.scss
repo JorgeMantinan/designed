@@ -602,6 +602,27 @@
   color: var(--color-error, #dc2626);
 }
 
+// ── Marketplace: instalar una plantilla desde un enlace raw ──────────────────
+
+.installRow {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.installRow .input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.installError {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-error, #dc2626);
+}
+
 // ── Campos de imagen con subida de archivo ──────────────────────────────────
 
 .fieldBlock {

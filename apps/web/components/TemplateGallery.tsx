@@ -14,11 +14,14 @@ interface TemplateGalleryProps {
   onBlank: (palette: Palette) => void;
   onResume?: () => void;
   onDiscardSaved?: () => void;
+  /** Instala una plantilla desde un enlace raw; devuelve null o el error. */
+  onInstallUrl: (url: string) => Promise<string | null>;
 }
 
 /**
  * First screen of the builder: templates filtered by preference tags plus a
- * palette strip (all51 palettes), with resume/discard for the local save.
+ * palette strip (all51 palettes), with resume/discard for the local save and
+ * the community marketplace (install a shared design from a raw URL).
  */
 export function TemplateGallery({
   savedDesignName,
@@ -26,9 +29,13 @@ export function TemplateGallery({
   onBlank,
   onResume,
   onDiscardSaved,
+  onInstallUrl,
 }: TemplateGalleryProps) {
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [paletteId, setPaletteId] = useState(PALETTES[0]?.id ?? '');
+  const [installUrl, setInstallUrl] = useState('');
+  const [installing, setInstalling] = useState(false);
+  const [installError, setInstallError] = useState<string | null>(null);
 
   const palette = PALETTES.find((item) => item.id === paletteId) ?? PALETTES[0]!;
   const visibleTemplates = TEMPLATES.filter((template) =>
@@ -39,6 +46,17 @@ export function TemplateGallery({
     setActiveTags((tags) =>
       tags.includes(tag) ? tags.filter((item) => item !== tag) : [...tags, tag],
     );
+  };
+
+  const handleInstall = async (): Promise<void> => {
+    const url = installUrl.trim();
+    if (!url || installing) return;
+    setInstalling(true);
+    setInstallError(null);
+    const error = await onInstallUrl(url);
+    setInstalling(false);
+    if (error) setInstallError(error);
+    // Sin error: el padre carga el diseño y la galería se desmonta.
   };
 
   return (
@@ -177,6 +195,46 @@ export function TemplateGallery({
         {visibleTemplates.length === 0 && (
           <p className={s.galleryHint}>
             Ninguna plantilla cumple todas esas preferencias. Quita algún filtro.
+          </p>
+        )}
+      </section>
+
+      <section className={s.gallerySection}>
+        <h2 className={s.gallerySectionTitle}>Plantillas de la comunidad</h2>
+        <p className={s.galleryHint}>
+          Pega un enlace <strong>raw</strong> de GitHub con un diseño JSON y se instala aquí. Para
+          compartir el tuyo: exporta el JSON, súbelo a un gist y comparte su enlace raw.
+        </p>
+        <form
+          className={s.installRow}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleInstall();
+          }}
+        >
+          <input
+            className={s.input}
+            type="url"
+            inputMode="url"
+            value={installUrl}
+            placeholder="https://raw.githubusercontent.com/…/diseno.json"
+            aria-label="Enlace de la plantilla"
+            onChange={(event) => {
+              setInstallUrl(event.target.value);
+              setInstallError(null);
+            }}
+          />
+          <button
+            type="submit"
+            className={s.primaryButton}
+            disabled={installing || installUrl.trim() === ''}
+          >
+            {installing ? 'Instalando…' : 'Instalar'}
+          </button>
+        </form>
+        {installError && (
+          <p className={s.installError} role="alert">
+            {installError}
           </p>
         )}
       </section>

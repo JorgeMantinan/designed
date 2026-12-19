@@ -212,6 +212,31 @@ export function BuilderApp({ starterId }: { starterId?: string | null } = {}) {
     if (saved) start(saved);
   };
 
+  /**
+   * Marketplace sin backend: instala una plantilla compartida desde un
+   * enlace raw de GitHub (la API la descarga, valida y la devuelve).
+   */
+  const handleInstallUrl = async (url: string): Promise<string | null> => {
+    try {
+      const response = await fetch('/api/install', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url }),
+      });
+      const payload = (await response.json()) as { spec?: unknown; errors?: string[] };
+      if (!response.ok) {
+        return payload.errors?.join('\n') || `HTTP ${response.status}`;
+      }
+      // Re-validación en cliente (defensa en profundidad antes de cargar).
+      const result = parseDesignSpec(payload.spec);
+      if (!result.success) return result.errors.slice(0, 6).join('\n');
+      start(result.data);
+      return null;
+    } catch {
+      return 'No se pudo conectar con el servidor para instalar la plantilla.';
+    }
+  };
+
   const handleGalleryBack = (): void => {
     setEditing(false);
   };
@@ -231,6 +256,7 @@ export function BuilderApp({ starterId }: { starterId?: string | null } = {}) {
       onBlank={handleBlank}
       onResume={saved ? handleResume : undefined}
       onDiscardSaved={saved ? clearSaved : undefined}
+      onInstallUrl={handleInstallUrl}
     />
   );
 }

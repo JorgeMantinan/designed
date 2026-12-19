@@ -783,6 +783,78 @@ test('tercera tanda: antetítulo y tarjeta inclinada', async ({ page }) => {
   await expect(tilt).toContainText('Gira hacia el puntero en 3D');
 });
 
+test('marketplace: instalar plantilla desde un enlace raw', async ({ page }) => {
+  await page.goto('/builder');
+
+  //1. La API rechaza el enlace: el error se muestra sin salir de la galería.
+  await page.route('**/api/install', (route) =>
+    route.fulfill({
+      status: 400,
+      contentType: 'application/json',
+      body: JSON.stringify({ errors: ['Solo se aceptan enlaces raw de GitHub.'] }),
+    }),
+  );
+  await page.getByLabel('Enlace de la plantilla').fill('https://evil.example.com/plantilla.json');
+  await page.getByRole('button', { name: 'Instalar' }).click();
+  await expect(page.locator('[class*="installError"]')).toHaveText(
+    'Solo se aceptan enlaces raw de GitHub.',
+  );
+  await expect(page.getByRole('heading', { name: 'Elige por dónde empezar' })).toBeVisible();
+
+  //2. Enlace válido: la galería se cierra y el editor pinta el diseño instalado.
+  await page.unroute('**/api/install');
+  await page.route('**/api/install', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        spec: {
+          version: 1,
+          meta: { name: 'Comunidad' },
+          theme: {
+            palette: {
+              primary: '#6C5CE7',
+              secondary: '#00CEC9',
+              accent: '#FD79A8',
+              background: '#FFFFFF',
+              surface: '#F5F5F7',
+            },
+          },
+          sections: [
+            {
+              id: 's-instalada',
+              rows: [
+                {
+                  id: 'f-instalada',
+                  columns: [
+                    {
+                      id: 'c-instalada',
+                      components: [
+                        {
+                          type: 'heading',
+                          id: 'h-instalada',
+                          text: 'Instalado desde la comunidad',
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    }),
+  );
+  await page
+    .getByLabel('Enlace de la plantilla')
+    .fill('https://raw.githubusercontent.com/usuario/repo/main/plantilla.json');
+  await page.getByRole('button', { name: 'Instalar' }).click();
+  await expect(
+    preview(page).getByRole('heading', { name: 'Instalado desde la comunidad' }),
+  ).toBeVisible();
+});
+
 test('i18n de contenido: traducir un título sin perder el original', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();
