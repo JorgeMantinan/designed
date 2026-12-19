@@ -9,6 +9,7 @@ import { LogoCloud } from './cards/LogoCloud';
 import { PricingCard } from './cards/PricingCard';
 import { Stat } from './cards/Stat';
 import { TestimonialCard } from './cards/TestimonialCard';
+import { TiltCard } from './cards/TiltCard';
 
 describe('FeatureCard', () => {
   it('renderiza artículo, título y descripción', () => {
@@ -68,6 +69,35 @@ describe('ComparisonTable', () => {
     );
 
     expect(html).toContain('—');
+  });
+});
+
+describe('TiltCard', () => {
+  it('renderiza imagen, título, texto y el enlace estirado', () => {
+    const html = renderToStaticMarkup(
+      <TiltCard
+        image="https://example.com/tilt.jpg"
+        alt="Vista"
+        title="Tarjeta inclinada"
+        text="Gira hacia el puntero en 3D."
+        href="#detalle"
+      />,
+    );
+
+    expect(html).toContain('<article');
+    expect(html).toContain('https://example.com/tilt.jpg');
+    expect(html).toContain('Tarjeta inclinada');
+    expect(html).toContain('aria-label="Tarjeta inclinada"');
+    expect(html).toContain('href="#detalle"');
+    // El giro vive en CSS con variables que solo llena el puntero.
+    expect(html).not.toContain('--tilt-x');
+  });
+
+  it('renderiza sin imagen ni enlace sin explotar', () => {
+    const html = renderToStaticMarkup(<TiltCard title="Solo texto" text="Descripción." />);
+
+    expect(html).toContain('Solo texto');
+    expect(html).not.toContain('<img');
   });
 });
 

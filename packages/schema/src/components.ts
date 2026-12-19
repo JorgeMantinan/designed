@@ -556,6 +556,32 @@ export const comparisonTableSchema = z.object({
   animation: animationSchema.optional(),
 });
 
+/** Card that leans toward the pointer in 3D (perspective + rotate). */
+export const tiltCardSchema = z.object({
+  type: z.literal('tiltCard'),
+  id: idSchema,
+  image: cssUrlSchema.optional(),
+  alt: z.string().max(200).default(''),
+  title: z.string().min(1).max(80),
+  text: z.string().min(1).max(400),
+  href: cssUrlSchema.optional(),
+  /** How far the card leans toward the pointer (0.2-1, scaled to 12°). */
+  intensity: z.number().min(0.2).max(1).default(0.6),
+  animation: animationSchema.optional(),
+});
+
+/** Small uppercase eyebrow label that sits above a heading. */
+export const kickerSchema = z.object({
+  type: z.literal('kicker'),
+  id: idSchema,
+  text: z.string().min(1).max(60),
+  align: alignSchema.default('left'),
+  tone: toneSchema.default('primary'),
+  /** Custom text color; overrides the tone. */
+  color: hexColorSchema.optional(),
+  animation: animationSchema.optional(),
+});
+
 /**
  * Every component that can live inside a column.
  * Keep the MVP set here (★★★ primitives) and extend additively.
@@ -598,6 +624,8 @@ export const componentSchema = z.discriminatedUnion('type', [
   cardCarouselSchema,
   searchBarSchema,
   comparisonTableSchema,
+  tiltCardSchema,
+  kickerSchema,
 ]);
 
 export type ButtonSpec = z.infer<typeof buttonSchema>;
@@ -643,3 +671,5 @@ export type BreadcrumbsSpec = z.infer<typeof breadcrumbsSchema>;
 export type CardCarouselSpec = z.infer<typeof cardCarouselSchema>;
 export type SearchBarSpec = z.infer<typeof searchBarSchema>;
 export type ComparisonTableSpec = z.infer<typeof comparisonTableSchema>;
+export type TiltCardSpec = z.infer<typeof tiltCardSchema>;
+export type KickerSpec = z.infer<typeof kickerSchema>;

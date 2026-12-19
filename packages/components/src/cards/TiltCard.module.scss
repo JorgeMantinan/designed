@@ -1,0 +1,39 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  height: 100%;
+  padding: var(--space-lg);
+  background-color: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  // El giro vive en CSS: --tilt-x/--tilt-y los escribe el componente con el
+  // puntero (sin JS o sin puntero = 0deg = tarjeta plana).
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.15s ease-out;
+}
+
+.image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-h3);
+}
+
+.text {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.stretched {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}

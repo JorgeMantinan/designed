@@ -728,6 +728,25 @@ function componentHtml(component: ComponentSpec, files: Map<string, string>): st
         `<tbody>${rows}</tbody></table></div>`
       );
     }
+
+    case 'tiltCard': {
+      const img = component.image
+        ? `<img class="tilt-image" src="${esc(rewriteSrc(component.image))}"` +
+          ` alt="${esc(component.alt)}" loading="lazy">`
+        : '';
+      const inner =
+        img +
+        `<h3 class="tilt-title">${esc(component.title)}</h3>` +
+        `<p class="tilt-text">${esc(component.text)}</p>`;
+      // Sin JS no hay --tilt-*: la tarjeta sale plana (el giro es de React).
+      if (component.href) {
+        return `<a class="card tilt-card" href="${esc(rewriteHref(component.href, files))}">${inner}</a>`;
+      }
+      return `<article class="card tilt-card">${inner}</article>`;
+    }
+
+    case 'kicker':
+      return `<span class="kicker kicker-${component.tone}">${esc(component.text)}</span>`;
   }
 }
 
@@ -1129,6 +1148,15 @@ p { margin: 0 0 var(--space-sm); }
 .compare-cell { text-align: center; }
 .compare .is-yes { color: var(--color-success); font-weight: 700; }
 .compare .is-no { color: var(--color-text-muted); opacity: 0.7; }
+.tilt-card { position: relative; display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-lg); background: var(--color-surface); border: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 0.15s ease-out; }
+.tilt-image { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); }
+.tilt-title { margin: 0; font-family: var(--font-heading); }
+.tilt-text { margin: 0; color: var(--color-text-muted); }
+.kicker { display: block; font-family: var(--font-heading); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.kicker-default { color: var(--color-text); }
+.kicker-primary { color: var(--color-primary-text); }
+.kicker-muted { color: var(--color-text-muted); }
+.kicker-inverse { color: var(--color-on-primary); }
 .testimonial blockquote { margin: 0; font-style: italic; }
 .testimonial figcaption {
   display: flex; gap: 0.5rem; align-items: center;

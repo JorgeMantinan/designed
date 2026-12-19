@@ -11,6 +11,7 @@ import { Divider } from './primitives/Divider';
 import { Heading, typewriterSlice } from './primitives/Heading';
 import { Icon } from './icons';
 import { Image } from './primitives/Image';
+import { Kicker } from './primitives/Kicker';
 import { Spacer } from './primitives/Spacer';
 import { DesignLangProvider } from './lang';
 import { Header } from './header/Header';
@@ -130,6 +131,23 @@ describe('BodyText', () => {
     const html = renderToStaticMarkup(<BodyText text="Párrafo" maxWidthPx={520} />);
 
     expect(html).toContain('max-width:520px');
+  });
+});
+
+describe('Kicker', () => {
+  it('renderiza el antetítulo con tono y alineación', () => {
+    const html = renderToStaticMarkup(<Kicker text="Novedades" align="center" />);
+
+    expect(html).toContain('>Novedades<');
+    expect(html).toContain('primary');
+    expect(html).toContain('center');
+  });
+
+  it('respeta el color personalizado por encima del tono', () => {
+    const html = renderToStaticMarkup(<Kicker text="Aviso" tone="muted" color="#FF0000" />);
+
+    expect(html).toContain('color:#FF0000');
+    expect(html).toContain('muted');
   });
 });
 

@@ -759,6 +759,30 @@ test('comparativa de planes desde el catálogo de secciones', async ({ page }) =
   await expect(table.getByRole('rowheader', { name: 'Exportación sin marca' })).toBeVisible();
 });
 
+test('tercera tanda: antetítulo y tarjeta inclinada', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  await page.getByRole('button', { name: /^Sección 1$/ }).click();
+
+  // Cada clic cambia el panel a la ficha del componente: se vuelve a
+  // seleccionar la columna entre clics (mismo patrón que la primera tanda).
+  for (const label of ['+ Antetítulo', '+ Tarjeta inclinada']) {
+    await page
+      .getByRole('button', { name: /^Columna · \d+\/12$/ })
+      .first()
+      .click();
+    await page.getByRole('button', { name: label }).click();
+  }
+
+  // Se renderizan en la preview con su contenido por defecto.
+  const kicker = preview(page).locator('[class*="Kicker-module"]');
+  await expect(kicker).toHaveText('Novedades');
+  const tilt = preview(page).locator('article[class*="TiltCard-module"]');
+  await expect(tilt).toContainText('Tarjeta inclinada');
+  await expect(tilt).toContainText('Gira hacia el puntero en 3D');
+});
+
 test('i18n de contenido: traducir un título sin perder el original', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();

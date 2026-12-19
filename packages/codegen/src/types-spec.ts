@@ -455,6 +455,26 @@ export type ComponentSpec =
       plans: { name: string; price?: string; highlight?: boolean }[];
       features: { label: string; values: string[] }[];
       animation?: AnimationInput;
+    }
+  | {
+      type: 'tiltCard';
+      id: string;
+      image?: string;
+      alt?: string;
+      title: string;
+      text: string;
+      href?: string;
+      intensity?: number;
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'kicker';
+      id: string;
+      text: string;
+      align?: 'left' | 'center' | 'right';
+      tone?: 'default' | 'primary' | 'muted' | 'inverse';
+      color?: string;
+      animation?: AnimationInput;
     };
 
 export interface RowSpec {

@@ -86,6 +86,8 @@ export { Breadcrumbs } from './primitives/Breadcrumbs';
 export type { BreadcrumbsProps, BreadcrumbItem } from './primitives/Breadcrumbs';
 export { SearchBar } from './primitives/SearchBar';
 export type { SearchBarProps } from './primitives/SearchBar';
+export { Kicker } from './primitives/Kicker';
+export type { KickerProps } from './primitives/Kicker';
 
 export { FeatureCard } from './cards/FeatureCard';
 export type { FeatureCardProps } from './cards/FeatureCard';
@@ -123,6 +125,8 @@ export type {
   ComparisonPlan,
   ComparisonFeature,
 } from './cards/ComparisonTable';
+export { TiltCard } from './cards/TiltCard';
+export type { TiltCardProps } from './cards/TiltCard';
 
 export { Carousel } from './carousel/Carousel';
 export type { CarouselProps, CarouselSlideData } from './carousel/Carousel';

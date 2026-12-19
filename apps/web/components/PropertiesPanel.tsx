@@ -111,6 +111,8 @@ const COMPONENT_TYPE_LABELS: Record<string, string> = {
   cardCarousel: 'Carrusel de tarjetas',
   searchBar: 'Buscador',
   comparisonTable: 'Comparativa de planes',
+  tiltCard: 'Tarjeta inclinada',
+  kicker: 'Antetítulo',
 };
 
 const ANIMATABLE_TYPES = new Set(

@@ -213,6 +213,29 @@ describe('plainFiles (export HTML plano)', () => {
     expect(contentOf(files, 'styles.css')).toContain('.compare');
   });
 
+  it('emite la tarjeta inclinada y el antetítulo', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        const sections = input.sections as Array<{
+          rows: Array<{ columns: Array<{ components: unknown[] }> }>;
+        }>;
+        const components = sections[0]?.rows[0]?.columns[0]?.components;
+        components?.push(
+          { type: 'tiltCard', id: 'c-tilt', title: 'Tarjeta inclinada', text: 'Gira en 3D.' },
+          { type: 'kicker', id: 'c-kicker', text: 'Novedades' },
+        );
+      }),
+    );
+
+    const html = contentOf(files, 'index.html');
+    expect(html).toContain('class="card tilt-card"');
+    expect(html).toContain('Tarjeta inclinada');
+    expect(html).toContain('<span class="kicker kicker-primary">Novedades</span>');
+    const css = contentOf(files, 'styles.css');
+    expect(css).toContain('.tilt-card');
+    expect(css).toContain('.kicker-primary');
+  });
+
   it('el 404 enlaza de vuelta a la portada', () => {
     const files = plainFiles(buildSpec());
     const html = contentOf(files, '404.html');

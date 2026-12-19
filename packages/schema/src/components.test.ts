@@ -132,11 +132,19 @@ const validSamples = [
       { label: 'Soporte', values: ['✓', '✓'] },
     ],
   },
+  {
+    type: 'tiltCard',
+    id: 'c-inclinada',
+    image: 'https://example.com/tilt.jpg',
+    title: 'Tarjeta inclinada',
+    text: 'Gira hacia el puntero en 3D.',
+  },
+  { type: 'kicker', id: 'c-antetitulo', text: 'Novedades' },
 ] as const;
 
 describe('componentSchema', () => {
   it('tiene un sample válido por cada tipo del catálogo', () => {
-    expect(validSamples).toHaveLength(37);
+    expect(validSamples).toHaveLength(39);
   });
 
   it.each(validSamples)('acepta el componente $type', (sample) => {

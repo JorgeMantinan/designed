@@ -999,6 +999,46 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
       ],
     },
   ],
+  tiltCard: [
+    { key: 'image', kind: 'text', label: 'URL de la imagen (opcional)', upload: true },
+    { key: 'alt', kind: 'text', label: 'Texto alternativo' },
+    { key: 'title', kind: 'text', label: 'Título' },
+    { key: 'text', kind: 'textarea', label: 'Texto', rows: 3 },
+    { key: 'href', kind: 'text', label: 'Enlace (opcional)' },
+    {
+      key: 'intensity',
+      kind: 'number',
+      label: 'Intensidad del giro (0.2-1)',
+      min: 0.2,
+      max: 1,
+      step: 0.1,
+    },
+  ],
+  kicker: [
+    { key: 'text', kind: 'text', label: 'Texto', placeholder: 'Novedades' },
+    {
+      key: 'align',
+      kind: 'select',
+      label: 'Alineación',
+      options: [
+        { value: 'left', label: 'Izquierda' },
+        { value: 'center', label: 'Centro' },
+        { value: 'right', label: 'Derecha' },
+      ],
+    },
+    {
+      key: 'tone',
+      kind: 'select',
+      label: 'Tono',
+      options: [
+        { value: 'primary', label: 'Primario' },
+        { value: 'default', label: 'Normal' },
+        { value: 'muted', label: 'Atenuado' },
+        { value: 'inverse', label: 'Inverso (sobre fondo oscuro)' },
+      ],
+    },
+    { key: 'color', kind: 'text', label: 'Color personalizado (opcional)' },
+  ],
 };
 
 // ── Path utilities (supports `a.b` and `a[0].b`) ─────────────────────────────
@@ -1168,6 +1208,13 @@ export function createDefaultComponent(type: ComponentType): ComponentSpec {
         { label: 'Exportación sin marca', values: ['✗', '✓'] },
       ],
     },
+    tiltCard: {
+      image: 'https://placehold.co/800x450',
+      alt: 'Imagen de la tarjeta',
+      title: 'Tarjeta inclinada',
+      text: 'Gira hacia el puntero en 3D al pasar el ratón.',
+    },
+    kicker: { text: 'Novedades' },
   };
 
   return { ...base, ...presets[type] } as unknown as ComponentSpec;

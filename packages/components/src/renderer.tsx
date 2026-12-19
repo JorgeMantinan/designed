@@ -16,6 +16,7 @@ import { ProductCard } from './cards/ProductCard';
 import { Stat } from './cards/Stat';
 import { TeamMemberCard } from './cards/TeamMemberCard';
 import { TestimonialCard } from './cards/TestimonialCard';
+import { TiltCard } from './cards/TiltCard';
 import { Carousel } from './carousel/Carousel';
 import { Avatar } from './primitives/Avatar';
 import { Badge } from './primitives/Badge';
@@ -29,6 +30,7 @@ import { Divider } from './primitives/Divider';
 import { Figure } from './primitives/Figure';
 import { Heading } from './primitives/Heading';
 import { Image } from './primitives/Image';
+import { Kicker } from './primitives/Kicker';
 import { Marquee } from './primitives/Marquee';
 import { ProgressBar } from './primitives/ProgressBar';
 import { Rating } from './primitives/Rating';
@@ -120,6 +122,10 @@ export function SpecRenderer({ spec }: SpecRendererProps) {
       return <SearchBar {...spec} />;
     case 'comparisonTable':
       return <ComparisonTable {...spec} />;
+    case 'tiltCard':
+      return <TiltCard {...spec} />;
+    case 'kicker':
+      return <Kicker {...spec} />;
     default:
       return null;
   }
