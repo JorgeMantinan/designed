@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { parseDesignSpec } from '@designed/schema';
 
 import { deleteDesign, getDesign, updateDesign } from '../../../../lib/github';
-import { clientIp, rateLimit } from '../../../../lib/rate-limit';
+import { clientIp, rateLimitShared } from '../../../../lib/rate-limit';
 import { sessionFromCookie } from '../../../../lib/session';
 
 export const runtime = 'nodejs';
@@ -20,7 +20,7 @@ async function session(): Promise<Awaited<ReturnType<typeof sessionFromCookie>>>
 }
 
 async function check(request: Request, id: string): Promise<Response | null> {
-  if (!rateLimit(`designs:${clientIp(request)}`, RATE)) {
+  if (!(await rateLimitShared(`designs:${clientIp(request)}`, RATE))) {
     return Response.json({ errors: ['Demasiadas peticiones.'] }, { status: 429 });
   }
   // La sesión ANTES que el id: sin cookie ni se llega a evaluar la URL.

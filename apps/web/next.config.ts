@@ -7,16 +7,20 @@ const isHttps = siteUrl.startsWith('https://');
 /**
  * Security headers (OWASP): CSP, clickjacking, sniffing, referrer and
  * permissions. Notes:
- * - `script-src 'unsafe-inline'` is required because Next embeds the RSC
- *   flight payload as inline scripts; the upgrade path is a nonce + middleware.
- * - `unsafe-eval` only in dev (bundlers/HMR), never in production.
+ * - La CSP se reparte en DOS capas:
+ *   1. Este archivo emite la CSP "estática" compatible con HTML
+ *      pre-renderizado (landing, sitemap, /builder/preview): sus scripts
+ *      inline del payload RSC exigen `'unsafe-inline'` porque una página
+ *      estática no puede llevar nonce.
+ *   2. `proxy.ts` emite la CSP **con nonce** para `/builder` (dinámica):
+ *      ahí `script-src` es `'nonce-…' 'strict-dynamic'` sin atajos.
+ *      El matcher `/(?!builder)` de este archivo evita doble cabecera.
+ * - `unsafe-eval` solo en dev (bundlers/HMR), nunca en producción.
  * - HSTS is only emitted for https deployments (never for localhost).
  */
-function securityHeaders(options?: {
-  allowSelfFrame?: boolean;
-}): Array<{ key: string; value: string }> {
+function staticCsp(options?: { allowSelfFrame?: boolean }): string {
   const allowSelfFrame = options?.allowSelfFrame === true;
-  const csp = [
+  return [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${isProduction ? '' : " 'unsafe-eval'"}`,
     "style-src 'self' 'unsafe-inline'",
@@ -32,11 +36,13 @@ function securityHeaders(options?: {
     allowSelfFrame ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
     ...(isHttps ? ['upgrade-insecure-requests'] : []),
   ].join('; ');
+}
 
+/** Cabeceras base (sin CSP) para TODAS las rutas. */
+function securityHeaders(): Array<{ key: string; value: string }> {
   const headers: Array<{ key: string; value: string }> = [
-    { key: 'Content-Security-Policy', value: csp },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
-    { key: 'X-Frame-Options', value: allowSelfFrame ? 'SAMEORIGIN' : 'DENY' },
+    { key: 'X-Frame-Options', value: 'DENY' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     {
       key: 'Permissions-Policy',
@@ -76,10 +82,23 @@ const nextConfig: NextConfig = {
   ],
   async headers() {
     return [
+      // Base para todo el sitio (sin CSP: /builder la recibe del proxy).
       { source: '/(.*)', headers: securityHeaders() },
-      // Excepción (la última regla gana): la preview del builder se carga
-      // en un iframe del mismo origen. Solo frame-ancestors 'self' aquí.
-      { source: '/builder/preview', headers: securityHeaders({ allowSelfFrame: true }) },
+      // CSP estática en todo lo que NO es el editor (las reglas se
+      // acumulan por cabecera y la última gana para la misma clave).
+      {
+        source: '/((?!builder).*)',
+        headers: [{ key: 'Content-Security-Policy', value: staticCsp() }],
+      },
+      // Excepción: la preview del builder se carga en un iframe del mismo
+      // origen. Su HTML es estático → CSP estática con frame-ancestors self.
+      {
+        source: '/builder/preview',
+        headers: [
+          { key: 'Content-Security-Policy', value: staticCsp({ allowSelfFrame: true }) },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        ],
+      },
     ];
   },
 };

@@ -15,14 +15,19 @@ export interface RateLimitOptions {
 const hits = new Map<string, number[]>();
 
 /**
- * Extracts the client IP, preferring the proxy chain set by the platform.
+ * Extracts the client IP, trusting only the reverse proxy in front.
  *
- * With a trusted proxy that APPENDS the peer it got the connection from, the
- * LAST hop of `X-Forwarded-For` is the real client; the FIRST one is
- * client-controlled (an attacker could spoof it to bypass per-IP rate limits
- * or to exhaust another user's quota).
+ * 1. `x-real-ip` lo fija el proxy inverso de confianza (Vercel lo escribe
+ *    con el IP real): cabecera de un solo salto, sin cadena que manipular.
+ * 2. Si no existe, la ÚLTIMA IP de `X-Forwarded-For` — el hop que añadió
+ *    nuestro proxy más cercano. La primera la controla el cliente (un
+ *    atacante podría prependarla para esquivar el rate limit por IP o
+ *    agotar la cuota de otro usuario).
  */
 export function clientIp(request: Request): string {
+  const realIp = request.headers.get('x-real-ip');
+  if (realIp) return realIp;
+
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
     const hops = forwarded
@@ -32,8 +37,6 @@ export function clientIp(request: Request): string {
     const last = hops[hops.length - 1];
     if (last) return last;
   }
-  const realIp = request.headers.get('x-real-ip');
-  if (realIp) return realIp;
   return 'local';
 }
 
@@ -66,4 +69,44 @@ export function rateLimit(key: string, options: RateLimitOptions, now = Date.now
 /** Test hook: clears all counters. */
 export function resetRateLimits(): void {
   hits.clear();
+}
+
+/**
+ * Rate limit compartido para despliegues con varias réplicas.
+ *
+ * - Sin Redis configurado → contador local (el MVP, un solo proceso).
+ * - Con Upstash Redis (o Vercel KV: protocolo REST compatible) → `INCR` +
+ *   `EXPIRE` por ventana en el almacén compartido: todas las instancias ven
+ *   el mismo contador y una ráfaga no se multiplica por réplica.
+ * - Si Redis falla o tarda más de 1,5 s → se cae al contador local:
+ *   disponibilidad primero (nunca se bloquea el servicio por un Redis caído).
+ */
+export async function rateLimitShared(
+  key: string,
+  options: RateLimitOptions,
+  now = Date.now(),
+): Promise<boolean> {
+  const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_TOKEN;
+  if (!url || !token) return rateLimit(key, options, now);
+
+  const seconds = Math.max(1, Math.ceil(options.windowMs / 1_000));
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify([
+        ['INCR', key],
+        ['EXPIRE', key, seconds],
+      ]),
+      signal: AbortSignal.timeout(1_500),
+    });
+    if (!response.ok) throw new Error(`redis HTTP ${response.status}`);
+    const data = (await response.json()) as Array<{ result?: unknown }>;
+    const count = Number(data[0]?.result);
+    if (!Number.isFinite(count)) throw new Error('redis: resultado no numérico');
+    return count <= options.max;
+  } catch {
+    return rateLimit(key, options, now);
+  }
 }

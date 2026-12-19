@@ -1,6 +1,6 @@
 import { parseDesignSpec } from '@designed/schema';
 
-import { clientIp, rateLimit } from '../../../lib/rate-limit';
+import { clientIp, rateLimitShared } from '../../../lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -57,7 +57,7 @@ async function readCapped(response: Response): Promise<string | null> {
 
 export async function POST(request: Request): Promise<Response> {
   const ip = clientIp(request);
-  if (!rateLimit(`install:${ip}`, RATE)) {
+  if (!(await rateLimitShared(`install:${ip}`, RATE))) {
     return Response.json(
       { errors: ['Demasiadas instalaciones. Espera un minuto e inténtalo de nuevo.'] },
       { status: 429, headers: { 'Retry-After': '60' } },

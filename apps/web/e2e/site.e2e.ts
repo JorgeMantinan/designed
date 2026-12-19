@@ -79,6 +79,14 @@ test('seguridad: cabeceras HTTP duras y sin framework expuesto', async ({ reques
   expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
   expect(headers['permissions-policy']).toContain('camera=()');
   expect(headers['x-powered-by']).toBeUndefined();
+
+  // El editor (/builder) lleva la CSP CON NONCE del proxy: scripts con
+  // nonce + strict-dynamic (sin 'unsafe-inline' en script-src).
+  const builder = await request.get('/builder');
+  const builderCsp = builder.headers()['content-security-policy'] ?? '';
+  expect(builderCsp).toContain('strict-dynamic');
+  expect(builderCsp).toMatch(/'nonce-[A-Za-z0-9+/=]+'/);
+  expect(builderCsp).toContain("frame-ancestors 'none'");
 });
 
 test('export: valida tamaño y devuelve errores estructurados', async ({ request }) => {

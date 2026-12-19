@@ -8,7 +8,7 @@ import type { DesignSpec } from '@designed/schema';
 import { ZipArchive } from 'archiver';
 import { PassThrough, Readable } from 'node:stream';
 
-import { clientIp, rateLimit } from '../../../lib/rate-limit';
+import { clientIp, rateLimitShared } from '../../../lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -89,7 +89,7 @@ async function collectUploads(
 
 export async function POST(request: Request): Promise<Response> {
   const ip = clientIp(request);
-  if (!rateLimit(`export:${ip}`, RATE)) {
+  if (!(await rateLimitShared(`export:${ip}`, RATE))) {
     return Response.json(
       { errors: ['Demasiadas exportaciones. Espera un minuto e inténtalo de nuevo.'] },
       { status: 429, headers: { 'Retry-After': '60' } },

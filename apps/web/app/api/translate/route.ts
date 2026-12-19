@@ -1,4 +1,4 @@
-import { clientIp, rateLimit } from '../../../lib/rate-limit';
+import { clientIp, rateLimitShared } from '../../../lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -91,7 +91,7 @@ function extractJson(content: string): Record<string, string> | null {
 
 export async function POST(request: Request): Promise<Response> {
   const ip = clientIp(request);
-  if (!rateLimit(`translate:${ip}`, RATE)) {
+  if (!(await rateLimitShared(`translate:${ip}`, RATE))) {
     return Response.json(
       { errors: ['Demasiadas traducciones. Espera un minuto e inténtalo de nuevo.'] },
       { status: 429, headers: { 'Retry-After': '60' } },

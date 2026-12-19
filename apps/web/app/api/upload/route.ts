@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { clientIp, rateLimit } from '../../../lib/rate-limit';
+import { clientIp, rateLimitShared } from '../../../lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -38,7 +38,7 @@ const UPLOAD_TYPES: Record<string, { ext: string; magic: (bytes: Uint8Array) => 
 
 export async function POST(request: Request): Promise<Response> {
   const ip = clientIp(request);
-  if (!rateLimit(`upload:${ip}`, RATE)) {
+  if (!(await rateLimitShared(`upload:${ip}`, RATE))) {
     return Response.json(
       { errors: ['Demasiadas subidas. Espera un minuto e inténtalo de nuevo.'] },
       { status: 429, headers: { 'Retry-After': '60' } },

@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { parseDesignSpec } from '@designed/schema';
 
 import { createDesign, listDesigns } from '../../../lib/github';
-import { clientIp, rateLimit } from '../../../lib/rate-limit';
+import { clientIp, rateLimitShared } from '../../../lib/rate-limit';
 import { sessionFromCookie } from '../../../lib/session';
 
 export const runtime = 'nodejs';
@@ -15,7 +15,7 @@ const RATE = { windowMs: 60_000, max: 100 };
 /** GET → lista de diseños del usuario (gists `[designed]`). */
 export async function GET(request: Request): Promise<Response> {
   const ip = clientIp(request);
-  if (!rateLimit(`designs:${ip}`, RATE)) {
+  if (!(await rateLimitShared(`designs:${ip}`, RATE))) {
     return Response.json({ errors: ['Demasiadas peticiones.'] }, { status: 429 });
   }
 
@@ -32,7 +32,7 @@ export async function GET(request: Request): Promise<Response> {
 /** POST → crea un gist nuevo con el diseño y devuelve su id. */
 export async function POST(request: Request): Promise<Response> {
   const ip = clientIp(request);
-  if (!rateLimit(`designs:${ip}`, RATE)) {
+  if (!(await rateLimitShared(`designs:${ip}`, RATE))) {
     return Response.json({ errors: ['Demasiadas peticiones.'] }, { status: 429 });
   }
 
