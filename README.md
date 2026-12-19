@@ -115,14 +115,15 @@ el resto del builder sigue funcionando100% local.
 
 Copia `.env.example` a `.env` en `apps/web/`:
 
-| Variable                   | Descripción                                                                             |
-| -------------------------- | --------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`     | URL canónica del sitio (sitemap, robots, JSON-LD, OpenGraph); `localhost:3000` en local |
-| `GITHUB_CLIENT_ID`         | Client ID del OAuth App de GitHub (opcional; para guardar diseños en gists)             |
-| `GITHUB_CLIENT_SECRET`     | Client secret correspondiente (opcional)                                                |
-| `SESSION_SECRET`           | Cifra la cookie de sesión (JWE); ≥32 caracteres aleatorios                              |
-| `UPSTASH_REDIS_REST_URL`   | URL REST de Upstash Redis (opcional; rate limit compartido entre instancias)            |
-| `UPSTASH_REDIS_REST_TOKEN` | Token REST correspondiente (opcional; también acepta `KV_REST_URL`/`KV_REST_TOKEN`)     |
+| Variable                   | Descripción                                                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`     | URL canónica del sitio (sitemap, robots, JSON-LD, OpenGraph); `localhost:3000` en local                               |
+| `GITHUB_CLIENT_ID`         | Client ID del OAuth App de GitHub (opcional; para guardar diseños en gists)                                           |
+| `GITHUB_CLIENT_SECRET`     | Client secret correspondiente (opcional)                                                                              |
+| `SESSION_SECRET`           | Cifra la cookie de sesión (JWE); ≥32 caracteres aleatorios                                                            |
+| `UPSTASH_REDIS_REST_URL`   | URL REST de Upstash Redis (opcional; rate limit compartido entre instancias)                                          |
+| `UPSTASH_REDIS_REST_TOKEN` | Token REST correspondiente (opcional; también acepta `KV_REST_URL`/`KV_REST_TOKEN`)                                   |
+| `BLOB_READ_WRITE_TOKEN`    | Token de Vercel Blob para las subidas de imágenes (Vercel lo inyecta solo; sin él, en local se usa `public/uploads/`) |
 
 ## 🔌 API
 
@@ -132,7 +133,7 @@ Rutas en `apps/web/app/api/` (todas bajo `runtime = 'nodejs'`):
 - **`POST /api/install`** — instala una plantilla compartida: descarga el JSON de un enlace raw de GitHub (lista blanca de hosts, tope de 512 KB) y lo valida antes de devolverlo.
 - **`GET /api/designs`** · **`GET/PUT/DELETE /api/designs/[id]`** — CRUD de diseños guardados (gists de GitHub).
 - **`POST /api/auth/login`** · **`GET /api/auth/callback`** · **`POST /api/auth/logout`** · **`GET /api/auth/status`** — sesión OAuth de GitHub (cookie httpOnly cifrada).
-- **`POST /api/upload`** — subida de imágenes para los campos de imagen del builder (rate limit, MIME con firma mágica, 5 MB máx.).
+- **`POST /api/upload`** — subida de imágenes para los campos de imagen del builder (rate limit, MIME con firma mágica, 5 MB máx.): a **Vercel Blob** cuando hay token (URL estable, gratis en Hobby) o a `public/uploads/` en local.
 - **`POST /api/translate`** — traducción de textos del builder (opcional, con `TRANSLATE_API_KEY` en servidor; responde 503 si no está configurada).
 
 ## 🛣 Roadmap
