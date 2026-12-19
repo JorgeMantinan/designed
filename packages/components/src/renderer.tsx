@@ -2,6 +2,7 @@ import type { ComponentSpec } from '@designed/schema';
 
 import { BlogPostCard } from './cards/BlogPostCard';
 import { CardCarousel } from './cards/CardCarousel';
+import { ComparisonTable } from './cards/ComparisonTable';
 import { FeatureCard } from './cards/FeatureCard';
 import { FeatureList } from './cards/FeatureList';
 import { FaqList } from './cards/FaqList';
@@ -117,6 +118,8 @@ export function SpecRenderer({ spec }: SpecRendererProps) {
       return <CardCarousel {...spec} renderChild={(child) => <SpecRenderer spec={child} />} />;
     case 'searchBar':
       return <SearchBar {...spec} />;
+    case 'comparisonTable':
+      return <ComparisonTable {...spec} />;
     default:
       return null;
   }

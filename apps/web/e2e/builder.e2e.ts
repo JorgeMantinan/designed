@@ -743,6 +743,22 @@ test('fondo interactivo: seguidor de cursor', async ({ page }) => {
   expect(spotX).toMatch(/px$/);
 });
 
+test('comparativa de planes desde el catálogo de secciones', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  await page.getByRole('button', { name: /Añadir sección/ }).click();
+  await page.getByRole('button', { name: /Comparativa de planes/ }).click();
+
+  // La preview pinta la tabla con los planes y las celdas ✓/✗.
+  const table = preview(page).locator('table').last();
+  await expect(table).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: /Pro/ })).toBeVisible();
+  await expect(table.getByRole('cell', { name: 'Ilimitados', exact: true }).first()).toBeVisible();
+  await expect(table.getByRole('cell', { name: '✓', exact: true }).first()).toBeVisible();
+  await expect(table.getByRole('rowheader', { name: 'Exportación sin marca' })).toBeVisible();
+});
+
 test('i18n de contenido: traducir un título sin perder el original', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();

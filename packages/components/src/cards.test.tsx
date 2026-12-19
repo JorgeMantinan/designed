@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { ComparisonTable } from './cards/ComparisonTable';
 import { FaqList } from './cards/FaqList';
 import { FeatureCard } from './cards/FeatureCard';
 import { FeatureList } from './cards/FeatureList';
@@ -25,6 +26,48 @@ describe('FeatureCard', () => {
 
     expect(html).toContain('href="#servicios"');
     expect(html).toContain('aria-label="Ver más"');
+  });
+});
+
+describe('ComparisonTable', () => {
+  const plans = [
+    { name: 'Básico', price: '0 €' },
+    { name: 'Pro', price: '19 €/mes', highlight: true },
+  ];
+  const features = [
+    { label: 'Proyectos', values: ['1', 'Ilimitados'] },
+    { label: 'Exportación', values: ['✗', '✓'] },
+  ];
+
+  it('renderiza una tabla con los planes en las columnas', () => {
+    const html = renderToStaticMarkup(<ComparisonTable plans={plans} features={features} />);
+
+    expect(html).toContain('<table');
+    expect(html).toContain('Comparativa de planes');
+    expect(html).toContain('scope="col"');
+    expect(html).toContain('scope="row"');
+    expect(html).toContain('Proyectos');
+    expect(html).toContain('Ilimitados');
+  });
+
+  it('marca el plan destacado y el tono de las celdas ✓/✗', () => {
+    const html = renderToStaticMarkup(<ComparisonTable plans={plans} features={features} />);
+
+    expect(html).toContain('headHighlight');
+    expect(html).toContain('cellHighlight');
+    expect(html).toContain('yes');
+    expect(html).toContain('no');
+  });
+
+  it('rellena con un guion las celdas que faltan', () => {
+    const html = renderToStaticMarkup(
+      <ComparisonTable
+        plans={[{ name: 'A' }, { name: 'B' }]}
+        features={[{ label: 'Fila', values: ['✓'] }]}
+      />,
+    );
+
+    expect(html).toContain('—');
   });
 });
 

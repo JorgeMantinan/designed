@@ -128,9 +128,9 @@ describe('setPath / getPath', () => {
 });
 
 describe('createDefaultComponent', () => {
-  it('crea instancias válidas para los 36 tipos', () => {
+  it('crea instancias válidas para los 37 tipos', () => {
     const types = Object.keys(COMPONENT_FIELDS);
-    expect(types).toHaveLength(36);
+    expect(types).toHaveLength(37);
 
     for (const type of types) {
       const component = createDefaultComponent(

@@ -110,6 +110,7 @@ const COMPONENT_TYPE_LABELS: Record<string, string> = {
   breadcrumbs: 'Miga de pan',
   cardCarousel: 'Carrusel de tarjetas',
   searchBar: 'Buscador',
+  comparisonTable: 'Comparativa de planes',
 };
 
 const ANIMATABLE_TYPES = new Set(

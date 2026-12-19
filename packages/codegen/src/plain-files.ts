@@ -696,6 +696,38 @@ function componentHtml(component: ComponentSpec, files: Map<string, string>): st
         `<button class="dsg-search-button" type="submit">${esc(component.buttonText)}</button>` +
         `</span></form>`
       );
+
+    case 'comparisonTable': {
+      const headCells = component.plans
+        .map(
+          (plan) =>
+            `<th scope="col" class="compare-plan${plan.highlight ? ' is-highlight' : ''}">` +
+            `<span class="compare-plan-name">${esc(plan.name)}</span>` +
+            (plan.price ? `<span class="compare-plan-price">${esc(plan.price)}</span>` : '') +
+            `</th>`,
+        )
+        .join('');
+      const rows = component.features
+        .map((feature) => {
+          const cells = component.plans
+            .map((plan, index) => {
+              const value = feature.values[index] ?? '—';
+              const tone = value === '✓' ? ' is-yes' : value === '✗' ? ' is-no' : '';
+              const highlight = plan.highlight ? ' is-highlight' : '';
+              return `<td class="compare-cell${highlight}${tone}">${esc(value)}</td>`;
+            })
+            .join('');
+          return `<tr><th scope="row" class="compare-feature">${esc(feature.label)}</th>${cells}</tr>`;
+        })
+        .join('');
+      return (
+        `<div class="compare-scroll"><table class="compare">` +
+        `<caption class="sr-only">Comparativa de planes</caption>` +
+        `<thead><tr><th scope="col" class="compare-feature">` +
+        `<span class="sr-only">Función</span></th>${headCells}</tr></thead>` +
+        `<tbody>${rows}</tbody></table></div>`
+      );
+    }
   }
 }
 
@@ -1084,6 +1116,19 @@ p { margin: 0 0 var(--space-sm); }
   display: flex; flex-direction: column; gap: 0.4rem; color: var(--color-text-muted);
 }
 .pricing-features li::before { content: "✓ "; color: var(--color-success); }
+.compare-scroll { overflow-x: auto; }
+.compare { width: 100%; min-width: 34rem; border-collapse: collapse; }
+.compare th, .compare td { padding: 0.7rem var(--space-md); border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent); }
+.compare thead th { vertical-align: bottom; text-align: center; border-bottom: 2px solid color-mix(in srgb, var(--color-text) 12%, transparent); }
+.compare thead th.compare-feature { text-align: left; }
+.compare-plan-name { display: block; font-family: var(--font-heading); font-weight: var(--weight-heading); }
+.compare-plan-price { display: block; font-size: var(--text-small); color: var(--color-text-muted); }
+.compare .is-highlight { background: color-mix(in srgb, var(--color-primary) 8%, transparent); }
+.compare thead .is-highlight { border-bottom-color: var(--color-primary); }
+.compare-feature { text-align: left; font-weight: 500; }
+.compare-cell { text-align: center; }
+.compare .is-yes { color: var(--color-success); font-weight: 700; }
+.compare .is-no { color: var(--color-text-muted); opacity: 0.7; }
 .testimonial blockquote { margin: 0; font-style: italic; }
 .testimonial figcaption {
   display: flex; gap: 0.5rem; align-items: center;

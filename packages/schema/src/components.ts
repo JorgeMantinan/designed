@@ -526,6 +526,37 @@ export const searchBarSchema = z.object({
 });
 
 /**
+ * Plan comparison table: feature rows × plan columns. Cells are free text
+ * ('✓', '✗', '2 GB'…) so any model works; `values` align with `plans` by
+ * position (the renderer pads missing cells with '—').
+ */
+export const comparisonTableSchema = z.object({
+  type: z.literal('comparisonTable'),
+  id: idSchema,
+  plans: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(30),
+        price: z.string().max(20).optional(),
+        highlight: z.boolean().default(false),
+      }),
+    )
+    .min(2)
+    .max(4),
+  features: z
+    .array(
+      z.object({
+        label: z.string().min(1).max(60),
+        /** One value per plan, in the same order as `plans`. */
+        values: z.array(z.string().max(20)).min(1).max(4),
+      }),
+    )
+    .min(1)
+    .max(12),
+  animation: animationSchema.optional(),
+});
+
+/**
  * Every component that can live inside a column.
  * Keep the MVP set here (★★★ primitives) and extend additively.
  */
@@ -566,6 +597,7 @@ export const componentSchema = z.discriminatedUnion('type', [
   breadcrumbsSchema,
   cardCarouselSchema,
   searchBarSchema,
+  comparisonTableSchema,
 ]);
 
 export type ButtonSpec = z.infer<typeof buttonSchema>;
@@ -610,3 +642,4 @@ export type HoverRevealCardSpec = z.infer<typeof hoverRevealCardSchema>;
 export type BreadcrumbsSpec = z.infer<typeof breadcrumbsSchema>;
 export type CardCarouselSpec = z.infer<typeof cardCarouselSchema>;
 export type SearchBarSpec = z.infer<typeof searchBarSchema>;
+export type ComparisonTableSpec = z.infer<typeof comparisonTableSchema>;

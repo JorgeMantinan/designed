@@ -1676,6 +1676,53 @@ export const SECTION_PRESETS: readonly SectionPreset[] = [
       ),
   },
   {
+    id: 'comparativa',
+    label: 'Comparativa de planes',
+    description: 'Tabla de funciones frente a frente con el plan destacado.',
+    icon: '⚖️',
+    build: () =>
+      makeSection(
+        'pricing',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'Compara tus opciones',
+                  align: 'center',
+                  animation: { entrance: { type: 'fade-in' } },
+                }),
+                comp('text', newId('texto'), {
+                  text: 'Todas las funciones de un vistazo, con el plan recomendado resaltado.',
+                  align: 'center',
+                  maxWidthPx: 560,
+                }),
+                comp('comparisonTable', newId('tabla'), {
+                  plans: [
+                    { name: 'Básico', price: '0 €' },
+                    { name: 'Pro', price: '19 €/mes', highlight: true },
+                    { name: 'Empresa', price: '49 €/mes' },
+                  ],
+                  features: [
+                    { label: 'Proyectos activos', values: ['1', 'Ilimitados', 'Ilimitados'] },
+                    { label: 'Espacio en la nube', values: ['2 GB', '50 GB', '500 GB'] },
+                    { label: 'Exportación sin marca', values: ['✗', '✓', '✓'] },
+                    { label: 'Soporte prioritario', values: ['✗', '✓', '✓'] },
+                    { label: 'Usuarios del equipo', values: ['1', '5', 'Sin límite'] },
+                  ],
+                  animation: { entrance: { type: 'fade-in', delayMs: 100 } },
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'fade-in' } } },
+      ),
+  },
+  {
     id: 'galeria-masonry',
     label: 'Galería tipo Pinterest',
     description: 'Mosaico de imágenes con alturas variables en CSS puro.',

@@ -962,6 +962,43 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
       hint: 'URL que recibe ?q=… (una página de resultados o tu buscador).',
     },
   ],
+  comparisonTable: [
+    {
+      key: 'plans',
+      kind: 'list',
+      label: 'Planes',
+      addLabel: 'Añadir plan',
+      maxItems: 4,
+      createItem: () => ({ name: 'Nuevo plan', price: '0 €' }),
+      itemFields: [
+        { key: 'name', kind: 'text', label: 'Nombre' },
+        { key: 'price', kind: 'text', label: 'Precio' },
+        { key: 'highlight', kind: 'checkbox', label: 'Destacado' },
+      ],
+    },
+    {
+      key: 'features',
+      kind: 'list',
+      label: 'Funciones',
+      addLabel: 'Añadir función',
+      maxItems: 12,
+      hint: 'Cada función lleva un valor por plan, en el mismo orden (✓, ✗ o texto).',
+      createItem: () => ({ label: 'Nueva función', values: ['✓', '✗'] }),
+      itemFields: [
+        { key: 'label', kind: 'text', label: 'Función' },
+        {
+          key: 'values',
+          kind: 'list',
+          label: 'Valores (uno por plan)',
+          itemKind: 'text',
+          itemFields: [{ key: 'value', kind: 'text', label: 'Valor' }],
+          createItem: () => '✓',
+          addLabel: 'Añadir valor',
+          maxItems: 4,
+        },
+      ],
+    },
+  ],
 };
 
 // ── Path utilities (supports `a.b` and `a[0].b`) ─────────────────────────────
@@ -1120,6 +1157,17 @@ export function createDefaultComponent(type: ComponentType): ComponentSpec {
       ],
     },
     searchBar: {},
+    comparisonTable: {
+      plans: [
+        { name: 'Básico', price: '0 €' },
+        { name: 'Pro', price: '19 €/mes', highlight: true },
+      ],
+      features: [
+        { label: 'Proyectos', values: ['1', 'Ilimitados'] },
+        { label: 'Soporte por email', values: ['✓', '✓'] },
+        { label: 'Exportación sin marca', values: ['✗', '✓'] },
+      ],
+    },
   };
 
   return { ...base, ...presets[type] } as unknown as ComponentSpec;

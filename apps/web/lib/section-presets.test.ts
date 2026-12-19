@@ -45,6 +45,7 @@ describe('SECTION_PRESETS', () => {
       'hero-full',
       'split-60-40',
       'split-70-30',
+      'comparativa',
       'video',
       'descarga',
       'ventajas',

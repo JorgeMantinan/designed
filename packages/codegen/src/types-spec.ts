@@ -448,6 +448,13 @@ export type ComponentSpec =
       buttonText?: string;
       action?: string;
       animation?: AnimationInput;
+    }
+  | {
+      type: 'comparisonTable';
+      id: string;
+      plans: { name: string; price?: string; highlight?: boolean }[];
+      features: { label: string; values: string[] }[];
+      animation?: AnimationInput;
     };
 
 export interface RowSpec {

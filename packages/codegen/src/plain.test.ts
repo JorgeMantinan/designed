@@ -183,6 +183,36 @@ describe('plainFiles (export HTML plano)', () => {
     expect(contentOf(files, 'styles.css')).toContain('.footer-legal');
   });
 
+  it('emite la comparativa de planes como tabla semántica', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        const sections = input.sections as Array<{
+          rows: Array<{ columns: Array<{ components: unknown[] }> }>;
+        }>;
+        sections[0]?.rows[0]?.columns[0]?.components.push({
+          type: 'comparisonTable',
+          id: 'c-comparativa',
+          plans: [
+            { name: 'Básico', price: '0 €' },
+            { name: 'Pro', price: '19 €/mes', highlight: true },
+          ],
+          features: [
+            { label: 'Proyectos', values: ['1', 'Ilimitados'] },
+            { label: 'Exportación', values: ['✗', '✓'] },
+          ],
+        });
+      }),
+    );
+
+    const html = contentOf(files, 'index.html');
+    expect(html).toContain('<table class="compare">');
+    expect(html).toContain('scope="row"');
+    expect(html).toContain('compare-plan-name');
+    expect(html).toContain('is-highlight');
+    expect(html).toContain('is-yes');
+    expect(contentOf(files, 'styles.css')).toContain('.compare');
+  });
+
   it('el 404 enlaza de vuelta a la portada', () => {
     const files = plainFiles(buildSpec());
     const html = contentOf(files, '404.html');

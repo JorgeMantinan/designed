@@ -117,6 +117,12 @@ export { HoverRevealCard } from './cards/HoverRevealCard';
 export type { HoverRevealCardProps } from './cards/HoverRevealCard';
 export { CardCarousel } from './cards/CardCarousel';
 export type { CardCarouselProps } from './cards/CardCarousel';
+export { ComparisonTable } from './cards/ComparisonTable';
+export type {
+  ComparisonTableProps,
+  ComparisonPlan,
+  ComparisonFeature,
+} from './cards/ComparisonTable';
 
 export { Carousel } from './carousel/Carousel';
 export type { CarouselProps, CarouselSlideData } from './carousel/Carousel';

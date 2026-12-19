@@ -120,11 +120,23 @@ const validSamples = [
     ],
   },
   { type: 'searchBar', id: 'c-buscador' },
+  {
+    type: 'comparisonTable',
+    id: 'c-comparativa',
+    plans: [
+      { name: 'Básico', price: '0 €' },
+      { name: 'Pro', price: '19 €/mes', highlight: true },
+    ],
+    features: [
+      { label: 'Proyectos', values: ['1', 'Ilimitados'] },
+      { label: 'Soporte', values: ['✓', '✓'] },
+    ],
+  },
 ] as const;
 
 describe('componentSchema', () => {
   it('tiene un sample válido por cada tipo del catálogo', () => {
-    expect(validSamples).toHaveLength(36);
+    expect(validSamples).toHaveLength(37);
   });
 
   it.each(validSamples)('acepta el componente $type', (sample) => {
@@ -134,6 +146,16 @@ describe('componentSchema', () => {
   it('rechaza un tipo desconocido', () => {
     const result = componentSchema.safeParse({ type: 'holograma', id: 'c-x' });
     expect(result.success).toBe(false);
+  });
+
+  it('la comparativa exige al menos dos planes', () => {
+    const one = componentSchema.safeParse({
+      type: 'comparisonTable',
+      id: 'c-una',
+      plans: [{ name: 'Único' }],
+      features: [{ label: 'Algo', values: ['✓'] }],
+    });
+    expect(one.success).toBe(false);
   });
 
   it('rechaza ids que no son kebab-case', () => {
