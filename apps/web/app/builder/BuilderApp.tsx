@@ -107,7 +107,7 @@ function EditorShell({ onGallery }: { onGallery: () => void }) {
   const handleExportJson = useCallback(() => downloadJson(state.source), [state.source]);
 
   const handleExportZip = useCallback(
-    async (mode: 'full' | 'static' | 'plain' | 'astro' = 'full') => {
+    async (mode: 'full' | 'static' | 'plain' | 'astro' | 'angular' = 'full') => {
       try {
         const query =
           mode === 'static'
@@ -116,7 +116,9 @@ function EditorShell({ onGallery }: { onGallery: () => void }) {
               ? '?plain=1'
               : mode === 'astro'
                 ? '?astro=1'
-                : '';
+                : mode === 'angular'
+                  ? '?angular=1'
+                  : '';
         const response = await fetch(`/api/export${query}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -138,7 +140,9 @@ function EditorShell({ onGallery }: { onGallery: () => void }) {
               ? '-plano'
               : mode === 'astro'
                 ? '-astro'
-                : '';
+                : mode === 'angular'
+                  ? '-angular'
+                  : '';
         downloadBlob(blob, `${downloadSlug(state.source.meta.name)}${suffix}.zip`);
       } catch {
         window.alert('Error de red al generar el ZIP. Inténtalo de nuevo.');

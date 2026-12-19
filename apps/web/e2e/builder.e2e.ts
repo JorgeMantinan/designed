@@ -181,6 +181,23 @@ test('export Astro: descarga un proyecto con layout y páginas', async ({ page }
   expect(buffer.includes('BaseLayout')).toBe(true);
 });
 
+test('export Angular: descarga un proyecto standalone con router', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Angular/ }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain('-angular.zip');
+
+  // Las cabeceras ZIP guardan cada entrada en claro.
+  const buffer = await readFile((await download.path())!);
+  expect(buffer.includes('angular.json')).toBe(true);
+  expect(buffer.includes('main.ts')).toBe(true);
+  expect(buffer.includes('page.component.ts')).toBe(true);
+  expect(buffer.includes('styles.css')).toBe(true);
+});
+
 test('exportar JSON: descarga el diseño editable', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();

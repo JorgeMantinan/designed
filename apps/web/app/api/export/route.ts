@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { astroFiles, generateProject, plainFiles, slugify } from '@designed/codegen';
+import { angularFiles, astroFiles, generateProject, plainFiles, slugify } from '@designed/codegen';
 import type { ExportedFile } from '@designed/codegen';
 import { parseDesignSpec } from '@designed/schema';
 import type { DesignSpec } from '@designed/schema';
@@ -99,10 +99,12 @@ export async function POST(request: Request): Promise<Response> {
   // ?static=1 → solo frontend (sin server/, PROMPT.md ni workspaces).
   // ?plain=1 → HTML plano (páginas + styles.css, sin build ni JavaScript).
   // ?astro=1 → proyecto Astro estático (build.format: 'file').
+  // ?angular=1 → proyecto Angular standalone (router + innerHTML seguro).
   const searchParams = new URL(request.url).searchParams;
   const wantStatic = searchParams.get('static') === '1';
   const wantPlain = searchParams.get('plain') === '1';
   const wantAstro = searchParams.get('astro') === '1';
+  const wantAngular = searchParams.get('angular') === '1';
 
   const contentLength = Number(request.headers.get('content-length') ?? '0');
   if (contentLength > MAX_BODY_BYTES) {
@@ -135,11 +137,13 @@ export async function POST(request: Request): Promise<Response> {
 
   let files;
   try {
-    files = wantAstro
-      ? astroFiles(parsed.data)
-      : wantPlain
-        ? plainFiles(parsed.data)
-        : await generateProject(parsed.data, { static: wantStatic });
+    files = wantAngular
+      ? angularFiles(parsed.data)
+      : wantAstro
+        ? astroFiles(parsed.data)
+        : wantPlain
+          ? plainFiles(parsed.data)
+          : await generateProject(parsed.data, { static: wantStatic });
     files.push(...(await collectUploads(parsed.data, { plain: wantPlain })));
   } catch (error) {
     // Log the detail server-side only: never leak internal paths to clients.

@@ -20,6 +20,7 @@ export type ExportedProject = ExportedFile[];
 export { generateProject } from './generate';
 export { plainFiles } from './plain-files';
 export { astroFiles } from './astro-files';
+export { angularFiles } from './angular-files';
 export { slugify } from './static-files';
 export { rewriteSource, copyComponentSources } from './copy';
 export { relativeImport, repoRoot, findRepoRoot } from './paths';
