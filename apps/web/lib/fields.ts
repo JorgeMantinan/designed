@@ -874,6 +874,52 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
     { key: 'backText', kind: 'textarea', label: 'Texto (dorso)', rows: 4 },
     { key: 'backLabel', kind: 'text', label: 'Etiqueta del dorso (opcional)' },
   ],
+  tabs: [
+    {
+      key: 'items',
+      kind: 'list',
+      label: 'Pestañas',
+      addLabel: 'Añadir pestaña',
+      maxItems: 5,
+      createItem: () => ({ label: 'Nueva pestaña', text: 'Contenido de esta pestaña.' }),
+      itemFields: [
+        { key: 'label', kind: 'text', label: 'Pestaña' },
+        { key: 'title', kind: 'text', label: 'Título del panel (opcional)' },
+        { key: 'text', kind: 'textarea', label: 'Contenido', rows: 4 },
+      ],
+    },
+  ],
+  hoverRevealCard: [
+    { key: 'image', kind: 'text', label: 'URL de la imagen', upload: true },
+    { key: 'alt', kind: 'text', label: 'Texto alternativo' },
+    { key: 'title', kind: 'text', label: 'Título' },
+    { key: 'text', kind: 'textarea', label: 'Texto revelado', rows: 3 },
+    { key: 'href', kind: 'text', label: 'Enlace (opcional)' },
+    {
+      key: 'ratio',
+      kind: 'select',
+      label: 'Relación de aspecto',
+      options: [
+        { value: '1:1', label: 'Cuadrada (1:1)' },
+        { value: '4:3', label: 'Clásica (4:3)' },
+        { value: '16:9', label: 'Panorámica (16:9)' },
+      ],
+    },
+  ],
+  breadcrumbs: [
+    {
+      key: 'items',
+      kind: 'list',
+      label: 'Miga de pan',
+      addLabel: 'Añadir nivel',
+      maxItems: 6,
+      createItem: () => ({ label: 'Nivel', href: '#' }),
+      itemFields: [
+        { key: 'label', kind: 'text', label: 'Texto' },
+        { key: 'href', kind: 'text', label: 'Destino' },
+      ],
+    },
+  ],
 };
 
 // ── Path utilities (supports `a.b` and `a[0].b`) ─────────────────────────────
@@ -1003,6 +1049,23 @@ export function createDefaultComponent(type: ComponentType): ComponentSpec {
     video: { src: 'https://example.com/video.mp4' },
     masonry: { images: [{ src: 'https://placehold.co/600x800', alt: 'Foto' }] },
     flipCard: { frontTitle: 'Anverso', backText: 'Este es el dorso de la tarjeta.' },
+    tabs: {
+      items: [
+        { label: 'Pestaña uno', text: 'Contenido de la primera pestaña.' },
+        { label: 'Pestaña dos', text: 'Contenido de la segunda pestaña.' },
+      ],
+    },
+    hoverRevealCard: {
+      image: 'https://placehold.co/800x600',
+      title: 'Título que se revela',
+      text: 'Pasa el ratón (o enfoca con el tabulador) para ver este texto.',
+    },
+    breadcrumbs: {
+      items: [
+        { label: 'Inicio', href: '/' },
+        { label: 'Página actual', href: '#' },
+      ],
+    },
   };
 
   return { ...base, ...presets[type] } as unknown as ComponentSpec;

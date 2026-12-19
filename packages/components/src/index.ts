@@ -80,6 +80,10 @@ export { Steps } from './primitives/Steps';
 export type { StepsProps, StepsItem } from './primitives/Steps';
 export { Video } from './primitives/Video';
 export type { VideoProps } from './primitives/Video';
+export { Tabs } from './primitives/Tabs';
+export type { TabsProps, TabsItem } from './primitives/Tabs';
+export { Breadcrumbs } from './primitives/Breadcrumbs';
+export type { BreadcrumbsProps, BreadcrumbItem } from './primitives/Breadcrumbs';
 
 export { FeatureCard } from './cards/FeatureCard';
 export type { FeatureCardProps } from './cards/FeatureCard';
@@ -107,6 +111,8 @@ export { Masonry } from './cards/Masonry';
 export type { MasonryImage, MasonryProps } from './cards/Masonry';
 export { FlipCard } from './cards/FlipCard';
 export type { FlipCardProps } from './cards/FlipCard';
+export { HoverRevealCard } from './cards/HoverRevealCard';
+export type { HoverRevealCardProps } from './cards/HoverRevealCard';
 
 export { Carousel } from './carousel/Carousel';
 export type { CarouselProps, CarouselSlideData } from './carousel/Carousel';

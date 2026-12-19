@@ -84,11 +84,34 @@ const validSamples = [
     frontTitle: 'Anverso',
     backText: 'Este es el dorso de la tarjeta.',
   },
+  {
+    type: 'tabs',
+    id: 'c-pestanas',
+    items: [
+      { label: 'Inicio', text: 'Contenido de la pestaña.' },
+      { label: 'Detalles', text: 'Segunda pestaña.' },
+    ],
+  },
+  {
+    type: 'hoverRevealCard',
+    id: 'c-reveal',
+    image: 'https://example.com/reveal.jpg',
+    title: 'Título que se revela',
+    text: 'Texto bajo la imagen.',
+  },
+  {
+    type: 'breadcrumbs',
+    id: 'c-miga',
+    items: [
+      { label: 'Inicio', href: '/' },
+      { label: 'Tienda', href: '/tienda' },
+    ],
+  },
 ] as const;
 
 describe('componentSchema', () => {
   it('tiene un sample válido por cada tipo del catálogo', () => {
-    expect(validSamples).toHaveLength(31);
+    expect(validSamples).toHaveLength(34);
   });
 
   it.each(validSamples)('acepta el componente $type', (sample) => {

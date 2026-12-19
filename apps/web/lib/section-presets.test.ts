@@ -57,6 +57,7 @@ describe('SECTION_PRESETS', () => {
       'galeria-masonry',
       'proceso-pasos',
       'reproductor',
+      'contenido-en-pestanas',
     ]) {
       expect(presetIds, extra).toContain(extra);
     }

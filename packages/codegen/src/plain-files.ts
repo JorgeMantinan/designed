@@ -619,6 +619,65 @@ function componentHtml(component: ComponentSpec, files: Map<string, string>): st
         `<p class="flip-back-text">${esc(component.backText)}</p></div>` +
         `</div></article>`
       );
+
+    case 'tabs': {
+      // Radios nativos + CSS: sin JavaScript y con navegación por teclado.
+      const inputs = component.items
+        .map(
+          (_, index) =>
+            `<input type="radio" name="${esc(component.id)}-tabs"` +
+            ` id="${esc(component.id)}-tab-${index}"${index === 0 ? ' checked' : ''}` +
+            ` class="dsg-tab-radio">`,
+        )
+        .join('');
+      const labels = component.items
+        .map(
+          (item, index) =>
+            `<label for="${esc(component.id)}-tab-${index}" class="dsg-tab-label">` +
+            `${esc(item.label)}</label>`,
+        )
+        .join('');
+      const panels = component.items
+        .map(
+          (item) =>
+            `<div class="dsg-tab-panel">` +
+            `${item.title ? `<h3 class="dsg-tab-title">${esc(item.title)}</h3>` : ''}` +
+            `<p class="dsg-tab-text">${esc(item.text)}</p></div>`,
+        )
+        .join('');
+      return (
+        `<div class="dsg-tabs">${inputs}` +
+        `<div class="dsg-tab-list">${labels}</div>` +
+        `<div class="dsg-tab-panels">${panels}</div></div>`
+      );
+    }
+
+    case 'hoverRevealCard': {
+      const title = component.href
+        ? `<a href="${esc(rewriteHref(component.href, files))}">${esc(component.title)}</a>`
+        : esc(component.title);
+      return (
+        `<article class="reveal-card" tabindex="0">` +
+        `<span class="reveal-media ratio-${component.ratio.replace(':', 'x')}">` +
+        `<img src="${esc(rewriteSrc(component.image))}" alt="${esc(component.alt)}" loading="lazy"></span>` +
+        `<div class="reveal-overlay"><h3 class="reveal-title">${title}</h3>` +
+        `<p class="reveal-text">${esc(component.text)}</p></div></article>`
+      );
+    }
+
+    case 'breadcrumbs': {
+      const items = component.items
+        .map((item, index) => {
+          const current = index === component.items.length - 1;
+          const inner = current
+            ? `<span class="crumb-current" aria-current="page">${esc(item.label)}</span>`
+            : `<a class="crumb-link" href="${esc(rewriteHref(item.href, files))}">${esc(item.label)}</a>`;
+          const sep = current ? '' : '<span class="crumb-sep" aria-hidden="true">›</span>';
+          return `<li class="crumb-item">${inner}${sep}</li>`;
+        })
+        .join('');
+      return `<nav class="breadcrumbs" aria-label="Miga de pan"><ol class="crumb-list">${items}</ol></nav>`;
+    }
   }
 }
 
@@ -1301,6 +1360,70 @@ p { margin: 0 0 var(--space-sm); }
 @media (max-width: 600px) {
   .masonry-cols-2, .masonry-cols-3, .masonry-cols-4 { columns: 1; }
 }
+
+/* ── Pestañas (radios nativos + CSS, sin JavaScript) ──────────────────────── */
+.dsg-tabs { position: relative; display: flex; flex-direction: column; gap: var(--space-md); }
+.dsg-tab-radio { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.dsg-tab-list {
+  display: flex; flex-wrap: wrap; gap: var(--space-sm); padding-bottom: var(--space-xs);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent);
+}
+.dsg-tab-label {
+  padding: 0.5rem 1rem; font-weight: 600; color: var(--color-text-muted);
+  cursor: pointer; border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.dsg-tab-label:hover {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+.dsg-tab-panels { display: flex; flex-direction: column; gap: var(--space-sm); }
+.dsg-tab-panel { display: none; }
+.dsg-tab-title { margin: 0; font-family: var(--font-heading); font-size: var(--text-h4); }
+.dsg-tab-text { margin: 0; color: var(--color-text-muted); }
+.dsg-tabs > input:nth-of-type(1):checked ~ .dsg-tab-panels > .dsg-tab-panel:nth-child(1),
+.dsg-tabs > input:nth-of-type(2):checked ~ .dsg-tab-panels > .dsg-tab-panel:nth-child(2),
+.dsg-tabs > input:nth-of-type(3):checked ~ .dsg-tab-panels > .dsg-tab-panel:nth-child(3),
+.dsg-tabs > input:nth-of-type(4):checked ~ .dsg-tab-panels > .dsg-tab-panel:nth-child(4),
+.dsg-tabs > input:nth-of-type(5):checked ~ .dsg-tab-panels > .dsg-tab-panel:nth-child(5) { display: block; }
+.dsg-tabs > input:nth-of-type(1):checked ~ .dsg-tab-list > .dsg-tab-label:nth-child(1),
+.dsg-tabs > input:nth-of-type(2):checked ~ .dsg-tab-list > .dsg-tab-label:nth-child(2),
+.dsg-tabs > input:nth-of-type(3):checked ~ .dsg-tab-list > .dsg-tab-label:nth-child(3),
+.dsg-tabs > input:nth-of-type(4):checked ~ .dsg-tab-list > .dsg-tab-label:nth-child(4),
+.dsg-tabs > input:nth-of-type(5):checked ~ .dsg-tab-list > .dsg-tab-label:nth-child(5) {
+  color: var(--color-primary-text);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  box-shadow: inset 0 -2px 0 var(--color-primary);
+}
+
+/* ── Tarjeta con revelado ──────────────────────────────────────────────────── */
+.reveal-card { position: relative; overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.reveal-media { display: block; }
+.reveal-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.reveal-card:hover .reveal-media img,
+.reveal-card:focus .reveal-media img { transform: scale(1.05); }
+.reveal-overlay {
+  position: absolute; inset: auto 0 0; display: flex; flex-direction: column; gap: 0.3rem;
+  padding: var(--space-md); color: #fff;
+  background: linear-gradient(to top, rgb(0 0 0 / 85%), transparent);
+  transform: translateY(100%); transition: transform 0.35s ease;
+}
+.reveal-card:hover .reveal-overlay,
+.reveal-card:focus .reveal-overlay,
+.reveal-card:focus-within .reveal-overlay { transform: translateY(0); }
+@media (hover: none) { .reveal-overlay { transform: translateY(0); } }
+.reveal-title { margin: 0; font-family: var(--font-heading); font-size: var(--text-h4); }
+.reveal-title a { color: inherit; text-decoration: none; }
+.reveal-title a:hover { text-decoration: underline; }
+.reveal-text { margin: 0; font-size: var(--text-small); opacity: 0.9; }
+
+/* ── Miga de pan ───────────────────────────────────────────────────────────── */
+.breadcrumbs { font-size: var(--text-small); }
+.crumb-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.crumb-item { display: inline-flex; gap: 0.35rem; align-items: center; }
+.crumb-link { color: var(--color-text-muted); text-decoration: none; }
+.crumb-link:hover { color: var(--color-primary-text); text-decoration: underline; }
+.crumb-current { font-weight: 600; color: var(--color-text); }
+.crumb-sep { color: var(--color-text-muted); opacity: 0.6; }
 `;
 }
 

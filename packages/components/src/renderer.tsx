@@ -5,6 +5,7 @@ import { FeatureCard } from './cards/FeatureCard';
 import { FeatureList } from './cards/FeatureList';
 import { FaqList } from './cards/FaqList';
 import { FlipCard } from './cards/FlipCard';
+import { HoverRevealCard } from './cards/HoverRevealCard';
 import { ImageCard } from './cards/ImageCard';
 import { LogoCloud } from './cards/LogoCloud';
 import { Masonry } from './cards/Masonry';
@@ -17,6 +18,7 @@ import { Carousel } from './carousel/Carousel';
 import { Avatar } from './primitives/Avatar';
 import { Badge } from './primitives/Badge';
 import { BodyText } from './primitives/BodyText';
+import { Breadcrumbs } from './primitives/Breadcrumbs';
 import { ButtonGroup } from './primitives/ButtonGroup';
 import { Callout } from './primitives/Callout';
 import { ContactForm } from './primitives/ContactForm';
@@ -30,6 +32,7 @@ import { ProgressBar } from './primitives/ProgressBar';
 import { Rating } from './primitives/Rating';
 import { Spacer } from './primitives/Spacer';
 import { Steps } from './primitives/Steps';
+import { Tabs } from './primitives/Tabs';
 import { Video } from './primitives/Video';
 
 export interface SpecRendererProps {
@@ -101,6 +104,12 @@ export function SpecRenderer({ spec }: SpecRendererProps) {
       return <Masonry {...spec} />;
     case 'flipCard':
       return <FlipCard {...spec} />;
+    case 'tabs':
+      return <Tabs {...spec} />;
+    case 'hoverRevealCard':
+      return <HoverRevealCard {...spec} />;
+    case 'breadcrumbs':
+      return <Breadcrumbs {...spec} />;
     default:
       return null;
   }

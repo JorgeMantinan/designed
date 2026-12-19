@@ -105,6 +105,9 @@ const COMPONENT_TYPE_LABELS: Record<string, string> = {
   video: 'Vídeo',
   masonry: 'Galería masonry',
   flipCard: 'Tarjeta que gira',
+  tabs: 'Pestañas',
+  hoverRevealCard: 'Tarjeta con revelado',
+  breadcrumbs: 'Miga de pan',
 };
 
 const ANIMATABLE_TYPES = new Set(

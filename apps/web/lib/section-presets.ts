@@ -1618,6 +1618,51 @@ export const SECTION_PRESETS: readonly SectionPreset[] = [
         { animation: { entrance: { type: 'fade-in' } } },
       ),
   },
+  {
+    id: 'contenido-en-pestanas',
+    label: 'Contenido en pestañas',
+    description: 'Tres pestañas con CSS puro: sin JavaScript y accesibles.',
+    icon: '🗂️',
+    build: () =>
+      makeSection(
+        'generic',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'La información, ordenada',
+                  align: 'center',
+                }),
+                comp('tabs', newId('pestanas'), {
+                  items: [
+                    {
+                      label: 'Características',
+                      title: 'Todo lo que incluye',
+                      text: 'Editores visuales, export de código real y animaciones listas para usar.',
+                    },
+                    {
+                      label: 'Precios',
+                      title: 'Planes simples',
+                      text: 'Empieza gratis y pasa a Pro solo cuando necesites dominio propio.',
+                    },
+                    {
+                      label: 'Soporte',
+                      title: 'Estamos aquí',
+                      text: 'Respuesta por email en menos de24 horas laborables.',
+                    },
+                  ],
+                }),
+              ],
+              10,
+              'center',
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'blur-in' } } },
+      ),
+  },
 ];
 
 /** Builds a fresh section for a preset id (null when unknown). */

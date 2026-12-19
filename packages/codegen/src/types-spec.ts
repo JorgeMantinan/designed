@@ -395,6 +395,29 @@ export type ComponentSpec =
       backText: string;
       backLabel?: string;
       animation?: AnimationInput;
+    }
+  | {
+      type: 'tabs';
+      id: string;
+      items: { label: string; title?: string; text: string }[];
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'hoverRevealCard';
+      id: string;
+      image: string;
+      alt?: string;
+      title: string;
+      text: string;
+      href?: string;
+      ratio?: '1:1' | '4:3' | '16:9';
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'breadcrumbs';
+      id: string;
+      items: { label: string; href: string }[];
+      animation?: AnimationInput;
     };
 
 export interface RowSpec {

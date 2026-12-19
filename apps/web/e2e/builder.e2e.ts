@@ -308,6 +308,28 @@ test('segunda tanda: masonry, pasos y tarjeta giratoria', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Título (anverso)' })).toBeVisible();
 });
 
+test('pestañas sin JavaScript: cambian con el CSS nativo', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Sección con pestañas desde el catálogo.
+  await page.getByRole('button', { name: /Añadir sección/ }).click();
+  await page.getByRole('button', { name: /Contenido en pestañas/ }).click();
+
+  // La primera pestaña está activa por defecto (defaultChecked).
+  const tabs = preview(page).locator('[class*="Tabs-module"]');
+  await expect(tabs.getByText('Todo lo que incluye')).toBeVisible();
+
+  // Clic en la segunda pestaña: el radio marca y el CSS :checked muestra
+  // su panel — cero JavaScript en la página.
+  await tabs.getByText('Precios', { exact: true }).click();
+  await expect(tabs.getByText('Planes simples')).toBeVisible();
+  await expect(tabs.getByText('Todo lo que incluye')).toBeHidden();
+  await expect(
+    preview(page).locator('[class*="Tabs-module"][class*="radio"]').nth(1),
+  ).toBeChecked();
+});
+
 test('multi-página: starter con páginas y cambio entre ellas', async ({ page }) => {
   // Arranque directo desde la landing (?start=ecommerce).
   await page.goto('/builder?start=ecommerce');

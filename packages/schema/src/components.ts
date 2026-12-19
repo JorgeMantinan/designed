@@ -444,6 +444,55 @@ export const flipCardSchema = z.object({
 });
 
 /**
+ * Content tabs rendered with native radios + CSS (`:checked` siblings):
+ * keyboard accessible and zero JavaScript.
+ */
+export const tabsSchema = z.object({
+  type: z.literal('tabs'),
+  id: idSchema,
+  items: z
+    .array(
+      z.object({
+        label: z.string().min(1).max(40),
+        title: z.string().max(80).optional(),
+        text: z.string().min(1).max(600),
+      }),
+    )
+    .min(2)
+    .max(5),
+  animation: animationSchema.optional(),
+});
+
+/** Image card whose text overlay reveals on hover/focus (CSS only). */
+export const hoverRevealCardSchema = z.object({
+  type: z.literal('hoverRevealCard'),
+  id: idSchema,
+  image: cssUrlSchema,
+  alt: z.string().max(200).default(''),
+  title: z.string().min(1).max(60),
+  text: z.string().min(1).max(400),
+  href: cssUrlSchema.optional(),
+  ratio: z.enum(['1:1', '4:3', '16:9']).default('4:3'),
+  animation: animationSchema.optional(),
+});
+
+/** Breadcrumb trail: the LAST item is the current page (aria-current). */
+export const breadcrumbsSchema = z.object({
+  type: z.literal('breadcrumbs'),
+  id: idSchema,
+  items: z
+    .array(
+      z.object({
+        label: z.string().min(1).max(40),
+        href: cssUrlSchema,
+      }),
+    )
+    .min(2)
+    .max(6),
+  animation: animationSchema.optional(),
+});
+
+/**
  * Every component that can live inside a column.
  * Keep the MVP set here (★★★ primitives) and extend additively.
  */
@@ -479,6 +528,9 @@ export const componentSchema = z.discriminatedUnion('type', [
   videoSchema,
   masonrySchema,
   flipCardSchema,
+  tabsSchema,
+  hoverRevealCardSchema,
+  breadcrumbsSchema,
 ]);
 
 export type ButtonSpec = z.infer<typeof buttonSchema>;
@@ -518,3 +570,6 @@ export type StepsSpec = z.infer<typeof stepsSchema>;
 export type VideoSpec = z.infer<typeof videoSchema>;
 export type MasonrySpec = z.infer<typeof masonrySchema>;
 export type FlipCardSpec = z.infer<typeof flipCardSchema>;
+export type TabsSpec = z.infer<typeof tabsSchema>;
+export type HoverRevealCardSpec = z.infer<typeof hoverRevealCardSchema>;
+export type BreadcrumbsSpec = z.infer<typeof breadcrumbsSchema>;

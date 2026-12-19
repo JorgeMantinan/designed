@@ -38,7 +38,7 @@ describe('SpecRenderer', () => {
   });
 });
 
-describe('SpecRenderer: catálogo ampliado (14 primitivas nuevas)', () => {
+describe('SpecRenderer: catálogo ampliado (17 primitivas nuevas)', () => {
   const newSamples = [
     { type: 'progressBar', id: 'n-progreso', label: 'Completado', value: 72 },
     { type: 'callout', id: 'n-aviso', tone: 'info', text: 'Mensaje de ejemplo.' },
@@ -88,6 +88,29 @@ describe('SpecRenderer: catálogo ampliado (14 primitivas nuevas)', () => {
       id: 'n-flip',
       frontTitle: 'Anverso',
       backText: 'Dorso de la tarjeta.',
+    },
+    {
+      type: 'tabs',
+      id: 'n-tabs',
+      items: [
+        { label: 'Pestaña A', text: 'Contenido de la primera.' },
+        { label: 'Pestaña B', text: 'Contenido de la segunda.' },
+      ],
+    },
+    {
+      type: 'hoverRevealCard',
+      id: 'n-reveal',
+      image: 'https://example.com/reveal.jpg',
+      title: 'Se revela al pasar',
+      text: 'Texto oculto debajo de la imagen.',
+    },
+    {
+      type: 'breadcrumbs',
+      id: 'n-crumb',
+      items: [
+        { label: 'Inicio', href: '/' },
+        { label: 'Página actual', href: '#' },
+      ],
     },
   ] as const;
 

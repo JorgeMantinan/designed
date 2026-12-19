@@ -73,6 +73,9 @@ const TYPE_LABELS: Record<string, string> = {
   video: 'Vídeo',
   masonry: 'Galería masonry',
   flipCard: 'Tarjeta que gira',
+  tabs: 'Pestañas',
+  hoverRevealCard: 'Tarjeta con revelado',
+  breadcrumbs: 'Miga de pan',
 };
 
 function allSections(spec: DesignSpec): DesignSpec['sections'] {
