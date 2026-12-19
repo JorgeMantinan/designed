@@ -17,7 +17,7 @@ const FEATURES = [
   {
     icon: '✨',
     title: 'Animaciones por doquier',
-    text: 'Entradas, hovers y 19 fondos interactivos (spotlight, constelación, lluvia...).',
+    text: 'Entradas, hovers y 22 fondos interactivos (spotlight, constelación, lluvia...).',
   },
   {
     icon: '📦',

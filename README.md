@@ -14,15 +14,19 @@
 ## ✨ Visión
 
 - **Galería de plantillas** al entrar, filtradas por preferencias (4×2, 1 columna ×3 filas, menú superior,
-  menú esquinado ampliable con hover...).
+  menú esquinado ampliable con hover...): **12 diseños**, **8 tipos de sitio** multi-página,
+  **19 plantillas de página** y **43 de sección**.
 - **Panel de propiedades completo**: botones por sección, columnas, spacing, padding, radios, sombras,
   bordes, gradientes, breakpoints.
-- **Catálogo de animaciones** con preview en vivo (botones, menús, entradas) y **fondos interactivos**
-  (spotlight, malla de gradiente, partículas, parallax).
-- **Paletas de 5 colores** con etiquetas y validación de contraste **WCAG AA/AAA**.
+- **Catálogo de animaciones** con preview en vivo (entradas —incluido el titular _typewriter_—, hovers
+  magnéticos y parallax...) y **22 fondos interactivos** (spotlight, seguidor de cursor, constelación,
+  matrix, blobs...).
+- **Paletas de 5 colores** (115) con etiquetas y validación de contraste **WCAG AA/AAA**.
 - **Sombreados de imágenes/carousel**: lateral, vertical, diagonal, radial, duotone.
-- **Export real**: el código llega separado en `components/`, `hooks/`, `styles/` (cards, sections,
-  panels, header, footer...), con SCSS + CSS custom properties y README en español.
+- **Multi-página e i18n**: páginas ilimitadas (renombrar, duplicar, mover), menú con la página activa
+  resaltada y traducción de contenidos es/en (IA opcional).
+- **Export en4 formatos**: React + TypeScript (ZIP), **HTML plano sin JavaScript**, **Astro** y
+  **Angular standalone** — todos nacen del mismo `design-spec.json`, con SCSS + CSS custom properties.
 
 ## 🧠 Concepto clave: "el diseño es un archivo de datos"
 
@@ -31,23 +35,23 @@ Todo lo que el usuario configura se serializa en un **`design-spec.json` validad
 
 1. el **preview en vivo** dentro del builder,
 2. el **proyecto exportado** (`packages/codegen`),
-3. en el futuro, otros emisores (Angular, HTML estático...).
+3. los **cuatro exports**: React + TS (ZIP), HTML plano, Astro y Angular standalone.
 
 > **Nota:** "design tokens" = variables de diseño centralizadas (colores, espaciados, sombras...).
 > No tiene relación con IA. Este proyecto **no incluye ninguna función de IA**.
 
 ## 🛠 Stack
 
-| Capa     | Tecnología                                           |
-| -------- | ---------------------------------------------------- |
-| Monorepo | pnpm workspaces + Turborepo                          |
-| App      | Next.js 16 (App Router) + React 19                   |
-| Lenguaje | TypeScript (estricto)                                |
-| Estilos  | SCSS + CSS custom properties                         |
-| Schema   | Zod                                                  |
-| Tests    | Vitest + Playwright (4 specs E2E ejecutados en CI)   |
-| Calidad  | ESLint 10 (flat config) + Prettier + CommitLint      |
-| CI       | GitHub Actions (lint, typecheck, test, build, audit) |
+| Capa     | Tecnología                                                                     |
+| -------- | ------------------------------------------------------------------------------ |
+| Monorepo | pnpm workspaces + Turborepo                                                    |
+| App      | Next.js 16 (App Router) + React 19                                             |
+| Lenguaje | TypeScript (estricto)                                                          |
+| Estilos  | SCSS + CSS custom properties                                                   |
+| Schema   | Zod                                                                            |
+| Tests    | Vitest (414) + Playwright (4 specs /46 E2E con verificación visual del export) |
+| Calidad  | ESLint 10 (flat config) + Prettier + CommitLint                                |
+| CI       | GitHub Actions (lint, typecheck, test, build, audit)                           |
 
 ## 📁 Estructura
 
@@ -60,7 +64,7 @@ designed/
 │   ├── palettes/           # Catálogo de paletas de 5 colores + validador WCAG
 │   ├── animations/         # Catálogo de animaciones y fondos interactivos
 │   ├── components/         # Primitivas headless (Button, Card, Header, Section...)
-│   └── codegen/            # DesignSpec → proyecto Vite+React+TS exportable
+│   └── codegen/            # DesignSpec → exports (React+TS, HTML plano, Astro, Angular)
 ├── .github/workflows/      # CI
 └── turbo.json · pnpm-workspace.yaml · tsconfig.base.json
 ```
@@ -74,7 +78,7 @@ pnpm build          # build de producción
 pnpm lint           # ESLint en todos los paquetes
 pnpm typecheck      # tsc --noEmit en todos los paquetes
 pnpm test           # Vitest en todos los paquetes
-pnpm e2e            # Playwright (4 specs E2E en apps/web/e2e)
+pnpm e2e            # Playwright (4 specs /46 tests en apps/web/e2e)
 pnpm check          # format:check + lint + typecheck + test
 pnpm format         # formatear todo con Prettier
 ```
@@ -137,8 +141,10 @@ Rutas en `apps/web/app/api/` (todas bajo `runtime = 'nodejs'`):
 - [x] **Fase 4** — `animations`: catálogo + fondos interactivos
 - [x] **Fase 5** — Builder UI (galería, paneles, preview en vivo)
 - [x] **Fase 6** — `codegen` + export ZIP
-- [ ] **Fase 7** — SEO/LLMO + tests E2E _(en curso: `llms.txt`, `sitemap.ts`, `robots.ts` y OpenGraph ya implementados; 4 specs E2E corriendo en CI)_
-- [ ] **Fase 8** — Security audit completo
+- [x] **Fase 7** — SEO/LLMO + tests E2E (`llms.txt`, `sitemap`, `robots`, OpenGraph, axe)
+- [x] **Fase 8** — Security audit completo (7 hallazgos corregidos + E2E de headers)
+- [x] **Post-MVP** — catálogo completo, diseños en GitHub, i18n es/en, exports HTML/Astro/Angular
+- [ ] **Despliegue** — pendiente de decisión (hoy sin `vercel.json` ni `Dockerfile`)
 
 ## 🤝 Contribuir
 

@@ -165,7 +165,7 @@ export interface BackgroundEffectEntry {
   tracksPointer: boolean;
 }
 
-/** The23 interactive backgrounds offered in the builder. */
+/** The22 interactive backgrounds offered in the builder. */
 export const BACKGROUND_EFFECTS: readonly BackgroundEffectEntry[] = [
   {
     id: 'spotlight',

@@ -14,15 +14,19 @@
 ## ✨ Vision
 
 - **Template gallery** on entry, filtered by preferences (4×2, 1 column ×3 rows, top menu,
-  expandable corner menu on hover...).
+  expandable corner menu on hover...): **12 designs**, **8 multi-page site types**,
+  **19 page templates** and **43 section templates**.
 - **Complete properties panel**: buttons per section, columns, spacing, padding, radii, shadows,
   borders, gradients, breakpoints.
-- **Animation catalog** with live preview (buttons, menus, entrances) and **interactive backgrounds**
-  (spotlight, gradient mesh, particles, parallax).
-- **5-color palettes** with labels and **WCAG AA/AAA** contrast validation.
+- **Animation catalog** with live preview (entrances —including the _typewriter_ headline—,
+  magnetic and parallax hovers...) and **22 interactive backgrounds** (spotlight, cursor follower,
+  constellation, matrix, blobs...).
+- **5-color palettes** (115) with labels and **WCAG AA/AAA** contrast validation.
 - **Image/carousel shading**: side, vertical, diagonal, radial, duotone.
-- **Real export**: the code arrives split into `components/`, `hooks/`, `styles/` (cards, sections,
-  panels, header, footer...), with SCSS + CSS custom properties and a README in Spanish.
+- **Multi-page and i18n**: unlimited pages (rename, duplicate, reorder), menu with the active page
+  highlighted and es/en content translation (optional AI).
+- **4 export formats**: React + TypeScript (ZIP), **plain HTML with no JavaScript**, **Astro** and
+  **Angular standalone** — all born from the same `design-spec.json`, with SCSS + CSS custom properties.
 
 ## 🧠 Key concept: "a design is a data file"
 
@@ -31,23 +35,23 @@ Everything the user configures is serialized into a **`design-spec.json` validat
 
 1. the **live preview** inside the builder,
 2. the **exported project** (`packages/codegen`),
-3. in the future, other emitters (Angular, static HTML...).
+3. the **four exports**: React + TS (ZIP), plain HTML, Astro and Angular standalone.
 
 > **Note:** "design tokens" = centralized design variables (colors, spacing, shadows...).
 > It has nothing to do with AI. This project **includes no AI features whatsoever**.
 
 ## 🛠 Stack
 
-| Layer    | Technology                                           |
-| -------- | ---------------------------------------------------- |
-| Monorepo | pnpm workspaces + Turborepo                          |
-| App      | Next.js 16 (App Router) + React 19                   |
-| Language | TypeScript (strict)                                  |
-| Styles   | SCSS + CSS custom properties                         |
-| Schema   | Zod                                                  |
-| Tests    | Vitest + Playwright (4 E2E specs run in CI)          |
-| Quality  | ESLint 10 (flat config) + Prettier + CommitLint      |
-| CI       | GitHub Actions (lint, typecheck, test, build, audit) |
+| Layer    | Technology                                                                  |
+| -------- | --------------------------------------------------------------------------- |
+| Monorepo | pnpm workspaces + Turborepo                                                 |
+| App      | Next.js 16 (App Router) + React 19                                          |
+| Language | TypeScript (strict)                                                         |
+| Styles   | SCSS + CSS custom properties                                                |
+| Schema   | Zod                                                                         |
+| Tests    | Vitest (414) + Playwright (4 specs /46 E2E with visual export verification) |
+| Quality  | ESLint 10 (flat config) + Prettier + CommitLint                             |
+| CI       | GitHub Actions (lint, typecheck, test, build, audit)                        |
 
 ## 📁 Structure
 
@@ -60,7 +64,7 @@ designed/
 │   ├── palettes/           # Catálogo de paletas de 5 colores + validador WCAG
 │   ├── animations/         # Catálogo de animaciones y fondos interactivos
 │   ├── components/         # Primitivas headless (Button, Card, Header, Section...)
-│   └── codegen/            # DesignSpec → proyecto Vite+React+TS exportable
+│   └── codegen/            # DesignSpec → exports (React+TS, plain HTML, Astro, Angular)
 ├── .github/workflows/      # CI
 └── turbo.json · pnpm-workspace.yaml · tsconfig.base.json
 ```
@@ -74,7 +78,7 @@ pnpm build          # build de producción
 pnpm lint           # ESLint en todos los paquetes
 pnpm typecheck      # tsc --noEmit en todos los paquetes
 pnpm test           # Vitest en todos los paquetes
-pnpm e2e            # Playwright (4 specs E2E en apps/web/e2e)
+pnpm e2e            # Playwright (4 specs /46 tests in apps/web/e2e)
 pnpm check          # format:check + lint + typecheck + test
 pnpm format         # formatear todo con Prettier
 ```
@@ -137,8 +141,10 @@ Routes in `apps/web/app/api/` (all under `runtime = 'nodejs'`):
 - [x] **Phase 4** — `animations`: catalog + interactive backgrounds
 - [x] **Phase 5** — Builder UI (gallery, panels, live preview)
 - [x] **Phase 6** — `codegen` + ZIP export
-- [ ] **Phase 7** — SEO/LLMO + E2E tests _(in progress: `llms.txt`, `sitemap.ts`, `robots.ts` and OpenGraph already implemented; 4 E2E specs running in CI)_
-- [ ] **Phase 8** — Full security audit
+- [x] **Phase 7** — SEO/LLMO + E2E tests (`llms.txt`, `sitemap`, `robots`, OpenGraph, axe)
+- [x] **Phase 8** — Full security audit (7 findings fixed + header E2E)
+- [x] **Post-MVP** — full catalog, designs on GitHub, es/en i18n, HTML/Astro/Angular exports
+- [ ] **Deployment** — pending decision (no `vercel.json` or `Dockerfile` today)
 
 ## 🤝 Contributing
 
