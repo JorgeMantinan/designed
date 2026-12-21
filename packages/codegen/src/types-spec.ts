@@ -23,7 +23,9 @@ export interface EntranceAnimationInput {
     | 'typewriter'
     | 'zoom-punch'
     | 'shake'
-    | 'flash';
+    | 'flash'
+    | 'glitch-in'
+    | 'whip-pan';
   durationMs?: number;
   delayMs?: number;
   easing?: 'linear' | 'ease' | 'ease-in' | 'ease-out' | 'ease-in-out';
@@ -485,6 +487,14 @@ export type ComponentSpec =
       id: string;
       images: { src: string; alt?: string; rotation?: number; depth?: number }[];
       animation?: AnimationInput;
+    }
+  | {
+      type: 'frameSequence';
+      id: string;
+      frames: { src: string }[];
+      scrollLength?: number;
+      label?: string;
+      animation?: AnimationInput;
     };
 
 export interface RowSpec {
@@ -607,7 +617,10 @@ export interface ThemeSpec {
     | 'memphis'
     | 'riso'
     | 'glitch'
-    | 'gothic';
+    | 'gothic'
+    | 'glass'
+    | 'aero'
+    | 'webcore';
   typography?: Record<string, string | number>;
   spacing?: Record<string, number>;
   radius?: Record<string, number>;

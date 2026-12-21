@@ -177,6 +177,9 @@ export const VISUAL_STYLES = [
   'riso',
   'glitch',
   'gothic',
+  'glass',
+  'aero',
+  'webcore',
 ] as const;
 
 /** Global theme of a design. Only `palette` is mandatory. */

@@ -460,6 +460,12 @@ test('efectos cinematográficos: golpe de zoom y parallax de scroll', async ({ p
     /dsg-entrance--shake/,
   );
   await expect(preview(page).locator('.dsg-entrance--zoom-punch')).toHaveCount(0);
+
+  // Y a Glitch (bandas interferidas): otra entrada cinematográfica.
+  await page.getByRole('button', { name: 'Glitch' }).click();
+  await expect(preview(page).getByRole('heading', { level: 1 }).first()).toHaveClass(
+    /dsg-entrance--glitch-in/,
+  );
 });
 
 test('collage con parallax desde el catálogo de secciones', async ({ page }) => {
@@ -490,6 +496,49 @@ test('estilos visuales: preset cyberpunk en el tema', async ({ page }) => {
   // Volver a limpio: el atributo desaparece.
   await page.getByRole('combobox', { name: 'Estilo visual' }).selectOption('clean');
   await expect(preview(page).locator('.dsg-root')).not.toHaveAttribute('data-style', /./);
+});
+
+test('película con scroll: los fotogramas avanzan con el scroll', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  await page.getByRole('button', { name: /Añadir sección/ }).click();
+  await page.getByRole('button', { name: /Película con scroll/ }).click();
+
+  // Estructura: raíz con data-index, escenario sticky y5 fotogramas
+  // (el primero visible, el resto apagados).
+  const seq = preview(page).locator('[class*="FrameSequence-module"]').first();
+  await expect(seq).toHaveAttribute('data-index', '0');
+  await expect(seq.locator('img')).toHaveCount(5);
+  await expect(seq.locator('img').first()).toHaveCSS('opacity', '1');
+  await expect(seq.locator('img').nth(1)).toHaveCSS('opacity', '0');
+
+  // Avanzar el scroll del contenedor → el índice de fotograma cambia.
+  await seq.scrollIntoViewIfNeeded();
+  await seq.evaluate((el) => {
+    // Busca el contenedor con scroll; si no lo hay, scrollea el documento.
+    let node = el.parentElement;
+    let scroller: Element | null = null;
+    while (node) {
+      const overflowY = getComputedStyle(node).overflowY;
+      if (overflowY === 'auto' || overflowY === 'scroll') {
+        scroller = node;
+        break;
+      }
+      node = node.parentElement;
+    }
+    const doc = document.scrollingElement;
+    const scrollTop = scroller ? scroller.scrollTop : (doc?.scrollTop ?? 0);
+    const sTop = scroller ? scroller.getBoundingClientRect().top : 0;
+    const eRect = el.getBoundingClientRect();
+    const contentTop = scrollTop + eRect.top - sTop;
+    const range = eRect.height - window.innerHeight;
+    const target = Math.max(0, contentTop - sTop + range * 0.3);
+    if (scroller) scroller.scrollTop = target;
+    else if (doc) doc.scrollTop = target;
+  });
+  await expect.poll(() => seq.getAttribute('data-index')).toBe('1');
+  await expect(seq.locator('img').nth(1)).toHaveCSS('opacity', '1');
 });
 
 test('vídeo con scroll-cámara (scrub)', async ({ page }) => {

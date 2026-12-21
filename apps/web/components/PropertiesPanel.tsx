@@ -114,6 +114,7 @@ const COMPONENT_TYPE_LABELS: Record<string, string> = {
   tiltCard: 'Tarjeta inclinada',
   kicker: 'Antetítulo',
   collage: 'Collage con parallax',
+  frameSequence: 'Película con scroll',
 };
 
 const ANIMATABLE_TYPES = new Set(
@@ -137,6 +138,9 @@ const STYLE_LABELS: Record<string, string> = {
   riso: 'Risograph — grano de imprenta y fotos planas',
   glitch: 'Glitch — aberración cromática en los titulares',
   gothic: 'Gótico — serif en versalitas pequeñas',
+  glass: 'Glass — superficies translúcidas con desenfoque',
+  aero: 'Frutiger Aero — esquinas burbuja y brillos suaves',
+  webcore: 'Web retro90s — Times, esquinas a cero y enlaces subrayados',
 };
 
 /** Right panel: contextual editor for the current selection. */

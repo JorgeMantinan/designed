@@ -350,3 +350,56 @@
   letter-spacing: 0.05em;
   font-weight: 700;
 }
+
+// Glass: superficies translúcidas (se mezclan con la página) y tarjetas
+// con desenfoque detrás. Ojo: la superficie se recalcula desde
+// --color-background (autoreferenciar --color-surface sería un ciclo
+// inválido en CSS).
+[data-style='glass'] > * {
+  --color-surface: color-mix(in srgb, var(--color-background) 55%, transparent);
+  --radius-md: 0.9rem;
+  --radius-lg: 1.25rem;
+  --shadow-lg: 0 18px 40px rgb(0 0 0 / 0.18);
+}
+
+[data-style='glass'] [class*='card' i] {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+// Frutiger Aero: esquinas burbuja, sombras con brillo de color y fotos
+// luminosas (el look glossy de los mid-2000).
+[data-style='aero'] > * {
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.75rem;
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 10px 26px color-mix(in srgb, var(--color-primary) 22%, rgb(0 0 0 / 0.1));
+  --shadow-lg: 0 18px 44px color-mix(in srgb, var(--color-secondary) 25%, rgb(0 0 0 / 0.12));
+}
+
+[data-style='aero'] img {
+  filter: saturate(1.15) brightness(1.05);
+}
+
+// Web retro90s (GeoCities): Times en todo, esquinas a cero y enlaces
+// subrayados — el look "HTML crudo" de la primera web.
+[data-style='webcore'] > * {
+  font-family: 'Times New Roman', Times, serif;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+}
+
+[data-style='webcore'] h1,
+[data-style='webcore'] h2,
+[data-style='webcore'] h3 {
+  font-family: 'Times New Roman', Times, serif;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 700;
+}
+
+[data-style='webcore'] a {
+  text-decoration: underline;
+}

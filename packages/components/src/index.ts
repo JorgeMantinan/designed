@@ -88,6 +88,8 @@ export { SearchBar } from './primitives/SearchBar';
 export type { SearchBarProps } from './primitives/SearchBar';
 export { Kicker } from './primitives/Kicker';
 export type { KickerProps } from './primitives/Kicker';
+export { FrameSequence } from './primitives/FrameSequence';
+export type { FrameSequenceProps } from './primitives/FrameSequence';
 
 export { FeatureCard } from './cards/FeatureCard';
 export type { FeatureCardProps } from './cards/FeatureCard';

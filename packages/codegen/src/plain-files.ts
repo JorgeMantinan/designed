@@ -762,6 +762,24 @@ function componentHtml(component: ComponentSpec, files: Map<string, string>): st
       // Sin JS no hay --pointer-*: las piezas quedan en sus posiciones.
       return `<div class="collage">${pieces}</div>`;
     }
+
+    case 'frameSequence': {
+      const imgs = component.frames
+        .map(
+          (frame, i) =>
+            `<img class="seq-frame${i === 0 ? ' seq-current' : ''}"` +
+            ` src="${esc(rewriteSrc(frame.src))}" alt=""` +
+            ` loading="${i === 0 ? 'eager' : 'lazy'}">`,
+        )
+        .join('');
+      // Sin JS no hay scrub: se queda en el primer fotograma (con controls
+      // el visitante puede reproducirlo a mano si tiene controls encendidos).
+      return (
+        `<div class="seq" style="height:${component.scrollLength * 100}vh">` +
+        `<div class="seq-stage">${imgs}` +
+        `${component.label ? `<figcaption>${esc(component.label)}</figcaption>` : ''}</div></div>`
+      );
+    }
   }
 }
 
@@ -1181,6 +1199,11 @@ p { margin: 0 0 var(--space-sm); }
 .collage .piece-3 { top: 8%; left: 64%; width: 33%; }
 .collage .piece-4 { top: 55%; left: 10%; width: 35%; }
 .collage .piece-5 { top: 54%; left: 55%; width: 36%; }
+.seq { position: relative; }
+.seq-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.seq-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.15s linear; }
+.seq-frame.seq-current { opacity: 1; }
+.seq-stage figcaption { position: absolute; right: var(--space-md); bottom: var(--space-md); left: var(--space-md); margin: 0; padding: var(--space-xs) var(--space-sm); font-size: var(--text-small); color: var(--color-text); background: color-mix(in srgb, var(--color-surface) 75%, transparent); border-radius: var(--radius-sm); text-align: center; }
 .testimonial blockquote { margin: 0; font-style: italic; }
 .testimonial figcaption {
   display: flex; gap: 0.5rem; align-items: center;
@@ -1713,6 +1736,41 @@ h1, h2, h3 {
   letter-spacing: 0.05em;
   font-weight: 700;
 }
+`;
+    case 'glass':
+      return `
+/* ── Estilo visual: glass ─────────────────────────────────────────── */
+:root {
+  --color-surface: color-mix(in srgb, var(--color-background) 55%, transparent);
+  --radius-md: 0.9rem;
+  --radius-lg: 1.25rem;
+  --shadow-lg: 0 18px 40px rgb(0 0 0 / 0.18);
+}
+[class*='card' i], .pricing, .testimonial {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+`;
+    case 'aero':
+      return `
+/* ── Estilo visual: Frutiger Aero ─────────────────────────────────── */
+:root {
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.75rem;
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 10px 26px color-mix(in srgb, var(--color-primary) 22%, rgb(0 0 0 / 0.1));
+  --shadow-lg: 0 18px 44px color-mix(in srgb, var(--color-secondary) 25%, rgb(0 0 0 / 0.12));
+}
+img { filter: saturate(1.15) brightness(1.05); }
+`;
+    case 'webcore':
+      return `
+/* ── Estilo visual: web retro90s ──────────────────────────────────── */
+:root { --radius-sm: 0; --radius-md: 0; --radius-lg: 0; }
+body, h1, h2, h3 { font-family: 'Times New Roman', Times, serif; }
+h1, h2, h3 { letter-spacing: 0; text-transform: none; font-weight: 700; }
+a { text-decoration: underline; }
 `;
     default:
       return '';

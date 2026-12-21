@@ -107,6 +107,18 @@ export const ANIMATION_CATALOG: readonly AnimationCatalogEntry[] = [
     name: 'Destello',
     description: 'Aparece con un fogonazo sobreexpuesto que se asienta en luz normal.',
   },
+  {
+    id: 'glitch-in',
+    family: 'entrance',
+    name: 'Glitch',
+    description: 'Aparece en bandas cortadas y saltos, como una señal interferida.',
+  },
+  {
+    id: 'whip-pan',
+    family: 'entrance',
+    name: 'Paneo rápido',
+    description: 'Entra deslizándose a toda velocidad con estela de movimiento.',
+  },
 
   // ── Hover ──────────────────────────────────────────────────────────────────
   {

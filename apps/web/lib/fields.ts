@@ -1066,6 +1066,27 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
       ],
     },
   ],
+  frameSequence: [
+    {
+      key: 'frames',
+      kind: 'list',
+      label: 'Fotogramas (en orden)',
+      addLabel: 'Añadir fotograma',
+      maxItems: 30,
+      hint: 'La secuencia que el scroll reproducirá; en HTML plano se queda en el primero.',
+      createItem: () => ({ src: 'https://placehold.co/1600x900?text=Frame' }),
+      itemFields: [{ key: 'src', kind: 'text', label: 'URL del fotograma', upload: true }],
+    },
+    {
+      key: 'scrollLength',
+      kind: 'number',
+      label: 'Longitud de scroll (viewports)',
+      min: 2,
+      max: 8,
+      step: 1,
+    },
+    { key: 'label', kind: 'text', label: 'Pie (opcional)' },
+  ],
 };
 
 // ── Path utilities (supports `a.b` and `a[0].b`) ─────────────────────────────
@@ -1249,6 +1270,13 @@ export function createDefaultComponent(type: ComponentType): ComponentSpec {
         { src: 'https://placehold.co/400x400', alt: 'Recorte 3', rotation: -2, depth: 0.7 },
         { src: 'https://placehold.co/400x400', alt: 'Recorte 4', rotation: 6, depth: 0.4 },
       ],
+    },
+    frameSequence: {
+      frames: [
+        { src: 'https://placehold.co/1600x900?text=Frame+1' },
+        { src: 'https://placehold.co/1600x900?text=Frame+2' },
+      ],
+      scrollLength: 4,
     },
   };
 

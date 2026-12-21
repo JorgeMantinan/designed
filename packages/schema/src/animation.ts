@@ -26,6 +26,8 @@ export const ENTRANCE_ANIMATION_TYPES = [
   'zoom-punch',
   'shake',
   'flash',
+  'glitch-in',
+  'whip-pan',
 ] as const;
 
 export const entranceAnimationSchema = z.object({

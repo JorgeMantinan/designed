@@ -1738,6 +1738,40 @@ export const SECTION_PRESETS: readonly SectionPreset[] = [
       ),
   },
   {
+    id: 'pelicula-scroll',
+    label: 'Película con scroll',
+    description: 'Un escenario a pantalla completa que avanza entre fotogramas al hacer scroll.',
+    icon: '🎬',
+    build: () =>
+      makeSection(
+        'generic',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'La cámara avanza con tu scroll',
+                  align: 'center',
+                  animation: { entrance: { type: 'fade-in' } },
+                }),
+                comp('frameSequence', newId('pelicula'), {
+                  frames: [1, 2, 3, 4, 5].map((n) => ({
+                    src: `https://placehold.co/1600x900?text=Fotograma+${n}`,
+                  })),
+                  scrollLength: 4,
+                  label: 'Fotogramas de demostración (1-5)',
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'fade-in' } } },
+      ),
+  },
+  {
     id: 'comparativa',
     label: 'Comparativa de planes',
     description: 'Tabla de funciones frente a frente con el plan destacado.',

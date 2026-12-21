@@ -261,6 +261,37 @@ describe('plainFiles (export HTML plano)', () => {
     expect(contentOf(files, 'styles.css')).toContain('.collage .piece-2');
   });
 
+  it('emite la película con scroll (sticky + primer fotograma visible)', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        const sections = input.sections as Array<{
+          rows: Array<{ columns: Array<{ components: unknown[] }> }>;
+        }>;
+        sections[0]?.rows[0]?.columns[0]?.components.push({
+          type: 'frameSequence',
+          id: 'c-pelicula',
+          frames: [
+            { src: 'https://example.com/f1.jpg' },
+            { src: 'https://example.com/f2.jpg' },
+            { src: 'https://example.com/f3.jpg' },
+          ],
+          scrollLength: 5,
+          label: 'Escena',
+        });
+      }),
+    );
+
+    const html = contentOf(files, 'index.html');
+    expect(html).toContain('class="seq" style="height:500vh"');
+    expect(html).toContain('class="seq-stage"');
+    expect(html).toContain('seq-frame seq-current');
+    expect(html).toContain('src="https://example.com/f2.jpg"');
+    expect(html).toContain('<figcaption>Escena</figcaption>');
+    const css = contentOf(files, 'styles.css');
+    expect(css).toContain('.seq-stage { position: sticky;');
+    expect(css).toContain('.seq-frame.seq-current { opacity: 1; }');
+  });
+
   it('emite las reglas del estilo visual activo en styles.css', () => {
     const files = plainFiles(
       buildSpec((input) => {
@@ -292,6 +323,9 @@ describe('plainFiles (export HTML plano)', () => {
       riso: 'feTurbulence',
       glitch: 'var(--color-error) 75%',
       gothic: 'font-variant: small-caps',
+      glass: 'backdrop-filter: blur(10px)',
+      aero: 'brightness(1.05)',
+      webcore: "'Times New Roman', Times, serif",
     };
 
     for (const [style, marker] of Object.entries(markers)) {
@@ -336,6 +370,9 @@ function styleLabel(style: string): string {
     riso: 'Risograph',
     glitch: 'glitch',
     gothic: 'gótico',
+    glass: 'glass',
+    aero: 'Frutiger Aero',
+    webcore: 'web retro90s',
   };
   return labels[style] ?? style;
 }

@@ -46,6 +46,7 @@ describe('SECTION_PRESETS', () => {
       'split-60-40',
       'split-70-30',
       'collage',
+      'pelicula-scroll',
       'comparativa',
       'video',
       'descarga',

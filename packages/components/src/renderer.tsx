@@ -8,6 +8,7 @@ import { FeatureCard } from './cards/FeatureCard';
 import { FeatureList } from './cards/FeatureList';
 import { FaqList } from './cards/FaqList';
 import { FlipCard } from './cards/FlipCard';
+import { FrameSequence } from './primitives/FrameSequence';
 import { HoverRevealCard } from './cards/HoverRevealCard';
 import { ImageCard } from './cards/ImageCard';
 import { LogoCloud } from './cards/LogoCloud';
@@ -129,6 +130,8 @@ export function SpecRenderer({ spec }: SpecRendererProps) {
       return <Kicker {...spec} />;
     case 'collage':
       return <Collage {...spec} />;
+    case 'frameSequence':
+      return <FrameSequence {...spec} />;
     default:
       return null;
   }

@@ -148,11 +148,16 @@ const validSamples = [
       { src: 'https://example.com/2.jpg', rotation: 5, depth: 0.5 },
     ],
   },
+  {
+    type: 'frameSequence',
+    id: 'c-pelicula',
+    frames: [{ src: 'https://example.com/f1.jpg' }, { src: 'https://example.com/f2.jpg' }],
+  },
 ] as const;
 
 describe('componentSchema', () => {
   it('tiene un sample válido por cada tipo del catálogo', () => {
-    expect(validSamples).toHaveLength(40);
+    expect(validSamples).toHaveLength(41);
   });
 
   it.each(validSamples)('acepta el componente $type', (sample) => {
@@ -170,6 +175,15 @@ describe('componentSchema', () => {
       id: 'c-una',
       plans: [{ name: 'Único' }],
       features: [{ label: 'Algo', values: ['✓'] }],
+    });
+    expect(one.success).toBe(false);
+  });
+
+  it('la película con scroll exige al menos dos fotogramas', () => {
+    const one = componentSchema.safeParse({
+      type: 'frameSequence',
+      id: 'c-una',
+      frames: [{ src: 'https://example.com/f1.jpg' }],
     });
     expect(one.success).toBe(false);
   });

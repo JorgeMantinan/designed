@@ -612,6 +612,24 @@ export const collageSchema = z.object({
 });
 
 /**
+ * Scroll-driven film (Higgsfield-style): a sticky full-screen stage that
+ * scrubs through an ordered frame sequence as the visitor scrolls.
+ */
+export const frameSequenceSchema = z.object({
+  type: z.literal('frameSequence'),
+  id: idSchema,
+  /** Ordered frames of the film (2-30 images). */
+  frames: z
+    .array(z.object({ src: cssUrlSchema }))
+    .min(2)
+    .max(30),
+  /** Scroll length in viewport heights (2-8): taller = slower. */
+  scrollLength: z.number().int().min(2).max(8).default(4),
+  label: z.string().max(80).optional(),
+  animation: animationSchema.optional(),
+});
+
+/**
  * Every component that can live inside a column.
  * Keep the MVP set here (★★★ primitives) and extend additively.
  */
@@ -656,6 +674,7 @@ export const componentSchema = z.discriminatedUnion('type', [
   tiltCardSchema,
   kickerSchema,
   collageSchema,
+  frameSequenceSchema,
 ]);
 
 export type ButtonSpec = z.infer<typeof buttonSchema>;
@@ -704,3 +723,4 @@ export type ComparisonTableSpec = z.infer<typeof comparisonTableSchema>;
 export type TiltCardSpec = z.infer<typeof tiltCardSchema>;
 export type KickerSpec = z.infer<typeof kickerSchema>;
 export type CollageSpec = z.infer<typeof collageSchema>;
+export type FrameSequenceSpec = z.infer<typeof frameSequenceSchema>;

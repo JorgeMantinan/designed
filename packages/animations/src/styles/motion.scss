@@ -83,6 +83,14 @@
   animation-name: dsg-flash;
 }
 
+.dsg-entrance--glitch-in.is-revealed {
+  animation-name: dsg-glitch-in;
+}
+
+.dsg-entrance--whip-pan.is-revealed {
+  animation-name: dsg-whip-pan;
+}
+
 // Cursor de máquina de escribir mientras el texto se escribe (Heading marca
 // y desmarca `data-typing` al terminar).
 .dsg-entrance--typewriter[data-typing]::after {
@@ -169,6 +177,55 @@
   to {
     opacity: 1;
     filter: brightness(1);
+  }
+}
+
+@keyframes dsg-glitch-in {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(-8px, 0, 0);
+  }
+
+  25% {
+    opacity: 1;
+    clip-path: inset(0 0 55% 0);
+    transform: translate3d(6px, 0, 0);
+  }
+
+  50% {
+    clip-path: inset(35% 0 25% 0);
+    transform: translate3d(-4px, 0, 0);
+  }
+
+  75% {
+    clip-path: inset(8% 0 4% 0);
+    transform: translate3d(2px, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+@keyframes dsg-whip-pan {
+  0% {
+    opacity: 0;
+    transform: translate3d(-45%, 0, 0) skewX(-10deg);
+    filter: blur(8px);
+  }
+
+  55% {
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
   }
 }
 
