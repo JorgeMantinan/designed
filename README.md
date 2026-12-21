@@ -27,6 +27,8 @@
   resaltada y traducción de contenidos es/en (IA opcional).
 - **Export en4 formatos**: React + TypeScript (ZIP), **HTML plano sin JavaScript**, **Astro** y
   **Angular standalone** — todos nacen del mismo `design-spec.json`, con SCSS + CSS custom properties.
+- **PWA instalable**: manifest + service worker (en producción, assets con hash en caché y
+  páginas visitadas como respaldo offline; en local, passthrough puro para no enturbiar el dev).
 
 ## 🧠 Concepto clave: "el diseño es un archivo de datos"
 

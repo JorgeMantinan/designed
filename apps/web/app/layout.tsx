@@ -1,10 +1,11 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 import '@designed/animations/styles.css';
 import '@designed/components/styles.css';
 import './globals.scss';
 
+import { PwaRegister } from '../components/PwaRegister';
 import { siteDescription, siteName, siteUrl } from '../lib/site';
 
 export const metadata: Metadata = {
@@ -46,10 +47,18 @@ export const metadata: Metadata = {
   },
 };
 
+/** Color de barra del navegador/OS (PWA). */
+export const viewport: Viewport = {
+  themeColor: '#6C5CE7',
+};
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
-      <body>{children}</body>
+      <body>
+        {children}
+        <PwaRegister />
+      </body>
     </html>
   );
 }

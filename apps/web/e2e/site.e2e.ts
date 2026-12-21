@@ -89,6 +89,43 @@ test('seguridad: cabeceras HTTP duras y sin framework expuesto', async ({ reques
   expect(builderCsp).toContain("frame-ancestors 'none'");
 });
 
+test('PWA: manifest instalable, icono y service worker', async ({ page, request }) => {
+  // Manifest servido por la convención app/manifest.ts.
+  const manifestResponse = await request.get('/manifest.webmanifest');
+  expect(manifestResponse.ok()).toBe(true);
+  const manifest = (await manifestResponse.json()) as {
+    name?: string;
+    display?: string;
+    start_url?: string;
+    icons?: Array<{ src?: string }>;
+  };
+  expect(manifest.name).toContain('designed');
+  expect(manifest.display).toBe('standalone');
+  expect(manifest.start_url).toBe('/builder');
+  expect(manifest.icons?.[0]?.src).toBe('/icon.svg');
+
+  // Icono real y la landing enlaza el manifest.
+  const icon = await request.get('/icon.svg');
+  expect(icon.ok()).toBe(true);
+  expect(icon.headers()['content-type']).toContain('image/svg+xml');
+  const landing = await request.get('/');
+  expect(await landing.text()).toContain('rel="manifest"');
+
+  // El service worker existe y la página queda bajo su control.
+  const swResponse = await request.get('/sw.js');
+  expect(swResponse.ok()).toBe(true);
+  expect(await swResponse.text()).toContain('navigate');
+
+  await page.goto('/');
+  await expect
+    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
+    .toBe(true);
+  const scope = await page.evaluate(
+    async () => (await navigator.serviceWorker.getRegistration())?.scope ?? '',
+  );
+  expect(scope).toBe(`${new URL(page.url()).origin}/`);
+});
+
 test('export: valida tamaño y devuelve errores estructurados', async ({ request }) => {
   const tooBig = await request.post('/api/export', {
     headers: { 'Content-Type': 'application/json' },
