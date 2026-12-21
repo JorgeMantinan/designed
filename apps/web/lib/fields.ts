@@ -844,6 +844,11 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
     { key: 'src', kind: 'text', label: 'URL del vídeo (MP4/WebM)' },
     { key: 'poster', kind: 'text', label: 'Imagen de portada (opcional)', upload: true },
     { key: 'controls', kind: 'checkbox', label: 'Mostrar los controles' },
+    {
+      key: 'scrub',
+      kind: 'checkbox',
+      label: 'Reproducir con el scroll (scroll-cámara)',
+    },
     { key: 'label', kind: 'text', label: 'Pie de vídeo (opcional)' },
   ],
   masonry: [

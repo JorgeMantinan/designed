@@ -492,6 +492,23 @@ test('estilos visuales: preset cyberpunk en el tema', async ({ page }) => {
   await expect(preview(page).locator('.dsg-root')).not.toHaveAttribute('data-style', /./);
 });
 
+test('vídeo con scroll-cámara (scrub)', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Añadir un vídeo a la primera columna y activarle el scrub.
+  await page.getByRole('button', { name: /^Sección 1$/ }).click();
+  await page
+    .getByRole('button', { name: /^Columna · \d+\/12$/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: '+ Vídeo' }).click();
+  await page.getByRole('checkbox', { name: /Reproducir con el scroll/ }).check();
+
+  // El reproductor queda marcado: el scroll moverá su tiempo.
+  await expect(preview(page).locator('figure[data-scrub="true"]')).toBeVisible();
+});
+
 test('multi-página: starter con páginas y cambio entre ellas', async ({ page }) => {
   // Arranque directo desde la landing (?start=ecommerce).
   await page.goto('/builder?start=ecommerce');

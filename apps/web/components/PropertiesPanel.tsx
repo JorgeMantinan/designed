@@ -129,6 +129,14 @@ const STYLE_LABELS: Record<string, string> = {
   cyberpunk: 'Cyberpunk — esquinas vivas y halo de neón',
   brutalist: 'Brutalista — sombras planas y radios a cero',
   y2k: 'Y2K — cromo líquido y esquinas burbuja',
+  vaporwave: 'Vaporwave — degradados verticales y mayúsculas anchas',
+  synthwave: 'Synthwave — cromo itálico con halo de neón',
+  artdeco: 'Art Déco — versalitas con filete fino',
+  swiss: 'Suizo — titulares compactos, graves y equilibrados',
+  memphis: 'Memphis — sombras planas con los colores de tu paleta',
+  riso: 'Risograph — grano de imprenta y fotos planas',
+  glitch: 'Glitch — aberración cromática en los titulares',
+  gothic: 'Gótico — serif en versalitas pequeñas',
 };
 
 /** Right panel: contextual editor for the current selection. */

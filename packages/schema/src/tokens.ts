@@ -159,11 +159,25 @@ export const DEFAULT_STATES = {
 } as const satisfies z.input<typeof statesSchema>;
 
 /**
- * Visual style presets layered on top of the palette: they change the
- * finish (casing, radii, shadows, photo treatment) but never the colors —
- * the palette stays the user's.
+ * Visual style presets layered on top of the palette: they change the finish
+ * (casing, radii, shadows, photo treatment, type feel) but never the colors —
+ * the palette stays the user's. Twelve looks, from clean to gothic.
  */
-export const VISUAL_STYLES = ['clean', 'vintage', 'cyberpunk', 'brutalist', 'y2k'] as const;
+export const VISUAL_STYLES = [
+  'clean',
+  'vintage',
+  'cyberpunk',
+  'brutalist',
+  'y2k',
+  'vaporwave',
+  'synthwave',
+  'artdeco',
+  'swiss',
+  'memphis',
+  'riso',
+  'glitch',
+  'gothic',
+] as const;
 
 /** Global theme of a design. Only `palette` is mandatory. */
 export const themeSchema = z.object({

@@ -13,6 +13,7 @@ import { Icon } from './icons';
 import { Image } from './primitives/Image';
 import { Kicker } from './primitives/Kicker';
 import { Spacer } from './primitives/Spacer';
+import { Video, scrubProgress } from './primitives/Video';
 import { DesignLangProvider } from './lang';
 import { Header } from './header/Header';
 
@@ -148,6 +149,39 @@ describe('Kicker', () => {
 
     expect(html).toContain('color:#FF0000');
     expect(html).toContain('muted');
+  });
+});
+
+describe('Video', () => {
+  it('renderiza el reproductor nativo con sus atributos', () => {
+    const html = renderToStaticMarkup(
+      <Video src="https://example.com/v.mp4" poster="https://example.com/p.jpg" label="Demo" />,
+    );
+
+    expect(html).toContain('src="https://example.com/v.mp4"');
+    expect(html).toContain('poster="https://example.com/p.jpg"');
+    expect(html).toContain('controls');
+    expect(html).toContain('preload="metadata"');
+    expect(html).toContain('>Demo</figcaption>');
+    expect(html).not.toContain('data-scrub');
+  });
+
+  it('marca data-scrub cuando el scroll mueve el tiempo', () => {
+    const html = renderToStaticMarkup(<Video src="https://example.com/v.mp4" scrub />);
+
+    expect(html).toContain('data-scrub="true"');
+  });
+
+  it('scrubProgress mapea la posición del elemento al tiempo0-1', () => {
+    const viewport = 800;
+    const height = 400;
+
+    expect(scrubProgress(viewport, height, viewport)).toBe(0); // por entrar
+    expect(scrubProgress(1600, height, viewport)).toBe(0); // lejos por entrar
+    expect(scrubProgress(viewport / 2, height, viewport)).toBeCloseTo(1 / 3);
+    expect(scrubProgress(-height, height, viewport)).toBe(1); // ha salido
+    expect(scrubProgress(-2000, height, viewport)).toBe(1); // muy fuera
+    expect(scrubProgress(0, -10, 0)).toBe(0); // medidas inválidas
   });
 });
 

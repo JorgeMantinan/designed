@@ -278,6 +278,34 @@ describe('plainFiles (export HTML plano)', () => {
     expect(clean).not.toContain('Estilo visual:');
   });
 
+  it('emite las reglas de cada estilo del catálogo', () => {
+    const markers: Record<string, string> = {
+      vintage: 'sepia(0.25)',
+      cyberpunk: 'text-shadow',
+      brutalist: '--shadow-md: 6px 6px 0',
+      y2k: '--radius-lg: 1.75rem',
+      vaporwave: 'linear-gradient(180deg, var(--color-accent)',
+      synthwave: 'font-style: italic',
+      artdeco: 'text-underline-offset: 0.45em',
+      swiss: 'text-wrap: balance',
+      memphis: 'var(--color-secondary);',
+      riso: 'feTurbulence',
+      glitch: 'var(--color-error) 75%',
+      gothic: 'font-variant: small-caps',
+    };
+
+    for (const [style, marker] of Object.entries(markers)) {
+      const files = plainFiles(
+        buildSpec((input) => {
+          input.theme = { ...(input.theme as Record<string, unknown>), style };
+        }),
+      );
+      const css = contentOf(files, 'styles.css');
+      expect(css, style).toContain(`Estilo visual: ${styleLabel(style)}`);
+      expect(css, style).toContain(marker);
+    }
+  });
+
   it('el 404 enlaza de vuelta a la portada', () => {
     const files = plainFiles(buildSpec());
     const html = contentOf(files, '404.html');
@@ -292,3 +320,22 @@ describe('plainFiles (export HTML plano)', () => {
     expect(css).toContain('--font-body:');
   });
 });
+
+/** Nombre exacto del comentario que identifica cada estilo en el CSS. */
+function styleLabel(style: string): string {
+  const labels: Record<string, string> = {
+    vintage: 'vintage (los70)',
+    cyberpunk: 'cyberpunk',
+    brutalist: 'brutalista',
+    y2k: 'Y2K',
+    vaporwave: 'vaporwave',
+    synthwave: 'synthwave',
+    artdeco: 'Art Déco',
+    swiss: 'Suizo',
+    memphis: 'Memphis',
+    riso: 'Risograph',
+    glitch: 'glitch',
+    gothic: 'gótico',
+  };
+  return labels[style] ?? style;
+}

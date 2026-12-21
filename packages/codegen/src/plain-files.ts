@@ -587,7 +587,8 @@ function componentHtml(component: ComponentSpec, files: Map<string, string>): st
         `<figure class="dsg-video">` +
         `<video class="video-player" src="${esc(rewriteSrc(component.src))}"` +
         `${component.poster ? ` poster="${esc(rewriteSrc(component.poster))}"` : ''}` +
-        `${component.controls ? ' controls' : ''} preload="metadata">` +
+        // Con scrub no hay JS: el vídeo se reproduce con los controles.
+        `${component.controls || component.scrub ? ' controls' : ''} preload="metadata">` +
         `Tu navegador no soporta vídeo HTML5.</video>` +
         `${component.label ? `<figcaption>${esc(component.label)}</figcaption>` : ''}</figure>`
       );
@@ -1617,6 +1618,100 @@ h1, h2 {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+`;
+    case 'vaporwave':
+      return `
+/* ── Estilo visual: vaporwave ─────────────────────────────────────── */
+h1, h2, h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, var(--color-accent), var(--color-secondary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+img { filter: saturate(1.35) contrast(1.05); }
+`;
+    case 'synthwave':
+      return `
+/* ── Estilo visual: synthwave ─────────────────────────────────────── */
+h1, h2, h3 {
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: linear-gradient(120deg, var(--color-primary), var(--color-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-primary) 55%, transparent));
+}
+`;
+    case 'artdeco':
+      return `
+/* ── Estilo visual: Art Déco ──────────────────────────────────────── */
+h1, h2, h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+}
+`;
+    case 'swiss':
+      return `
+/* ── Estilo visual: Suizo ─────────────────────────────────────────── */
+h1, h2, h3 {
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-weight: 800;
+  text-wrap: balance;
+}
+`;
+    case 'memphis':
+      return `
+/* ── Estilo visual: Memphis ───────────────────────────────────────── */
+:root {
+  --shadow-sm: 3px 3px 0 var(--color-secondary);
+  --shadow-md: 6px 6px 0 var(--color-accent);
+  --shadow-lg: 10px 10px 0 var(--color-primary);
+}
+h1, h2, h3 { text-transform: uppercase; font-weight: 800; }
+`;
+    case 'riso':
+      return `
+/* ── Estilo visual: Risograph ─────────────────────────────────────── */
+body { position: relative; }
+body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+}
+h1, h2, h3 { text-transform: uppercase; letter-spacing: 0.05em; }
+img { filter: saturate(1.3) contrast(1.12); }
+`;
+    case 'glitch':
+      return `
+/* ── Estilo visual: glitch ────────────────────────────────────────── */
+h1, h2, h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-shadow:
+    2px 0 color-mix(in srgb, var(--color-error) 75%, transparent),
+    -2px 0 color-mix(in srgb, var(--color-secondary) 75%, transparent);
+}
+`;
+    case 'gothic':
+      return `
+/* ── Estilo visual: gótico ────────────────────────────────────────── */
+h1, h2, h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  font-weight: 700;
 }
 `;
     default:

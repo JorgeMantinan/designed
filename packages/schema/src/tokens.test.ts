@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FONT_STACK, paletteSchema, themeSchema } from './tokens';
+import { FONT_STACK, VISUAL_STYLES, paletteSchema, themeSchema } from './tokens';
 
 const validPalette = {
   primary: '#6C5CE7',
@@ -51,7 +51,8 @@ describe('themeSchema', () => {
   });
 
   it('acepta los presets de estilo visual y rechaza desconocidos', () => {
-    for (const style of ['vintage', 'cyberpunk', 'brutalist', 'y2k'] as const) {
+    for (const style of VISUAL_STYLES) {
+      if (style === 'clean') continue;
       const result = themeSchema.safeParse({ palette: validPalette, style });
       expect(result.success, style).toBe(true);
       if (result.success) expect(result.data.style).toBe(style);

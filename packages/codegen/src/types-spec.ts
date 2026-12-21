@@ -395,6 +395,7 @@ export type ComponentSpec =
       src: string;
       poster?: string;
       controls?: boolean;
+      scrub?: boolean;
       label?: string;
       animation?: AnimationInput;
     }
@@ -593,7 +594,20 @@ export interface ThemeSpec {
     textMuted?: string;
   };
   /** Visual preset over the palette (finish only, never colors). */
-  style?: 'clean' | 'vintage' | 'cyberpunk' | 'brutalist' | 'y2k';
+  style?:
+    | 'clean'
+    | 'vintage'
+    | 'cyberpunk'
+    | 'brutalist'
+    | 'y2k'
+    | 'vaporwave'
+    | 'synthwave'
+    | 'artdeco'
+    | 'swiss'
+    | 'memphis'
+    | 'riso'
+    | 'glitch'
+    | 'gothic';
   typography?: Record<string, string | number>;
   spacing?: Record<string, number>;
   radius?: Record<string, number>;

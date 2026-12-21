@@ -415,6 +415,12 @@ export const videoSchema = z.object({
   src: cssUrlSchema,
   poster: cssUrlSchema.optional(),
   controls: z.boolean().default(true),
+  /**
+   * Scroll-scrub ("scroll-cámara"): el scroll mueve `currentTime` del
+   * vídeo (0 = entra en pantalla, 1 = sale). Solo con JS; en exports sin
+   * JS el vídeo se reproduce con los controles.
+   */
+  scrub: z.boolean().default(false),
   label: z.string().max(80).optional(),
   animation: animationSchema.optional(),
 });
