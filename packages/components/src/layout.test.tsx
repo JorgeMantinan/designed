@@ -203,6 +203,39 @@ describe('Section', () => {
     expect(html).toContain('screen');
   });
 
+  it('marca la sección con parallax de scroll cuando se activa', () => {
+    const withParallax = renderToStaticMarkup(
+      <Section
+        {...parseSection({
+          id: 'p-one',
+          parallax: true,
+          rows: [
+            {
+              id: 'r',
+              columns: [{ id: 'c', components: [{ type: 'heading', id: 'h', text: 'Hola' }] }],
+            },
+          ],
+        })}
+      />,
+    );
+    expect(withParallax).toContain('parallax');
+
+    const without = renderToStaticMarkup(
+      <Section
+        {...parseSection({
+          id: 'p-none',
+          rows: [
+            {
+              id: 'r',
+              columns: [{ id: 'c', components: [{ type: 'heading', id: 'h', text: 'Hola' }] }],
+            },
+          ],
+        })}
+      />,
+    );
+    expect(without).not.toContain('parallax');
+  });
+
   it('oculta columnas según breakpoint con data-hide', () => {
     const html = renderToStaticMarkup(
       <Section

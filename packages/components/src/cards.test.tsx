@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { Collage } from './cards/Collage';
 import { ComparisonTable } from './cards/ComparisonTable';
 import { FaqList } from './cards/FaqList';
 import { FeatureCard } from './cards/FeatureCard';
@@ -98,6 +99,34 @@ describe('TiltCard', () => {
 
     expect(html).toContain('Solo texto');
     expect(html).not.toContain('<img');
+  });
+});
+
+describe('Collage', () => {
+  const images = [
+    { src: 'https://example.com/1.jpg', alt: 'Recorte 1', rotation: -6, depth: 0.8 },
+    { src: 'https://example.com/2.jpg', alt: 'Recorte 2', rotation: 5, depth: 0.5 },
+    { src: 'https://example.com/3.jpg', alt: 'Recorte 3' },
+  ];
+
+  it('esparce las piezas con su rotación y profundidad propias', () => {
+    const html = renderToStaticMarkup(<Collage images={images} />);
+
+    expect(html).toContain('https://example.com/1.jpg');
+    expect(html).toContain('https://example.com/3.jpg');
+    expect(html).toContain('--rot:-6deg');
+    expect(html).toContain('--depth:0.8');
+    // La pieza sin rotación/profundidad usa los defaults.
+    expect(html).toContain('--rot:0deg');
+    expect(html).toContain('--depth:0.6');
+    expect((html.match(/<figure/g) ?? []).length).toBe(3);
+  });
+
+  it('las piezas son lazy y con texto alternativo', () => {
+    const html = renderToStaticMarkup(<Collage images={images} />);
+
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('alt="Recorte 1"');
   });
 });
 

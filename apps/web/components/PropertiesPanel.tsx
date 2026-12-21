@@ -2,7 +2,7 @@
 
 import { BACKGROUND_EFFECTS } from '@designed/animations';
 import { Button } from '@designed/components';
-import { SECTION_KINDS } from '@designed/schema';
+import { SECTION_KINDS, VISUAL_STYLES } from '@designed/schema';
 import type { DesignSpec, ImageOverlayInput, NavItem } from '@designed/schema';
 import { toCssVariables } from '@designed/tokens';
 import { useMemo, useState } from 'react';
@@ -113,6 +113,7 @@ const COMPONENT_TYPE_LABELS: Record<string, string> = {
   comparisonTable: 'Comparativa de planes',
   tiltCard: 'Tarjeta inclinada',
   kicker: 'Antetítulo',
+  collage: 'Collage con parallax',
 };
 
 const ANIMATABLE_TYPES = new Set(
@@ -120,6 +121,15 @@ const ANIMATABLE_TYPES = new Set(
     (type) => !['badge', 'divider', 'spacer', 'marquee'].includes(type),
   ),
 );
+
+/** Etiquetas de los presets de estilo visual (capa de acabado sobre la paleta). */
+const STYLE_LABELS: Record<string, string> = {
+  clean: 'Limpio (sin cambios)',
+  vintage: 'Vintage — versalitas de los70 y fotos viradas',
+  cyberpunk: 'Cyberpunk — esquinas vivas y halo de neón',
+  brutalist: 'Brutalista — sombras planas y radios a cero',
+  y2k: 'Y2K — cromo líquido y esquinas burbuja',
+};
 
 /** Right panel: contextual editor for the current selection. */
 export function PropertiesPanel() {
@@ -440,6 +450,21 @@ function DesignSettingsPanel() {
           <code>--color-error</code>: los usa el formulario (campo inválido, confirmación) y la
           cuenta atrás expirada.
         </p>
+      </PanelSection>
+
+      <PanelSection title="Estilo visual">
+        <SelectField
+          label="Estilo visual"
+          value={state.spec.theme.style}
+          options={VISUAL_STYLES.map((style) => ({
+            value: style,
+            label: STYLE_LABELS[style] ?? style,
+          }))}
+          hint="Capa de acabado sobre tu paleta: cambia tipografía, radios, sombras y fotos, pero nunca los colores."
+          onChange={(value) =>
+            update((draft) => void (draft.theme.style = value as typeof draft.theme.style))
+          }
+        />
       </PanelSection>
 
       <PanelSection title="Tipografía">
@@ -1376,6 +1401,16 @@ function SectionForm({ sectionId }: { sectionId: string }) {
           onChange={(value) =>
             patch((target) => void (target.minHeight = value as SectionDraft['minHeight']))
           }
+        />
+        <SelectField
+          label="Parallax de scroll"
+          value={section.parallax ? 'si' : 'no'}
+          options={[
+            { value: 'no', label: 'Desactivado' },
+            { value: 'si', label: 'Sí — las filas se desplazan a distinta velocidad' },
+          ]}
+          hint="Efecto cinematográfico al hacer scroll (CSS puro; si el navegador no lo soporta, no pasa nada)."
+          onChange={(value) => patch((target) => void (target.parallax = value === 'si'))}
         />
         <div className={s.twoCols}>
           <SliderNumberField

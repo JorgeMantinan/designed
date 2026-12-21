@@ -127,6 +127,8 @@ export type {
 } from './cards/ComparisonTable';
 export { TiltCard } from './cards/TiltCard';
 export type { TiltCardProps } from './cards/TiltCard';
+export { Collage } from './cards/Collage';
+export type { CollageProps, CollagePiece } from './cards/Collage';
 
 export { Carousel } from './carousel/Carousel';
 export type { CarouselProps, CarouselSlideData } from './carousel/Carousel';

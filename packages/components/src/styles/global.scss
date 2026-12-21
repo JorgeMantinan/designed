@@ -168,3 +168,73 @@
 .dsg-overlay--vignette {
   background: radial-gradient(circle at center, transparent 45%, var(--overlay-color, #000) 100%);
 }
+
+// ── Estilos visuales (preset del tema: data-style en .dsg-root) ─────────────
+// Capa de acabado sobre la paleta del usuario: NUNCA tocan los colores.
+// Ojo: los tokens viajan como variables INLINE en .dsg-root (un estilo
+// inline gana a cualquier hoja), así que los presets redeclaran sus vars en
+// los hijos directos — cualquier declaración propia vence a la herencia.
+
+// Vintage (los70): versalitas espaciadas y fotos viradas.
+[data-style='vintage'] h1,
+[data-style='vintage'] h2,
+[data-style='vintage'] h3 {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-style='vintage'] img {
+  filter: sepia(0.25) saturate(0.92) contrast(1.04);
+}
+
+// Cyberpunk: esquinas vivas y halo de neón en los titulares.
+[data-style='cyberpunk'] > * {
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+}
+
+[data-style='cyberpunk'] h1,
+[data-style='cyberpunk'] h2,
+[data-style='cyberpunk'] h3 {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 0 14px color-mix(in srgb, var(--color-primary) 65%, transparent);
+}
+
+// Neo-brutalismo: radios a cero y sombras planas desplazadas.
+[data-style='brutalist'] > * {
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-sm: 3px 3px 0 rgb(0 0 0 / 0.85);
+  --shadow-md: 6px 6px 0 rgb(0 0 0 / 0.85);
+  --shadow-lg: 10px 10px 0 rgb(0 0 0 / 0.85);
+}
+
+[data-style='brutalist'] h1,
+[data-style='brutalist'] h2,
+[data-style='brutalist'] h3 {
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+// Y2K: cromo líquido y esquinas burbuja.
+[data-style='y2k'] > * {
+  --radius-sm: 0.6rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.75rem;
+}
+
+[data-style='y2k'] h1,
+[data-style='y2k'] h2 {
+  background: linear-gradient(
+    120deg,
+    var(--color-secondary),
+    var(--color-accent),
+    var(--color-primary)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

@@ -140,11 +140,19 @@ const validSamples = [
     text: 'Gira hacia el puntero en 3D.',
   },
   { type: 'kicker', id: 'c-antetitulo', text: 'Novedades' },
+  {
+    type: 'collage',
+    id: 'c-collage',
+    images: [
+      { src: 'https://example.com/1.jpg', rotation: -6, depth: 0.8 },
+      { src: 'https://example.com/2.jpg', rotation: 5, depth: 0.5 },
+    ],
+  },
 ] as const;
 
 describe('componentSchema', () => {
   it('tiene un sample válido por cada tipo del catálogo', () => {
-    expect(validSamples).toHaveLength(39);
+    expect(validSamples).toHaveLength(40);
   });
 
   it.each(validSamples)('acepta el componente $type', (sample) => {

@@ -583,6 +583,29 @@ export const kickerSchema = z.object({
 });
 
 /**
+ * Photo collage: cut-out pieces scattered and rotated over each other, each
+ * one drifting with the pointer at its own depth (parallax de puntero).
+ */
+export const collageSchema = z.object({
+  type: z.literal('collage'),
+  id: idSchema,
+  images: z
+    .array(
+      z.object({
+        src: cssUrlSchema,
+        alt: z.string().max(200).default(''),
+        /** Rotation of the piece in degrees (-20 to 20). */
+        rotation: z.number().min(-20).max(20).default(0),
+        /** Parallax depth (0.2-1): how far the piece follows the pointer. */
+        depth: z.number().min(0.2).max(1).default(0.6),
+      }),
+    )
+    .min(2)
+    .max(5),
+  animation: animationSchema.optional(),
+});
+
+/**
  * Every component that can live inside a column.
  * Keep the MVP set here (★★★ primitives) and extend additively.
  */
@@ -626,6 +649,7 @@ export const componentSchema = z.discriminatedUnion('type', [
   comparisonTableSchema,
   tiltCardSchema,
   kickerSchema,
+  collageSchema,
 ]);
 
 export type ButtonSpec = z.infer<typeof buttonSchema>;
@@ -673,3 +697,4 @@ export type SearchBarSpec = z.infer<typeof searchBarSchema>;
 export type ComparisonTableSpec = z.infer<typeof comparisonTableSchema>;
 export type TiltCardSpec = z.infer<typeof tiltCardSchema>;
 export type KickerSpec = z.infer<typeof kickerSchema>;
+export type CollageSpec = z.infer<typeof collageSchema>;

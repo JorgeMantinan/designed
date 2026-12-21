@@ -436,6 +436,62 @@ test('hero a pantalla completa con titular typewriter', async ({ page }) => {
   await expect(title).toHaveText('De la idea a la web en un solo lugar');
 });
 
+test('efectos cinematográficos: golpe de zoom y parallax de scroll', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  //1. Sección → "Parallax de scroll": las filas se desplazan a distinta
+  // velocidad al cruzar el viewport (CSS scroll-driven, sin JS).
+  await page.getByRole('button', { name: /^Sección 1$/ }).click();
+  await page.getByRole('combobox', { name: 'Parallax de scroll' }).selectOption('si');
+  await expect(preview(page).locator('section').first()).toHaveClass(/parallax/);
+
+  //2. Titular → entrada cinematográfica "Golpe de zoom" (estilo Higgsfield).
+  await preview(page).getByRole('heading', { level: 1 }).first().click();
+  await page.getByRole('button', { name: /Animaciones/ }).click();
+  await page.getByRole('button', { name: 'Golpe de zoom' }).click();
+  await expect(preview(page).getByRole('heading', { level: 1 }).first()).toHaveClass(
+    /dsg-entrance--zoom-punch/,
+  );
+
+  // Cambiar a Temblor de cámara: mismo slot, otro efecto.
+  await page.getByRole('button', { name: 'Temblor de cámara' }).click();
+  await expect(preview(page).getByRole('heading', { level: 1 }).first()).toHaveClass(
+    /dsg-entrance--shake/,
+  );
+  await expect(preview(page).locator('.dsg-entrance--zoom-punch')).toHaveCount(0);
+});
+
+test('collage con parallax desde el catálogo de secciones', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  await page.getByRole('button', { name: /Añadir sección/ }).click();
+  await page.getByRole('button', { name: /Collage con parallax/ }).click();
+
+  // La preview pinta las piezas con su slot, rotación y profundidad.
+  const collage = preview(page).locator('[class*="Collage-module"]').first();
+  await expect(collage.locator('figure')).toHaveCount(4);
+  await expect(collage.locator('figure').first()).toHaveAttribute('style', /--rot: -6deg/);
+  await expect(collage.locator('figure').first()).toHaveAttribute('style', /--depth: 0.85/);
+  await expect(
+    preview(page).getByRole('heading', { name: 'Un collage que reacciona a tu ratón' }),
+  ).toBeVisible();
+});
+
+test('estilos visuales: preset cyberpunk en el tema', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // El panel global incluye el preset de acabado (capa sobre la paleta).
+  await page.getByRole('combobox', { name: 'Estilo visual' }).selectOption('cyberpunk');
+  await expect(preview(page).locator('.dsg-root')).toHaveAttribute('data-style', 'cyberpunk');
+
+  // Volver a limpio: el atributo desaparece.
+  await page.getByRole('combobox', { name: 'Estilo visual' }).selectOption('clean');
+  await expect(preview(page).locator('.dsg-root')).not.toHaveAttribute('data-style', /./);
+});
+
 test('multi-página: starter con páginas y cambio entre ellas', async ({ page }) => {
   // Arranque directo desde la landing (?start=ecommerce).
   await page.goto('/builder?start=ecommerce');

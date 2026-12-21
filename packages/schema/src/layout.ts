@@ -76,6 +76,8 @@ export const sectionSchema = z.object({
   width: z.enum(['contained', 'full']).default('contained'),
   /** `screen` fills the viewport height and centers the content (full-height heroes). */
   minHeight: z.enum(['auto', 'screen']).default('auto'),
+  /** Rows drift at different speeds while scrolling (CSS scroll-driven parallax). */
+  parallax: z.boolean().default(false),
   /** Entrance animation applied to the whole section. */
   animation: animationSchema.optional(),
 });

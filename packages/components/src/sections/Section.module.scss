@@ -37,6 +37,55 @@
   min-height: 100dvh;
 }
 
+// ── Parallax de scroll (capas a distinta velocidad) ─────────────────────────
+// CSS puro con scroll-driven animations (`animation-timeline: view()`): cada
+// fila se desplaza a una velocidad distinta al cruzar el viewport, como las
+// capas de profundidad de un plano cinematográfico. Sin soporte del navegador
+// o con prefers-reduced-motion, las filas quedan quietas (degradación limpia).
+.parallax .row {
+  animation: dsg-row-parallax linear both;
+  animation-timeline: view();
+  animation-range: cover;
+}
+
+.parallax .row:nth-child(1) {
+  --shift: 2.5rem;
+}
+
+.parallax .row:nth-child(2) {
+  --shift: -1.75rem;
+}
+
+.parallax .row:nth-child(3) {
+  --shift: 1.25rem;
+}
+
+.parallax .row:nth-child(n + 4) {
+  --shift: -0.75rem;
+}
+
+@keyframes dsg-row-parallax {
+  from {
+    translate: 0 var(--shift, 0px);
+  }
+
+  to {
+    translate: 0 calc(var(--shift, 0px) * -1);
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  .parallax .row {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax .row {
+    animation: none;
+  }
+}
+
 .row {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

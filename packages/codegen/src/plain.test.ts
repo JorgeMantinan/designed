@@ -236,6 +236,48 @@ describe('plainFiles (export HTML plano)', () => {
     expect(css).toContain('.kicker-primary');
   });
 
+  it('emite el collage con sus piezas rotadas y sus slots', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        const sections = input.sections as Array<{
+          rows: Array<{ columns: Array<{ components: unknown[] }> }>;
+        }>;
+        sections[0]?.rows[0]?.columns[0]?.components.push({
+          type: 'collage',
+          id: 'c-collage',
+          images: [
+            { src: 'https://example.com/1.jpg', alt: 'Recorte 1', rotation: -6, depth: 0.8 },
+            { src: 'https://example.com/2.jpg', alt: 'Recorte 2', rotation: 5, depth: 0.5 },
+          ],
+        });
+      }),
+    );
+
+    const html = contentOf(files, 'index.html');
+    expect(html).toContain('class="collage"');
+    expect(html).toContain('collage-piece piece-1');
+    expect(html).toContain('--rot:-6deg;--depth:0.8');
+    expect(html).toContain('alt="Recorte 2"');
+    expect(contentOf(files, 'styles.css')).toContain('.collage .piece-2');
+  });
+
+  it('emite las reglas del estilo visual activo en styles.css', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        input.theme = { ...(input.theme as Record<string, unknown>), style: 'brutalist' };
+      }),
+    );
+    const css = contentOf(files, 'styles.css');
+
+    expect(css).toContain('Estilo visual: brutalista');
+    expect(css).toContain('--shadow-lg: 10px 10px 0');
+    expect(css).toContain('text-transform: uppercase');
+
+    // Con estilo "clean" no se inyecta ninguna regla extra.
+    const clean = contentOf(plainFiles(buildSpec()), 'styles.css');
+    expect(clean).not.toContain('Estilo visual:');
+  });
+
   it('el 404 enlaza de vuelta a la portada', () => {
     const files = plainFiles(buildSpec());
     const html = contentOf(files, '404.html');

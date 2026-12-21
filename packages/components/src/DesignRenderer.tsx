@@ -65,7 +65,11 @@ export function DesignRenderer({ spec, pageId }: DesignRendererProps) {
 
   return (
     <DesignLangProvider lang={design.meta.lang}>
-      <div className={cx('dsg-root', layoutClasses)} style={cssVariables}>
+      <div
+        className={cx('dsg-root', layoutClasses)}
+        style={cssVariables}
+        data-style={design.theme.style === 'clean' ? undefined : design.theme.style}
+      >
         {/* El menú inferior se renderiza DESPUÉS del contenido: así
             position:sticky funciona (anclado al final del flujo). */}
         {/* Ruta pública de la página mostrada: resalta el enlace activo del menú. */}

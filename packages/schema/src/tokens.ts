@@ -158,9 +158,18 @@ export const DEFAULT_STATES = {
   error: '#DC2626',
 } as const satisfies z.input<typeof statesSchema>;
 
+/**
+ * Visual style presets layered on top of the palette: they change the
+ * finish (casing, radii, shadows, photo treatment) but never the colors —
+ * the palette stays the user's.
+ */
+export const VISUAL_STYLES = ['clean', 'vintage', 'cyberpunk', 'brutalist', 'y2k'] as const;
+
 /** Global theme of a design. Only `palette` is mandatory. */
 export const themeSchema = z.object({
   palette: paletteSchema,
+  /** Visual preset applied over the palette (see VISUAL_STYLES). */
+  style: z.enum(VISUAL_STYLES).default('clean'),
   typography: typographySchema.default({ ...DEFAULT_TYPOGRAPHY }),
   spacing: spacingSchema.default({ ...DEFAULT_SPACING }),
   radius: radiusSchema.default({ ...DEFAULT_RADIUS }),

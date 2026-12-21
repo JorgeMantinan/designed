@@ -191,6 +191,18 @@ describe('DesignRenderer', () => {
     expect(minimalHtml).toContain('data-layout="top"');
     expect(minimalHtml).toContain('--color-primary');
   });
+
+  it('aplica el preset de estilo visual como data-style en la raíz', () => {
+    const styled = mustParse({
+      ...exampleDesignSpec,
+      theme: { ...exampleDesignSpec.theme, style: 'cyberpunk' },
+    });
+    const styledHtml = renderToStaticMarkup(<DesignRenderer spec={styled} />);
+
+    expect(styledHtml).toContain('data-style="cyberpunk"');
+    // El estilo limpio no ensucia el HTML con el atributo.
+    expect(html).not.toContain('data-style=');
+  });
 });
 
 describe('DesignRenderer i18n (contenido por idioma)', () => {

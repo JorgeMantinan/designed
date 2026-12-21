@@ -2,6 +2,7 @@ import type { ComponentSpec } from '@designed/schema';
 
 import { BlogPostCard } from './cards/BlogPostCard';
 import { CardCarousel } from './cards/CardCarousel';
+import { Collage } from './cards/Collage';
 import { ComparisonTable } from './cards/ComparisonTable';
 import { FeatureCard } from './cards/FeatureCard';
 import { FeatureList } from './cards/FeatureList';
@@ -126,6 +127,8 @@ export function SpecRenderer({ spec }: SpecRendererProps) {
       return <TiltCard {...spec} />;
     case 'kicker':
       return <Kicker {...spec} />;
+    case 'collage':
+      return <Collage {...spec} />;
     default:
       return null;
   }

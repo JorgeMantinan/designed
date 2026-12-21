@@ -20,7 +20,10 @@ export interface EntranceAnimationInput {
     | 'reveal-up'
     | 'flip-in'
     | 'bounce-in'
-    | 'typewriter';
+    | 'typewriter'
+    | 'zoom-punch'
+    | 'shake'
+    | 'flash';
   durationMs?: number;
   delayMs?: number;
   easing?: 'linear' | 'ease' | 'ease-in' | 'ease-out' | 'ease-in-out';
@@ -475,6 +478,12 @@ export type ComponentSpec =
       tone?: 'default' | 'primary' | 'muted' | 'inverse';
       color?: string;
       animation?: AnimationInput;
+    }
+  | {
+      type: 'collage';
+      id: string;
+      images: { src: string; alt?: string; rotation?: number; depth?: number }[];
+      animation?: AnimationInput;
     };
 
 export interface RowSpec {
@@ -501,6 +510,8 @@ export interface SectionSpec {
   padding?: SectionPadding;
   width?: 'contained' | 'full';
   minHeight?: 'auto' | 'screen';
+  /** Rows drift at different speeds while scrolling (CSS scroll-driven parallax). */
+  parallax?: boolean;
   animation?: AnimationInput;
 }
 
@@ -581,6 +592,8 @@ export interface ThemeSpec {
     text?: string;
     textMuted?: string;
   };
+  /** Visual preset over the palette (finish only, never colors). */
+  style?: 'clean' | 'vintage' | 'cyberpunk' | 'brutalist' | 'y2k';
   typography?: Record<string, string | number>;
   spacing?: Record<string, number>;
   radius?: Record<string, number>;

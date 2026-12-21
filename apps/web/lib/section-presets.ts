@@ -1676,6 +1676,68 @@ export const SECTION_PRESETS: readonly SectionPreset[] = [
       ),
   },
   {
+    id: 'collage',
+    label: 'Collage con parallax',
+    description:
+      'Piezas de foto rotadas y esparcidas que siguen al puntero a distinta profundidad.',
+    icon: '🖇️',
+    build: () =>
+      makeSection(
+        'generic',
+        [
+          makeRow([
+            makeColumn(
+              [
+                comp('kicker', newId('antetitulo'), { text: 'Recortes', align: 'center' }),
+                comp('heading', newId('titulo'), {
+                  level: 2,
+                  text: 'Un collage que reacciona a tu ratón',
+                  align: 'center',
+                  animation: { entrance: { type: 'zoom-punch' } },
+                }),
+                comp('text', newId('texto'), {
+                  text: 'Cada pieza se mueve a su propia velocidad al mover el puntero, como recortes sobre la mesa.',
+                  align: 'center',
+                  maxWidthPx: 560,
+                }),
+                comp('collage', newId('collage'), {
+                  images: [
+                    {
+                      src: 'https://placehold.co/400x400?text=1',
+                      alt: 'Recorte 1',
+                      rotation: -6,
+                      depth: 0.85,
+                    },
+                    {
+                      src: 'https://placehold.co/400x400?text=2',
+                      alt: 'Recorte 2',
+                      rotation: 5,
+                      depth: 0.5,
+                    },
+                    {
+                      src: 'https://placehold.co/400x400?text=3',
+                      alt: 'Recorte 3',
+                      rotation: -3,
+                      depth: 0.7,
+                    },
+                    {
+                      src: 'https://placehold.co/400x400?text=4',
+                      alt: 'Recorte 4',
+                      rotation: 7,
+                      depth: 0.4,
+                    },
+                  ],
+                }),
+              ],
+              12,
+              'center',
+            ),
+          ]),
+        ],
+        { animation: { entrance: { type: 'fade-in' } } },
+      ),
+  },
+  {
     id: 'comparativa',
     label: 'Comparativa de planes',
     description: 'Tabla de funciones frente a frente con el plan destacado.',

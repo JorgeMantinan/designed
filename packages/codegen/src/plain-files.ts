@@ -747,6 +747,20 @@ function componentHtml(component: ComponentSpec, files: Map<string, string>): st
 
     case 'kicker':
       return `<span class="kicker kicker-${component.tone}">${esc(component.text)}</span>`;
+
+    case 'collage': {
+      const pieces = component.images
+        .map(
+          (image, index) =>
+            `<figure class="collage-piece piece-${index + 1}"` +
+            ` style="--rot:${image.rotation}deg;--depth:${image.depth}">` +
+            `<img src="${esc(rewriteSrc(image.src))}" alt="${esc(image.alt)}" loading="lazy">` +
+            `</figure>`,
+        )
+        .join('');
+      // Sin JS no hay --pointer-*: las piezas quedan en sus posiciones.
+      return `<div class="collage">${pieces}</div>`;
+    }
   }
 }
 
@@ -1157,6 +1171,15 @@ p { margin: 0 0 var(--space-sm); }
 .kicker-primary { color: var(--color-primary-text); }
 .kicker-muted { color: var(--color-text-muted); }
 .kicker-inverse { color: var(--color-on-primary); }
+.collage { position: relative; aspect-ratio: 5 / 4; min-height: 16rem; }
+.collage-piece { position: absolute; margin: 0; padding: 0.45rem 0.45rem 1.6rem; background: #fff; border-radius: 2px; box-shadow: var(--shadow-md); rotate: var(--rot, 0deg); translate: calc(var(--pointer-x, 0px) * var(--depth, 0.6)) calc(var(--pointer-y, 0px) * var(--depth, 0.6)); }
+.collage-piece::before { content: ''; position: absolute; top: -0.55rem; left: 50%; width: 3.5rem; height: 1.05rem; background: color-mix(in srgb, #f6e7c1 78%, transparent); border-inline: 1px dashed color-mix(in srgb, #b9975b 45%, transparent); translate: -50% 0; rotate: -3deg; }
+.collage-piece img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 1px; }
+.collage .piece-1 { top: 5%; left: 4%; width: 40%; }
+.collage .piece-2 { top: 26%; left: 33%; width: 37%; }
+.collage .piece-3 { top: 8%; left: 64%; width: 33%; }
+.collage .piece-4 { top: 55%; left: 10%; width: 35%; }
+.collage .piece-5 { top: 54%; left: 55%; width: 36%; }
 .testimonial blockquote { margin: 0; font-style: italic; }
 .testimonial figcaption {
   display: flex; gap: 0.5rem; align-items: center;
@@ -1545,7 +1568,60 @@ p { margin: 0 0 var(--space-sm); }
   border: 0; border-radius: var(--radius-pill); cursor: pointer;
 }
 .dsg-search-button:hover { filter: brightness(0.94); }
+${visualStyleCss(design.theme.style)}
 `;
+}
+
+/**
+ * Reglas del preset de estilo visual para el HTML plano (y sus derivados
+ * Astro/Angular, que comparten `stylesCss`). Sin atributo: el CSS ya se
+ * genera por diseño, así que aquí salen solo las del estilo activo.
+ */
+export function visualStyleCss(style: string): string {
+  switch (style) {
+    case 'vintage':
+      return `
+/* ── Estilo visual: vintage (los70) ───────────────────────────────── */
+h1, h2, h3 { letter-spacing: 0.06em; text-transform: uppercase; }
+img { filter: sepia(0.25) saturate(0.92) contrast(1.04); }
+`;
+    case 'cyberpunk':
+      return `
+/* ── Estilo visual: cyberpunk ─────────────────────────────────────── */
+:root { --radius-sm: 0; --radius-md: 0; --radius-lg: 0; }
+h1, h2, h3 {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 0 14px color-mix(in srgb, var(--color-primary) 65%, transparent);
+}
+`;
+    case 'brutalist':
+      return `
+/* ── Estilo visual: brutalista ────────────────────────────────────── */
+:root {
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-sm: 3px 3px 0 rgb(0 0 0 / 0.85);
+  --shadow-md: 6px 6px 0 rgb(0 0 0 / 0.85);
+  --shadow-lg: 10px 10px 0 rgb(0 0 0 / 0.85);
+}
+h1, h2, h3 { text-transform: uppercase; font-weight: 800; }
+`;
+    case 'y2k':
+      return `
+/* ── Estilo visual: Y2K ───────────────────────────────────────────── */
+:root { --radius-sm: 0.6rem; --radius-md: 1rem; --radius-lg: 1.75rem; }
+h1, h2 {
+  background: linear-gradient(120deg, var(--color-secondary), var(--color-accent), var(--color-primary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+`;
+    default:
+      return '';
+  }
 }
 
 /**

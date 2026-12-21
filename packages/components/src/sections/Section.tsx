@@ -41,6 +41,7 @@ export function Section({
   padding,
   width,
   minHeight,
+  parallax,
   animation,
   className,
 }: SectionProps) {
@@ -57,6 +58,7 @@ export function Section({
         s.section,
         width === 'full' && s.full,
         minHeight === 'screen' && s.screen,
+        parallax && s.parallax,
         motion.className,
         className,
       )}

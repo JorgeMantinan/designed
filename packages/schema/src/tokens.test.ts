@@ -46,6 +46,20 @@ describe('themeSchema', () => {
     expect(theme.states.success).toBe('#16A34A');
     expect(theme.states.warning).toBe('#D97706');
     expect(theme.states.error).toBe('#DC2626');
+    // Preset de estilo visual: apagado por defecto.
+    expect(theme.style).toBe('clean');
+  });
+
+  it('acepta los presets de estilo visual y rechaza desconocidos', () => {
+    for (const style of ['vintage', 'cyberpunk', 'brutalist', 'y2k'] as const) {
+      const result = themeSchema.safeParse({ palette: validPalette, style });
+      expect(result.success, style).toBe(true);
+      if (result.success) expect(result.data.style).toBe(style);
+    }
+
+    expect(themeSchema.safeParse({ palette: validPalette, style: 'steampunk' }).success).toBe(
+      false,
+    );
   });
 
   it('permite sobreescribir tokens parciales', () => {

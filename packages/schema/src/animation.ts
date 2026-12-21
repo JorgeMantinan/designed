@@ -22,6 +22,10 @@ export const ENTRANCE_ANIMATION_TYPES = [
   'flip-in',
   'bounce-in',
   'typewriter',
+  // ── Cinematográficos (estilo Higgsfield) ───────────────────────────────────
+  'zoom-punch',
+  'shake',
+  'flash',
 ] as const;
 
 export const entranceAnimationSchema = z.object({

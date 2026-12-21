@@ -1,0 +1,76 @@
+// Contenedor: lienzo proporcional donde se esparcen las piezas (pueden
+// sobresalir un poco: el collage es un poco caótico a propósito).
+.wrap {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  min-height: 16rem;
+}
+
+// Pieza tipo polaroid: marco blanco, sombra, cinta adhesiva y rotación
+// propia. El parallax de puntero se aplica con la propiedad `translate`
+// (independiente de `rotate`), así las piezas no pisan su rotación.
+.piece {
+  position: absolute;
+  margin: 0;
+  padding: 0.45rem 0.45rem 1.6rem;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: var(--shadow-md);
+  rotate: var(--rot, 0deg);
+  translate: calc(var(--pointer-x, 0px) * var(--depth, 0.6))
+    calc(var(--pointer-y, 0px) * var(--depth, 0.6));
+  transition: translate 0.15s ease-out;
+}
+
+// Cinta adhesiva sobre la esquina superior de la pieza.
+.piece::before {
+  content: '';
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  width: 3.5rem;
+  height: 1.05rem;
+  background: color-mix(in srgb, #f6e7c1 78%, transparent);
+  border-inline: 1px dashed color-mix(in srgb, #b9975b 45%, transparent);
+  translate: -50% 0;
+  rotate: -3deg;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 1px;
+}
+
+// Slots de esparcimiento (el orden del array define la posición).
+.piece:nth-child(1) {
+  top: 5%;
+  left: 4%;
+  width: 40%;
+}
+
+.piece:nth-child(2) {
+  top: 26%;
+  left: 33%;
+  width: 37%;
+}
+
+.piece:nth-child(3) {
+  top: 8%;
+  left: 64%;
+  width: 33%;
+}
+
+.piece:nth-child(4) {
+  top: 55%;
+  left: 10%;
+  width: 35%;
+}
+
+.piece:nth-child(5) {
+  top: 54%;
+  left: 55%;
+  width: 36%;
+}

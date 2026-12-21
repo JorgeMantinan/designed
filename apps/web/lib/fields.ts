@@ -1039,6 +1039,28 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
     },
     { key: 'color', kind: 'text', label: 'Color personalizado (opcional)' },
   ],
+  collage: [
+    {
+      key: 'images',
+      kind: 'list',
+      label: 'Piezas del collage',
+      addLabel: 'Añadir pieza',
+      maxItems: 5,
+      hint: 'Cada pieza se esparce en su slot, con su rotación y su profundidad de parallax.',
+      createItem: () => ({
+        src: 'https://placehold.co/400x400',
+        alt: 'Pieza del collage',
+        rotation: -4,
+        depth: 0.6,
+      }),
+      itemFields: [
+        { key: 'src', kind: 'text', label: 'URL de la imagen', upload: true },
+        { key: 'alt', kind: 'text', label: 'Texto alternativo' },
+        { key: 'rotation', kind: 'number', label: 'Rotación (grados)', min: -20, max: 20, step: 1 },
+        { key: 'depth', kind: 'number', label: 'Profundidad (0.2-1)', min: 0.2, max: 1, step: 0.1 },
+      ],
+    },
+  ],
 };
 
 // ── Path utilities (supports `a.b` and `a[0].b`) ─────────────────────────────
@@ -1215,6 +1237,14 @@ export function createDefaultComponent(type: ComponentType): ComponentSpec {
       text: 'Gira hacia el puntero en 3D al pasar el ratón.',
     },
     kicker: { text: 'Novedades' },
+    collage: {
+      images: [
+        { src: 'https://placehold.co/400x400', alt: 'Recorte 1', rotation: -6, depth: 0.8 },
+        { src: 'https://placehold.co/400x400', alt: 'Recorte 2', rotation: 4, depth: 0.5 },
+        { src: 'https://placehold.co/400x400', alt: 'Recorte 3', rotation: -2, depth: 0.7 },
+        { src: 'https://placehold.co/400x400', alt: 'Recorte 4', rotation: 6, depth: 0.4 },
+      ],
+    },
   };
 
   return { ...base, ...presets[type] } as unknown as ComponentSpec;

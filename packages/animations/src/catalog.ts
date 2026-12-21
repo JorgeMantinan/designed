@@ -89,6 +89,24 @@ export const ANIMATION_CATALOG: readonly AnimationCatalogEntry[] = [
     name: 'Máquina de escribir',
     description: 'El texto se escribe letra a letra con un cursor parpadeante.',
   },
+  {
+    id: 'zoom-punch',
+    family: 'entrance',
+    name: 'Golpe de zoom',
+    description: 'Entra con un zoom impactado desde el desenfoque, como un plano de cine.',
+  },
+  {
+    id: 'shake',
+    family: 'entrance',
+    name: 'Temblor de cámara',
+    description: 'Aterriza temblando de lado a lado, como una cámara al recibir el impacto.',
+  },
+  {
+    id: 'flash',
+    family: 'entrance',
+    name: 'Destello',
+    description: 'Aparece con un fogonazo sobreexpuesto que se asienta en luz normal.',
+  },
 
   // ── Hover ──────────────────────────────────────────────────────────────────
   {

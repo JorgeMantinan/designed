@@ -13,10 +13,10 @@ import {
 } from './catalog';
 
 describe('ANIMATION_CATALOG', () => {
-  it('tiene exactamente11 entradas y12 hovers', () => {
-    expect(animationsByFamily('entrance')).toHaveLength(11);
+  it('tiene exactamente14 entradas y12 hovers', () => {
+    expect(animationsByFamily('entrance')).toHaveLength(14);
     expect(animationsByFamily('hover')).toHaveLength(12);
-    expect(ANIMATION_CATALOG).toHaveLength(23);
+    expect(ANIMATION_CATALOG).toHaveLength(26);
   });
 
   it('cubre exactamente los tipos del schema (sin ids huérfanos)', () => {
