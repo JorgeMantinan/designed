@@ -1,0 +1,37 @@
+.wrap {
+  overflow: hidden;
+  width: 100%;
+}
+
+// Pista duplicada (items + items) con `translateX(-50%)` → bucle continuo.
+.track {
+  display: flex;
+  gap: var(--space-md);
+  width: max-content;
+  animation: ribbon-scroll var(--ribbon-duration, 28s) linear infinite;
+}
+
+.wrap:hover .track {
+  animation-play-state: paused;
+}
+
+.item {
+  height: clamp(9rem, 22vw, 15rem);
+  width: auto;
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+@keyframes ribbon-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}

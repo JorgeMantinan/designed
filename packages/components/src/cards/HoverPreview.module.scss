@@ -1,0 +1,87 @@
+.wrap {
+  position: relative;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: baseline;
+  padding: 0.7rem var(--space-sm);
+  color: var(--color-text);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease;
+}
+
+.row:hover,
+.row:focus-visible {
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+}
+
+.rowActive {
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.hint {
+  margin-inline-start: auto;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.arrow {
+  color: var(--color-primary-text);
+}
+
+// Caja flotante: sigue verticalmente al puntero (--preview-y es una
+// posición absoluta dentro del componente) y aparece con fundido.
+.preview {
+  position: absolute;
+  top: var(--preview-y, 50%);
+  left: 64%;
+  width: 15rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  translate: 0 -50%;
+  scale: 0.96;
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    scale 0.18s ease,
+    top 0.12s ease-out;
+}
+
+// El estado activo lo marca el componente en el raíz (data-active).
+.wrap[data-active] .preview {
+  opacity: 1;
+  scale: 1;
+}
+
+.previewImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview {
+    transition: none;
+  }
+}

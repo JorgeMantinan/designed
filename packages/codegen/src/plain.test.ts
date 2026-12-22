@@ -292,6 +292,73 @@ describe('plainFiles (export HTML plano)', () => {
     expect(css).toContain('.seq-frame.seq-current { opacity: 1; }');
   });
 
+  it('emite la espiral, la cinta, el retrato y la vista previa', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        const sections = input.sections as Array<{
+          rows: Array<{ columns: Array<{ components: unknown[] }> }>;
+        }>;
+        sections[0]?.rows[0]?.columns[0]?.components.push(
+          {
+            type: 'spiralGallery',
+            id: 'c-espiral',
+            images: [
+              { src: 'https://example.com/s1.jpg', alt: 'Pieza1' },
+              { src: 'https://example.com/s2.jpg', alt: 'Pieza2' },
+              { src: 'https://example.com/s3.jpg', alt: 'Pieza3' },
+            ],
+          },
+          {
+            type: 'mediaRibbon',
+            id: 'c-cinta',
+            items: [
+              { src: 'https://example.com/r1.jpg', alt: 'Cinta A' },
+              { src: 'https://example.com/r2.mp4', video: true },
+            ],
+            speed: 2,
+          },
+          {
+            type: 'particlePortrait',
+            id: 'c-retrato',
+            src: 'https://example.com/retrato.jpg',
+            alt: 'Retrato',
+          },
+          {
+            type: 'hoverPreview',
+            id: 'c-preview',
+            items: [
+              { label: 'Proyecto uno', href: '#uno', image: 'https://example.com/p1.jpg' },
+              { label: 'Proyecto dos', href: '#dos', image: 'https://example.com/p2.jpg' },
+            ],
+          },
+        );
+      }),
+    );
+
+    const html = contentOf(files, 'index.html');
+    // Espiral: piezas posicionadas por CSS (sin JS).
+    expect(html).toContain('class="spiral"');
+    expect(html).toContain('spiral-piece');
+    expect(html).toContain('--rot:');
+    expect(html).toContain('alt="Pieza3"');
+    // Cinta: pista duplicada con la duración de la velocidad.
+    expect(html).toContain('class="ribbon" style="--ribbon-duration:14s"');
+    expect(html).toContain('ribbon-track');
+    expect(html).toContain('<video');
+    // Retrato: sin JS, la imagen normal.
+    expect(html).toContain('class="portrait"');
+    expect(html).toContain('https://example.com/retrato.jpg');
+    // Vista previa: miniaturas en línea por fila (fallback sin JS).
+    expect(html).toContain('class="hover-preview"');
+    expect(html).toContain('hp-thumb');
+    expect(html).toContain('href="#dos"');
+
+    const css = contentOf(files, 'styles.css');
+    expect(css).toContain('.spiral { position: relative;');
+    expect(css).toContain('@keyframes ribbon-scroll');
+    expect(css).toContain('.hp-row {');
+  });
+
   it('emite las reglas del estilo visual activo en styles.css', () => {
     const files = plainFiles(
       buildSpec((input) => {

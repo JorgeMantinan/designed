@@ -9,12 +9,16 @@ import { FeatureList } from './cards/FeatureList';
 import { FaqList } from './cards/FaqList';
 import { FlipCard } from './cards/FlipCard';
 import { FrameSequence } from './primitives/FrameSequence';
+import { HoverPreview } from './cards/HoverPreview';
 import { HoverRevealCard } from './cards/HoverRevealCard';
 import { ImageCard } from './cards/ImageCard';
 import { LogoCloud } from './cards/LogoCloud';
 import { Masonry } from './cards/Masonry';
+import { MediaRibbon } from './primitives/MediaRibbon';
+import { ParticlePortrait } from './cards/ParticlePortrait';
 import { PricingCard } from './cards/PricingCard';
 import { ProductCard } from './cards/ProductCard';
+import { SpiralGallery } from './cards/SpiralGallery';
 import { Stat } from './cards/Stat';
 import { TeamMemberCard } from './cards/TeamMemberCard';
 import { TestimonialCard } from './cards/TestimonialCard';
@@ -132,6 +136,14 @@ export function SpecRenderer({ spec }: SpecRendererProps) {
       return <Collage {...spec} />;
     case 'frameSequence':
       return <FrameSequence {...spec} />;
+    case 'spiralGallery':
+      return <SpiralGallery {...spec} />;
+    case 'mediaRibbon':
+      return <MediaRibbon {...spec} />;
+    case 'particlePortrait':
+      return <ParticlePortrait {...spec} />;
+    case 'hoverPreview':
+      return <HoverPreview {...spec} />;
     default:
       return null;
   }

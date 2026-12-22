@@ -115,6 +115,10 @@ const COMPONENT_TYPE_LABELS: Record<string, string> = {
   kicker: 'Antetítulo',
   collage: 'Collage con parallax',
   frameSequence: 'Película con scroll',
+  spiralGallery: 'Galería en espiral',
+  mediaRibbon: 'Cinta de medios',
+  particlePortrait: 'Retrato de partículas',
+  hoverPreview: 'Vista previa al pasar',
 };
 
 const ANIMATABLE_TYPES = new Set(

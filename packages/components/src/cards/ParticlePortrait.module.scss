@@ -1,0 +1,26 @@
+.wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+// Imagen base (fallback sin JS/CORS y hasta que el canvas está listo).
+.image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  transition: opacity 0.3s ease;
+}
+
+// Oculta cuando el retrato de partículas ya pinta encima.
+.imageHidden {
+  opacity: 0;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

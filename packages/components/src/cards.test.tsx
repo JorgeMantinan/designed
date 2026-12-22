@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { Collage } from './cards/Collage';
 import { ComparisonTable } from './cards/ComparisonTable';
+import { HoverPreview } from './cards/HoverPreview';
+import { SpiralGallery } from './cards/SpiralGallery';
 import { FaqList } from './cards/FaqList';
 import { FeatureCard } from './cards/FeatureCard';
 import { FeatureList } from './cards/FeatureList';
@@ -127,6 +129,47 @@ describe('Collage', () => {
 
     expect(html).toContain('loading="lazy"');
     expect(html).toContain('alt="Recorte 1"');
+  });
+});
+
+describe('SpiralGallery', () => {
+  it('esparce las piezas a lo largo de la espiral con su rotación', () => {
+    const html = renderToStaticMarkup(
+      <SpiralGallery
+        images={[
+          { src: 'https://example.com/1.jpg', alt: 'Uno' },
+          { src: 'https://example.com/2.jpg', alt: 'Dos' },
+          { src: 'https://example.com/3.jpg', alt: 'Tres' },
+          { src: 'https://example.com/4.jpg', alt: 'Cuatro' },
+        ]}
+      />,
+    );
+
+    expect(html).toContain('https://example.com/4.jpg');
+    expect((html.match(/<figure/g) ?? []).length).toBe(4);
+    // Cada pieza lleva posición, rotación y profundidad propias.
+    expect(html).toContain('left:');
+    expect(html).toContain('--rot:');
+    expect(html).toContain('--depth:');
+    expect(html).toContain('alt="Uno"');
+  });
+});
+
+describe('HoverPreview', () => {
+  const items = [
+    { label: 'Proyecto uno', href: '#uno', image: 'https://example.com/p1.jpg', hint: 'Branding' },
+    { label: 'Proyecto dos', href: '#dos', image: 'https://example.com/p2.jpg' },
+  ];
+
+  it('renderiza la lista con sus enlaces y notas', () => {
+    const html = renderToStaticMarkup(<HoverPreview items={items} />);
+
+    expect(html).toContain('Proyecto uno');
+    expect(html).toContain('href="#dos"');
+    expect(html).toContain('Branding');
+    expect((html.match(/<li/g) ?? []).length).toBe(2);
+    // La caja flotante solo aparece con el ratón (estado activo).
+    expect(html).not.toContain('data-active');
   });
 });
 

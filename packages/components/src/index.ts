@@ -90,6 +90,14 @@ export { Kicker } from './primitives/Kicker';
 export type { KickerProps } from './primitives/Kicker';
 export { FrameSequence } from './primitives/FrameSequence';
 export type { FrameSequenceProps } from './primitives/FrameSequence';
+export { SpiralGallery } from './cards/SpiralGallery';
+export type { SpiralGalleryProps, SpiralImage } from './cards/SpiralGallery';
+export { MediaRibbon } from './primitives/MediaRibbon';
+export type { MediaRibbonProps, RibbonItem } from './primitives/MediaRibbon';
+export { ParticlePortrait } from './cards/ParticlePortrait';
+export type { ParticlePortraitProps } from './cards/ParticlePortrait';
+export { HoverPreview } from './cards/HoverPreview';
+export type { HoverPreviewProps, PreviewItem } from './cards/HoverPreview';
 
 export { FeatureCard } from './cards/FeatureCard';
 export type { FeatureCardProps } from './cards/FeatureCard';

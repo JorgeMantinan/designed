@@ -780,6 +780,71 @@ function componentHtml(component: ComponentSpec, files: Map<string, string>): st
         `${component.label ? `<figcaption>${esc(component.label)}</figcaption>` : ''}</div></div>`
       );
     }
+
+    case 'spiralGallery': {
+      const total = component.images.length;
+      const pieces = component.images
+        .map((image, index) => {
+          const t = total <= 1 ? 0 : index / (total - 1);
+          const radius = 8 + t * 30;
+          const angleDeg = -150 + t * 300;
+          const angle = (angleDeg * Math.PI) / 180;
+          const left = (50 + radius * Math.cos(angle)).toFixed(2);
+          const top = (50 + radius * Math.sin(angle)).toFixed(2);
+          const rot = (angleDeg + 90).toFixed(1);
+          const depth = (0.25 + t * 0.75).toFixed(2);
+          return (
+            `<figure class="spiral-piece" style="left:${left}%;top:${top}%;` +
+            `--rot:${rot}deg;--depth:${depth}">` +
+            `<img src="${esc(rewriteSrc(image.src))}" alt="${esc(image.alt)}" loading="lazy">` +
+            `</figure>`
+          );
+        })
+        .join('');
+      return `<div class="spiral">${pieces}</div>`;
+    }
+
+    case 'mediaRibbon': {
+      const duration = `${Math.round(28 / Math.min(Math.max(component.speed, 0.2), 2))}s`;
+      const cells = [...component.items, ...component.items]
+        .map((item, index) => {
+          const duplicate = index >= component.items.length;
+          if (item.video) {
+            return (
+              `<video class="ribbon-item" src="${esc(rewriteSrc(item.src))}" muted loop autoplay` +
+              ` playsinline${duplicate ? ' aria-hidden="true"' : ''}></video>`
+            );
+          }
+          return (
+            `<img class="ribbon-item" src="${esc(rewriteSrc(item.src))}"` +
+            ` alt="${duplicate ? '' : esc(item.alt)}" loading="lazy">`
+          );
+        })
+        .join('');
+      return `<div class="ribbon" style="--ribbon-duration:${duration}"><div class="ribbon-track">${cells}</div></div>`;
+    }
+
+    case 'particlePortrait':
+      // Sin JS no hay partículas: la imagen normal.
+      return (
+        `<figure class="portrait">` +
+        `<img src="${esc(rewriteSrc(component.src))}" alt="${esc(component.alt)}" loading="lazy">` +
+        `</figure>`
+      );
+
+    case 'hoverPreview': {
+      const rows = component.items
+        .map(
+          (item) =>
+            `<a class="hp-row" href="${esc(rewriteHref(item.href, files))}">` +
+            `<img class="hp-thumb" src="${esc(rewriteSrc(item.image))}" alt="" loading="lazy">` +
+            `<span class="hp-label">${esc(item.label)}</span>` +
+            `${item.hint ? `<span class="hp-hint">${esc(item.hint)}</span>` : ''}</a>`,
+        )
+        .join('');
+      // Sin JS no hay flotante: miniatura en línea por fila.
+      return `<div class="hover-preview">${rows}</div>`;
+    }
   }
 }
 
@@ -1204,6 +1269,23 @@ p { margin: 0 0 var(--space-sm); }
 .seq-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.15s linear; }
 .seq-frame.seq-current { opacity: 1; }
 .seq-stage figcaption { position: absolute; right: var(--space-md); bottom: var(--space-md); left: var(--space-md); margin: 0; padding: var(--space-xs) var(--space-sm); font-size: var(--text-small); color: var(--color-text); background: color-mix(in srgb, var(--color-surface) 75%, transparent); border-radius: var(--radius-sm); text-align: center; }
+.spiral { position: relative; aspect-ratio: 1; max-width: 44rem; margin-inline: auto; }
+.spiral-piece { position: absolute; width: 26%; margin: -13% 0 0 -13%; padding: 0.4rem 0.4rem 1.4rem; background: #fff; border-radius: var(--radius-sm); box-shadow: var(--shadow-md); rotate: var(--rot, 0deg); translate: calc(var(--pointer-x, 0px) * var(--depth, 0.5)) calc(var(--pointer-y, 0px) * var(--depth, 0.5)); transition: translate 0.15s ease-out, scale 0.2s ease; }
+.spiral-piece:hover { scale: 1.06; z-index: 2; }
+.spiral-piece img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+.ribbon { overflow: hidden; width: 100%; }
+.ribbon-track { display: flex; gap: var(--space-md); width: max-content; animation: ribbon-scroll var(--ribbon-duration, 28s) linear infinite; }
+.ribbon:hover .ribbon-track { animation-play-state: paused; }
+.ribbon-item { height: clamp(9rem, 22vw, 15rem); width: auto; flex: none; object-fit: cover; border-radius: var(--radius-md); background: var(--color-surface); }
+@keyframes ribbon-scroll { to { transform: translateX(-50%); } }
+.portrait { margin: 0; overflow: hidden; border-radius: var(--radius-lg); }
+.portrait img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.hover-preview { display: flex; flex-direction: column; gap: 0.25rem; }
+.hp-row { display: flex; gap: var(--space-sm); align-items: center; padding: 0.5rem var(--space-sm); color: var(--color-text); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent); border-radius: var(--radius-sm); }
+.hp-row:hover { background: color-mix(in srgb, var(--color-primary) 8%, transparent); }
+.hp-thumb { width: 3rem; height: 3rem; object-fit: cover; border-radius: var(--radius-sm); }
+.hp-label { font-weight: 600; }
+.hp-hint { margin-inline-start: auto; font-size: 0.8125rem; color: var(--color-text-muted); }
 .testimonial blockquote { margin: 0; font-style: italic; }
 .testimonial figcaption {
   display: flex; gap: 0.5rem; align-items: center;

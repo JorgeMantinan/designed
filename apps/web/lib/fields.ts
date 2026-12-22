@@ -1087,6 +1087,78 @@ export const COMPONENT_FIELDS: Record<ComponentType, FieldDescriptor[]> = {
     },
     { key: 'label', kind: 'text', label: 'Pie (opcional)' },
   ],
+  spiralGallery: [
+    {
+      key: 'images',
+      kind: 'list',
+      label: 'Imágenes de la espiral',
+      addLabel: 'Añadir imagen',
+      maxItems: 8,
+      hint: 'De3 a8 piezas: se esparcen solas a lo largo de la espiral.',
+      createItem: () => ({ src: 'https://placehold.co/400x400', alt: 'Pieza de la espiral' }),
+      itemFields: [
+        { key: 'src', kind: 'text', label: 'URL de la imagen', upload: true },
+        { key: 'alt', kind: 'text', label: 'Texto alternativo' },
+      ],
+    },
+  ],
+  mediaRibbon: [
+    {
+      key: 'items',
+      kind: 'list',
+      label: 'Elementos de la cinta',
+      addLabel: 'Añadir elemento',
+      maxItems: 12,
+      hint: 'Imágenes y vídeos en bucle infinito; al pasar el ratón se pausa.',
+      createItem: () => ({ src: 'https://placehold.co/600x400', alt: 'Elemento de la cinta' }),
+      itemFields: [
+        { key: 'src', kind: 'text', label: 'URL (imagen o vídeo MP4/WebM)', upload: true },
+        { key: 'alt', kind: 'text', label: 'Texto alternativo' },
+        { key: 'video', kind: 'checkbox', label: 'Es un vídeo' },
+      ],
+    },
+    {
+      key: 'speed',
+      kind: 'number',
+      label: 'Velocidad (0.2 lenta …2 rápida)',
+      min: 0.2,
+      max: 2,
+      step: 0.1,
+    },
+  ],
+  particlePortrait: [
+    { key: 'src', kind: 'text', label: 'URL de la imagen', upload: true },
+    { key: 'alt', kind: 'text', label: 'Texto alternativo' },
+    {
+      key: 'density',
+      kind: 'number',
+      label: 'Partículas (300-4000)',
+      min: 300,
+      max: 4000,
+      step: 100,
+    },
+  ],
+  hoverPreview: [
+    {
+      key: 'items',
+      kind: 'list',
+      label: 'Enlaces de la lista',
+      addLabel: 'Añadir enlace',
+      maxItems: 8,
+      hint: 'Cada enlace muestra su imagen en una caja flotante que sigue al puntero.',
+      createItem: () => ({
+        label: 'Proyecto',
+        href: '#',
+        image: 'https://placehold.co/640x480',
+      }),
+      itemFields: [
+        { key: 'label', kind: 'text', label: 'Texto' },
+        { key: 'href', kind: 'text', label: 'Enlace', placeholder: '#' },
+        { key: 'image', kind: 'text', label: 'URL de la imagen', upload: true },
+        { key: 'hint', kind: 'text', label: 'Nota (opcional)' },
+      ],
+    },
+  ],
 };
 
 // ── Path utilities (supports `a.b` and `a[0].b`) ─────────────────────────────
@@ -1277,6 +1349,29 @@ export function createDefaultComponent(type: ComponentType): ComponentSpec {
         { src: 'https://placehold.co/1600x900?text=Frame+2' },
       ],
       scrollLength: 4,
+    },
+    spiralGallery: {
+      images: [
+        { src: 'https://placehold.co/400x400', alt: 'Pieza1' },
+        { src: 'https://placehold.co/400x400', alt: 'Pieza2' },
+        { src: 'https://placehold.co/400x400', alt: 'Pieza3' },
+      ],
+    },
+    mediaRibbon: {
+      items: [
+        { src: 'https://placehold.co/600x400', alt: 'Fotograma A' },
+        { src: 'https://placehold.co/600x400', alt: 'Fotograma B' },
+      ],
+    },
+    particlePortrait: {
+      src: 'https://placehold.co/800x800',
+      alt: 'Retrato',
+    },
+    hoverPreview: {
+      items: [
+        { label: 'Proyecto uno', href: '#', image: 'https://placehold.co/640x480' },
+        { label: 'Proyecto dos', href: '#', image: 'https://placehold.co/640x480' },
+      ],
     },
   };
 

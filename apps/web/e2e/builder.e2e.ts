@@ -558,6 +558,48 @@ test('película con scroll: los fotogramas avanzan con el scroll', async ({ page
   await expect(seq.locator('img').nth(1)).toHaveCSS('opacity', '1');
 });
 
+test('cuatro componentes del reel: espiral, cinta, retrato y vista previa', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Añadir los cuatro desde la primera columna (cada clic cambia la ficha;
+  // la cinta va la ÚLTIMA para que su ficha quede abierta en el panel).
+  await page.getByRole('button', { name: /^Sección 1$/ }).click();
+  for (const label of [
+    '+ Galería en espiral',
+    '+ Retrato de partículas',
+    '+ Vista previa al pasar',
+    '+ Cinta de medios',
+  ]) {
+    await page
+      .getByRole('button', { name: /^Columna · \d+\/12$/ })
+      .first()
+      .click();
+    await page.getByRole('button', { name: label }).click();
+  }
+
+  // Espiral:3 piezas por defecto con su posición calculada.
+  const spiral = preview(page).locator('[class*="SpiralGallery-module"]').first();
+  await expect(spiral.locator('figure')).toHaveCount(3);
+
+  // Cinta: pista duplicada (2 ítems ×2) y el primer ítem convertido en
+  // vídeo desde su ficha (que queda abierta en el panel).
+  const ribbon = preview(page).locator('[class*="MediaRibbon-module"]').first();
+  await expect(ribbon.locator('img, video')).toHaveCount(4);
+  await page.locator('[aria-label="Elementos de la cinta"]').getByRole('checkbox').first().check();
+  await expect(ribbon.locator('video')).toHaveCount(2);
+
+  // Retrato: monta su lienzo (la imagen base queda debajo como fallback).
+  await expect(preview(page).locator('[class*="ParticlePortrait-module"] canvas')).toBeVisible();
+
+  // Vista previa: al pasar por un enlace aparece su caja flotante.
+  const previewList = preview(page).locator('[class*="HoverPreview-module"]').first();
+  await expect(previewList).not.toHaveAttribute('data-active', /./);
+  await previewList.getByRole('link').first().hover();
+  await expect(previewList).toHaveAttribute('data-active', '0');
+  await expect(previewList.locator('div[class*="__preview"]')).toBeVisible();
+});
+
 test('vídeo con scroll-cámara (scrub)', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();

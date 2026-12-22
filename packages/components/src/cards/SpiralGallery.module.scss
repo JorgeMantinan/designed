@@ -1,0 +1,39 @@
+// Lienzo cuadrado (centro de la espiral al50% del ancho y alto).
+.wrap {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+// Pieza de la espiral: centrada con margen negativo (% del lienzo cuadrado),
+// rotada en tangente y con parallax de puntero por profundidad.
+.piece {
+  position: absolute;
+  width: 26%;
+  // -13% del lado = -50% de la propia pieza (el lienzo es cuadrado).
+  margin: -13% 0 0 -13%;
+  padding: 0.4rem 0.4rem 1.4rem;
+  background: #fff;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  rotate: var(--rot, 0deg);
+  translate: calc(var(--pointer-x, 0px) * var(--depth, 0.5))
+    calc(var(--pointer-y, 0px) * var(--depth, 0.5));
+  transition:
+    translate 0.15s ease-out,
+    scale 0.2s ease;
+}
+
+.piece:hover {
+  scale: 1.06;
+  z-index: 2;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 2px;
+}

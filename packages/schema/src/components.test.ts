@@ -153,11 +153,42 @@ const validSamples = [
     id: 'c-pelicula',
     frames: [{ src: 'https://example.com/f1.jpg' }, { src: 'https://example.com/f2.jpg' }],
   },
+  {
+    type: 'spiralGallery',
+    id: 'c-espiral',
+    images: [
+      { src: 'https://example.com/s1.jpg' },
+      { src: 'https://example.com/s2.jpg' },
+      { src: 'https://example.com/s3.jpg' },
+    ],
+  },
+  {
+    type: 'mediaRibbon',
+    id: 'c-cinta',
+    items: [
+      { src: 'https://example.com/r1.jpg' },
+      { src: 'https://example.com/r2.mp4', video: true },
+    ],
+  },
+  {
+    type: 'particlePortrait',
+    id: 'c-retrato',
+    src: 'https://example.com/retrato.jpg',
+    alt: 'Retrato',
+  },
+  {
+    type: 'hoverPreview',
+    id: 'c-preview',
+    items: [
+      { label: 'Uno', href: '#', image: 'https://example.com/p1.jpg' },
+      { label: 'Dos', href: '#', image: 'https://example.com/p2.jpg' },
+    ],
+  },
 ] as const;
 
 describe('componentSchema', () => {
   it('tiene un sample válido por cada tipo del catálogo', () => {
-    expect(validSamples).toHaveLength(41);
+    expect(validSamples).toHaveLength(45);
   });
 
   it.each(validSamples)('acepta el componente $type', (sample) => {

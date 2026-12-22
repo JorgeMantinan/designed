@@ -501,6 +501,33 @@ export type ComponentSpec =
       scrollLength?: number;
       label?: string;
       animation?: AnimationInput;
+    }
+  | {
+      type: 'spiralGallery';
+      id: string;
+      images: { src: string; alt?: string }[];
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'mediaRibbon';
+      id: string;
+      items: { src: string; alt?: string; video?: boolean }[];
+      speed?: number;
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'particlePortrait';
+      id: string;
+      src: string;
+      alt?: string;
+      density?: number;
+      animation?: AnimationInput;
+    }
+  | {
+      type: 'hoverPreview';
+      id: string;
+      items: { label: string; href?: string; image: string; hint?: string }[];
+      animation?: AnimationInput;
     };
 
 export interface RowSpec {

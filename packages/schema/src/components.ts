@@ -629,6 +629,70 @@ export const frameSequenceSchema = z.object({
   animation: animationSchema.optional(),
 });
 
+/** Spiral gallery: thumbnails scattered along a spiral (pointer parallax). */
+export const spiralGallerySchema = z.object({
+  type: z.literal('spiralGallery'),
+  id: idSchema,
+  images: z
+    .array(z.object({ src: cssUrlSchema, alt: z.string().max(200).default('') }))
+    .min(3)
+    .max(8),
+  animation: animationSchema.optional(),
+});
+
+/** Infinite ribbon of images and videos (marquee of media). */
+export const mediaRibbonSchema = z.object({
+  type: z.literal('mediaRibbon'),
+  id: idSchema,
+  items: z
+    .array(
+      z.object({
+        src: cssUrlSchema,
+        alt: z.string().max(200).default(''),
+        /** Render as an autoplaying muted <video> instead of an <img>. */
+        video: z.boolean().default(false),
+      }),
+    )
+    .min(2)
+    .max(12),
+  /** Loop speed multiplier (0.2 slow … 2 fast). */
+  speed: z.number().min(0.2).max(2).default(1),
+  animation: animationSchema.optional(),
+});
+
+/**
+ * Particle portrait: the image drawn as drifting particles that shy away
+ * from the pointer (falls back to the plain image when the canvas cannot
+ * sample it, e.g. CORS).
+ */
+export const particlePortraitSchema = z.object({
+  type: z.literal('particlePortrait'),
+  id: idSchema,
+  src: cssUrlSchema,
+  alt: z.string().max(200).default(''),
+  /** Particle budget (300-4000). */
+  density: z.number().int().min(300).max(4000).default(1500),
+  animation: animationSchema.optional(),
+});
+
+/** Link list with a floating preview image that follows the cursor. */
+export const hoverPreviewSchema = z.object({
+  type: z.literal('hoverPreview'),
+  id: idSchema,
+  items: z
+    .array(
+      z.object({
+        label: z.string().min(1).max(60),
+        href: cssUrlSchema.default('#'),
+        image: cssUrlSchema,
+        hint: z.string().max(80).optional(),
+      }),
+    )
+    .min(2)
+    .max(8),
+  animation: animationSchema.optional(),
+});
+
 /**
  * Every component that can live inside a column.
  * Keep the MVP set here (★★★ primitives) and extend additively.
@@ -675,6 +739,10 @@ export const componentSchema = z.discriminatedUnion('type', [
   kickerSchema,
   collageSchema,
   frameSequenceSchema,
+  spiralGallerySchema,
+  mediaRibbonSchema,
+  particlePortraitSchema,
+  hoverPreviewSchema,
 ]);
 
 export type ButtonSpec = z.infer<typeof buttonSchema>;
@@ -724,3 +792,7 @@ export type TiltCardSpec = z.infer<typeof tiltCardSchema>;
 export type KickerSpec = z.infer<typeof kickerSchema>;
 export type CollageSpec = z.infer<typeof collageSchema>;
 export type FrameSequenceSpec = z.infer<typeof frameSequenceSchema>;
+export type SpiralGallerySpec = z.infer<typeof spiralGallerySchema>;
+export type MediaRibbonSpec = z.infer<typeof mediaRibbonSchema>;
+export type ParticlePortraitSpec = z.infer<typeof particlePortraitSchema>;
+export type HoverPreviewSpec = z.infer<typeof hoverPreviewSchema>;

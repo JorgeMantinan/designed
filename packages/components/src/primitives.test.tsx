@@ -12,6 +12,8 @@ import { Heading, typewriterSlice } from './primitives/Heading';
 import { Icon } from './icons';
 import { Image } from './primitives/Image';
 import { Kicker } from './primitives/Kicker';
+import { MediaRibbon } from './primitives/MediaRibbon';
+import { ParticlePortrait } from './cards/ParticlePortrait';
 import { Spacer } from './primitives/Spacer';
 import { Video, scrubProgress } from './primitives/Video';
 import { DesignLangProvider } from './lang';
@@ -149,6 +151,59 @@ describe('Kicker', () => {
 
     expect(html).toContain('color:#FF0000');
     expect(html).toContain('muted');
+  });
+});
+
+describe('MediaRibbon', () => {
+  it('duplica los ítems para el bucle infinito y marca los vídeos', () => {
+    const html = renderToStaticMarkup(
+      <MediaRibbon
+        items={[
+          { src: 'https://example.com/a.jpg', alt: 'Foto A' },
+          { src: 'https://example.com/b.mp4', video: true },
+        ]}
+      />,
+    );
+
+    expect((html.match(/<img/g) ?? []).length).toBe(2); // original + copia
+    expect(html).toContain('<video');
+    expect(html).toContain('muted');
+    expect(html).toContain('autoPlay'); // React lo emite así en SSR
+    // La copia no duplica el alt accesible.
+    expect(html).toContain('alt="Foto A"');
+    expect(html).toContain('alt=""');
+    expect(html).toContain('--ribbon-duration');
+  });
+
+  it('la velocidad fija la duración del bucle', () => {
+    const fast = renderToStaticMarkup(
+      <MediaRibbon
+        speed={2}
+        items={[{ src: 'https://example.com/a.jpg' }, { src: 'https://example.com/b.jpg' }]}
+      />,
+    );
+    const slow = renderToStaticMarkup(
+      <MediaRibbon
+        speed={0.5}
+        items={[{ src: 'https://example.com/a.jpg' }, { src: 'https://example.com/b.jpg' }]}
+      />,
+    );
+
+    expect(fast).toContain('--ribbon-duration:14s');
+    expect(slow).toContain('--ribbon-duration:56s');
+  });
+});
+
+describe('ParticlePortrait', () => {
+  it('renderiza la imagen base como fallback (sin canvas en SSR)', () => {
+    const html = renderToStaticMarkup(
+      <ParticlePortrait src="https://example.com/retrato.jpg" alt="Retrato" />,
+    );
+
+    expect(html).toContain('src="https://example.com/retrato.jpg"');
+    expect(html).toContain('alt="Retrato"');
+    expect(html).toContain('<canvas');
+    expect(html).not.toContain('imageHidden'); // la imagen se oculta solo con el canvas listo
   });
 });
 
