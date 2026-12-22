@@ -25,7 +25,9 @@ export interface EntranceAnimationInput {
     | 'shake'
     | 'flash'
     | 'glitch-in'
-    | 'whip-pan';
+    | 'whip-pan'
+    | 'torn'
+    | 'mask-in';
   durationMs?: number;
   delayMs?: number;
   easing?: 'linear' | 'ease' | 'ease-in' | 'ease-out' | 'ease-in-out';
@@ -46,7 +48,10 @@ export interface HoverAnimationInput {
     | 'jelly'
     | 'bounce'
     | 'magnetic'
-    | 'parallax';
+    | 'parallax'
+    | 'tentacles'
+    | 'liquid'
+    | 'lens';
   durationMs?: number;
   easing?: 'linear' | 'ease' | 'ease-in' | 'ease-out' | 'ease-in-out';
   intensity?: number;
@@ -119,6 +124,7 @@ export type BackgroundSpec =
       effect:
         | 'spotlight'
         | 'cursor-follower'
+        | 'thermal-trail'
         | 'particles'
         | 'dots'
         | 'waves'

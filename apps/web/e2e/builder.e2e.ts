@@ -378,6 +378,17 @@ test('hover magnético y parallax: llegan al elemento en la preview', async ({ p
   await page.getByRole('button', { name: 'Parallax de puntero' }).click();
   await expect(preview(page).locator('[data-hover="parallax"]').first()).toBeVisible();
   await expect(preview(page).locator('[data-hover="magnetic"]')).toHaveCount(0);
+
+  // Efectos orgánicos y ópticos: tentáculos, líquido y ventana de lupa.
+  for (const [chip, type] of [
+    ['Tentáculos', 'tentacles'],
+    ['Líquido', 'liquid'],
+    ['Ventana de lupa', 'lens'],
+  ] as const) {
+    await page.getByRole('button', { name: chip }).click();
+    await expect(preview(page).locator(`[data-hover="${type}"]`).first()).toBeVisible();
+  }
+  await expect(preview(page).locator('[data-hover="parallax"]')).toHaveCount(0);
 });
 
 test('mega menú con columnas y nuevas plantillas de página', async ({ page }) => {
@@ -465,6 +476,12 @@ test('efectos cinematográficos: golpe de zoom y parallax de scroll', async ({ p
   await page.getByRole('button', { name: 'Glitch' }).click();
   await expect(preview(page).getByRole('heading', { level: 1 }).first()).toHaveClass(
     /dsg-entrance--glitch-in/,
+  );
+
+  // Y "Máscara": revelado con círculo creciente.
+  await page.getByRole('button', { name: 'Máscara' }).click();
+  await expect(preview(page).getByRole('heading', { level: 1 }).first()).toHaveClass(
+    /dsg-entrance--mask-in/,
   );
 });
 
@@ -863,6 +880,10 @@ test('fondo interactivo: seguidor de cursor', async ({ page }) => {
   await section.hover();
   const spotX = await layer.evaluate((el) => el.style.getPropertyValue('--spot-x'));
   expect(spotX).toMatch(/px$/);
+
+  // Cambiar a rastro térmico: canvas con el rastro de calor del cursor.
+  await page.getByRole('combobox', { name: 'Efecto', exact: true }).selectOption('thermal-trail');
+  await expect(preview(page).locator('canvas[data-effect="thermal-trail"]')).toBeVisible();
 });
 
 test('comparativa de planes desde el catálogo de secciones', async ({ page }) => {

@@ -119,6 +119,18 @@ export const ANIMATION_CATALOG: readonly AnimationCatalogEntry[] = [
     name: 'Paneo rápido',
     description: 'Entra deslizándose a toda velocidad con estela de movimiento.',
   },
+  {
+    id: 'torn',
+    family: 'entrance',
+    name: 'Rasgado',
+    description: 'Se revela con un borde de papel rasgado que recorre el contenido.',
+  },
+  {
+    id: 'mask-in',
+    family: 'entrance',
+    name: 'Máscara',
+    description: 'Un círculo crece desde el centro y descubre el contenido.',
+  },
 
   // ── Hover ──────────────────────────────────────────────────────────────────
   {
@@ -183,6 +195,24 @@ export const ANIMATION_CATALOG: readonly AnimationCatalogEntry[] = [
     name: 'Parallax de puntero',
     description: 'El contenido se separa en dirección opuesta al puntero al pasar el ratón.',
   },
+  {
+    id: 'tentacles',
+    family: 'hover',
+    name: 'Tentáculos',
+    description: 'Burbujas orgánicas que se estiran desde el centro hacia el puntero.',
+  },
+  {
+    id: 'liquid',
+    family: 'hover',
+    name: 'Líquido',
+    description: 'El contenido ondea como agua (distorsión SVG) al pasar el ratón.',
+  },
+  {
+    id: 'lens',
+    family: 'hover',
+    name: 'Ventana de lupa',
+    description: 'Una lupa circular sigue al puntero y realza lo que hay debajo.',
+  },
 ];
 
 export interface BackgroundEffectEntry {
@@ -195,7 +225,7 @@ export interface BackgroundEffectEntry {
   tracksPointer: boolean;
 }
 
-/** The22 interactive backgrounds offered in the builder. */
+/** The23 interactive backgrounds offered in the builder. */
 export const BACKGROUND_EFFECTS: readonly BackgroundEffectEntry[] = [
   {
     id: 'spotlight',
@@ -207,6 +237,12 @@ export const BACKGROUND_EFFECTS: readonly BackgroundEffectEntry[] = [
     id: 'cursor-follower',
     name: 'Seguidor de cursor',
     description: 'Un orbe luminoso persigue al puntero con suavidad.',
+    tracksPointer: true,
+  },
+  {
+    id: 'thermal-trail',
+    name: 'Rastro térmico',
+    description: 'El puntero deja un rastro de calor que se enfría detrás de él.',
     tracksPointer: true,
   },
   {

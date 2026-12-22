@@ -26,6 +26,7 @@ import { Shapes } from './Shapes';
 import { ShootingStars } from './ShootingStars';
 import { Snow } from './Snow';
 import { Sparks } from './Sparks';
+import { ThermalTrail } from './ThermalTrail';
 
 export interface EffectProps {
   effect: InteractiveBackgroundSpec;
@@ -98,6 +99,8 @@ export function InteractiveBackground({ background, hostRef }: InteractiveBackgr
       return <Spotlight {...props} />;
     case 'cursor-follower':
       return <CursorFollower {...props} />;
+    case 'thermal-trail':
+      return <ThermalTrail {...props} />;
     case 'particles':
       return <Particles {...props} />;
     case 'dots':

@@ -91,6 +91,14 @@
   animation-name: dsg-whip-pan;
 }
 
+.dsg-entrance--torn.is-revealed {
+  animation-name: dsg-torn;
+}
+
+.dsg-entrance--mask-in.is-revealed {
+  animation-name: dsg-mask-in;
+}
+
 // Cursor de máquina de escribir mientras el texto se escribe (Heading marca
 // y desmarca `data-typing` al terminar).
 .dsg-entrance--typewriter[data-typing]::after {
@@ -226,6 +234,65 @@
     opacity: 1;
     transform: none;
     filter: blur(0);
+  }
+}
+
+// Rasgado: un borde de papel irregular recorre el contenido de arriba
+// abajo (mismo número de puntos en ambos estados → el clip interpola).
+@keyframes dsg-torn {
+  0% {
+    opacity: 0;
+    clip-path: polygon(
+      0% 0%,
+      100% 0%,
+      100% 2%,
+      87.5% 5%,
+      75% 1%,
+      62.5% 6%,
+      50% 2%,
+      37.5% 5%,
+      25% 1%,
+      12.5% 6%,
+      0% 2%
+    );
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    clip-path: polygon(
+      0% 0%,
+      100% 0%,
+      100% 100%,
+      87.5% 96%,
+      75% 102%,
+      62.5% 97%,
+      50% 101%,
+      37.5% 96%,
+      25% 102%,
+      12.5% 97%,
+      0% 100%
+    );
+  }
+}
+
+// Máscara: un círculo crece desde el centro y descubre el contenido.
+@keyframes dsg-mask-in {
+  0% {
+    opacity: 0;
+    clip-path: circle(0% at 50% 50%);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    clip-path: circle(150% at 50% 50%);
   }
 }
 
@@ -494,6 +561,94 @@
 
 [data-hover='parallax']:hover {
   transform: translate3d(calc(var(--pointer-x, 0px) * -0.6), calc(var(--pointer-y, 0px) * -0.6), 0);
+}
+
+// ── Tentáculos: burbujas orgánicas que se estiran hacia el puntero ──────────
+// (useMotion escribe --pointer-x/--pointer-y proporcionales al tamaño).
+[data-hover='tentacles'] {
+  position: relative;
+}
+
+[data-hover='tentacles']::before,
+[data-hover='tentacles']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin: -1.3rem 0 0 -1.3rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-primary) 55%, transparent);
+  filter: blur(7px);
+  opacity: 0;
+  transform: scale(0.2);
+  pointer-events: none;
+  transition:
+    left var(--hover-duration, 200ms) var(--hover-easing, ease),
+    top var(--hover-duration, 200ms) var(--hover-easing, ease),
+    opacity var(--hover-duration, 200ms) ease,
+    transform var(--hover-duration, 200ms) ease;
+}
+
+[data-hover='tentacles']::after {
+  transition-delay: 70ms;
+}
+
+[data-hover='tentacles']:hover::before {
+  left: calc(50% + var(--pointer-x, 0px) * 1.5);
+  top: calc(50% + var(--pointer-y, 0px) * 1.5);
+  opacity: 0.9;
+  transform: scale(1);
+}
+
+[data-hover='tentacles']:hover::after {
+  left: calc(50% + var(--pointer-x, 0px) * 0.85);
+  top: calc(50% + var(--pointer-y, 0px) * 0.85);
+  opacity: 0.65;
+  transform: scale(0.75);
+}
+
+// ── Líquido: distorsión de onda con el filtro SVG de DesignRenderer ─────────
+// (feTurbulence + feDisplacementMap animados con SMIL; solo en hover y sin
+// prefers-reduced-motion).
+@media (prefers-reduced-motion: no-preference) {
+  [data-hover='liquid']:hover {
+    filter: url('#dsg-liquid');
+  }
+}
+
+// ── Ventana de lupa: una lupa circular sigue al puntero y realza lo de
+// debajo (contraste + saturación dentro del círculo).
+[data-hover='lens'] {
+  position: relative;
+}
+
+[data-hover='lens']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10rem;
+  height: 10rem;
+  margin: -5rem 0 0 -5rem;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--color-primary) 60%, transparent);
+  box-shadow: inset 0 0 2rem color-mix(in srgb, var(--color-primary) 35%, transparent);
+  backdrop-filter: contrast(1.45) saturate(1.6);
+  -webkit-backdrop-filter: contrast(1.45) saturate(1.6);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    left var(--hover-duration, 200ms) var(--hover-easing, ease),
+    top var(--hover-duration, 200ms) var(--hover-easing, ease),
+    opacity var(--hover-duration, 200ms) ease;
+}
+
+[data-hover='lens']:hover::after {
+  left: calc(50% + var(--pointer-x, 0px));
+  top: calc(50% + var(--pointer-y, 0px));
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

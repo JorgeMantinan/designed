@@ -112,23 +112,32 @@ export function useMotion<T extends HTMLElement = HTMLDivElement>(
     return () => observer.disconnect();
   }, [entrance, ref]);
 
-  // Magnetic/parallax: escribe --pointer-x/--pointer-y directamente en el
-  // elemento (puro DOM, sin setState → sin re-renders). Sin puntero (o sin
-  // JS, como el HTML plano) las variables no existen y el CSS mantiene
-  // translate(0,0): el efecto simplemente no aparece.
+  // Magnetic/parallax/tentacles/lens: escribe --pointer-x/--pointer-y
+  // directamente en el elemento (puro DOM, sin setState → sin re-renders).
+  // Sin puntero (o sin JS, como el HTML plano) las variables no existen y
+  // el CSS mantiene el reposo: el efecto simplemente no aparece.
+  // magnetic/parallax usan una fuerza fija en px; tentacles/lens son
+  // proporcionales al tamaño para llegar a los bordes de la pieza.
   const hoverType = animation?.hover?.type;
   const hoverIntensity = animation?.hover?.intensity;
   useEffect(() => {
     const element = ref.current;
-    if (!element || (hoverType !== 'magnetic' && hoverType !== 'parallax')) return;
+    if (!element) return;
+    const proportional = hoverType === 'tentacles' || hoverType === 'lens';
+    if (!proportional && hoverType !== 'magnetic' && hoverType !== 'parallax') return;
 
     const strength = 24 + (hoverIntensity ?? 0.5) * 40;
     const onMove = (event: PointerEvent): void => {
       const rect = element.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width - 0.5;
       const y = (event.clientY - rect.top) / rect.height - 0.5;
-      element.style.setProperty('--pointer-x', `${Math.round(x * strength * 2)}px`);
-      element.style.setProperty('--pointer-y', `${Math.round(y * strength * 2)}px`);
+      if (proportional) {
+        element.style.setProperty('--pointer-x', `${Math.round(x * rect.width)}px`);
+        element.style.setProperty('--pointer-y', `${Math.round(y * rect.height)}px`);
+      } else {
+        element.style.setProperty('--pointer-x', `${Math.round(x * strength * 2)}px`);
+        element.style.setProperty('--pointer-y', `${Math.round(y * strength * 2)}px`);
+      }
     };
     const onLeave = (): void => {
       element.style.setProperty('--pointer-x', '0px');

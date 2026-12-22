@@ -70,6 +70,42 @@ export function DesignRenderer({ spec, pageId }: DesignRendererProps) {
         style={cssVariables}
         data-style={design.theme.style === 'clean' ? undefined : design.theme.style}
       >
+        {/* Filtro SVG compartido: lo usa el hover "líquido"
+            (data-hover='liquid' → filter: url('#dsg-liquid')). */}
+        <svg className="dsg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+          <defs>
+            <filter id="dsg-liquid" x="-20%" y="-20%" width="140%" height="140%">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.012 0.02"
+                numOctaves="2"
+                seed="7"
+                result="noise"
+              >
+                <animate
+                  attributeName="baseFrequency"
+                  values="0.012 0.02;0.022 0.014;0.012 0.02"
+                  dur="5s"
+                  repeatCount="indefinite"
+                />
+              </feTurbulence>
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="noise"
+                scale="16"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              >
+                <animate
+                  attributeName="scale"
+                  values="12;20;12"
+                  dur="5s"
+                  repeatCount="indefinite"
+                />
+              </feDisplacementMap>
+            </filter>
+          </defs>
+        </svg>
         {/* El menú inferior se renderiza DESPUÉS del contenido: así
             position:sticky funciona (anclado al final del flujo). */}
         {/* Ruta pública de la página mostrada: resalta el enlace activo del menú. */}

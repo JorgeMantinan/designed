@@ -28,6 +28,9 @@ export const ENTRANCE_ANIMATION_TYPES = [
   'flash',
   'glitch-in',
   'whip-pan',
+  // ── Revelados con máscara ──────────────────────────────────────────────────
+  'torn',
+  'mask-in',
 ] as const;
 
 export const entranceAnimationSchema = z.object({
@@ -55,6 +58,10 @@ export const HOVER_ANIMATION_TYPES = [
   'bounce',
   'magnetic',
   'parallax',
+  // ── Orgánicos y ópticos (efectos de reel) ──────────────────────────────────
+  'tentacles',
+  'liquid',
+  'lens',
 ] as const;
 
 export const hoverAnimationSchema = z.object({

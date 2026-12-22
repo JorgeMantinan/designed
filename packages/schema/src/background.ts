@@ -30,6 +30,7 @@ export const gradientSchema = z.object({
 export const INTERACTIVE_BACKGROUND_EFFECTS = [
   'spotlight',
   'cursor-follower',
+  'thermal-trail',
   'particles',
   'dots',
   'waves',

@@ -170,6 +170,14 @@
 }
 
 // ── Estilos visuales (preset del tema: data-style en .dsg-root) ─────────────
+// Contenedor de filtros SVG compartidos (p. ej. el hover "líquido").
+.dsg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 // Capa de acabado sobre la paleta del usuario: NUNCA tocan los colores.
 // Ojo: los tokens viajan como variables INLINE en .dsg-root (un estilo
 // inline gana a cualquier hoja), así que los presets redeclaran sus vars en
