@@ -69,6 +69,7 @@ export function DesignRenderer({ spec, pageId }: DesignRendererProps) {
         className={cx('dsg-root', layoutClasses)}
         style={cssVariables}
         data-style={design.theme.style === 'clean' ? undefined : design.theme.style}
+        data-lighting={design.theme.lighting === 'none' ? undefined : design.theme.lighting}
       >
         {/* Filtro SVG compartido: lo usa el hover "líquido"
             (data-hover='liquid' → filter: url('#dsg-liquid')). */}

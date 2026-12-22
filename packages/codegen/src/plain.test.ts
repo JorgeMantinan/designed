@@ -376,6 +376,48 @@ describe('plainFiles (export HTML plano)', () => {
     expect(clean).not.toContain('Estilo visual:');
   });
 
+  it('emite la capa de iluminación fotográfica (body::before)', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        input.theme = { ...(input.theme as Record<string, unknown>), lighting: 'golden-hour' };
+      }),
+    );
+    const css = contentOf(files, 'styles.css');
+
+    expect(css).toContain('Iluminación: golden-hour');
+    expect(css).toContain('body::before');
+    expect(css).toContain('rgb(255 176 82 / 0.32)');
+
+    // Sin iluminación (none) no se pinta ninguna capa.
+    const plain = contentOf(plainFiles(buildSpec()), 'styles.css');
+    expect(plain).not.toContain('body::before');
+    expect(plain).not.toContain('Iluminación:');
+  });
+
+  it('emite las reglas de varios presets de iluminación del catálogo', () => {
+    const markers: Record<string, string> = {
+      rembrandt: 'rgb(255 236 204 / 0.32)',
+      'venetian-blinds': 'repeating-linear-gradient',
+      'golden-hour': 'rgb(255 176 82 / 0.32)',
+      'theatrical-light': 'rgb(255 60 90 / 0.32)',
+      'neon-light': 'rgb(255 45 149 / 0.3)',
+      chiaroscuro: 'rgb(255 240 210 / 0.4)',
+    };
+
+    for (const [lighting, marker] of Object.entries(markers)) {
+      const css = contentOf(
+        plainFiles(
+          buildSpec((input) => {
+            input.theme = { ...(input.theme as Record<string, unknown>), lighting };
+          }),
+        ),
+        'styles.css',
+      );
+      expect(css, lighting).toContain(`Iluminación: ${lighting}`);
+      expect(css, lighting).toContain(marker);
+    }
+  });
+
   it('emite las reglas de cada estilo del catálogo', () => {
     const markers: Record<string, string> = {
       vintage: 'sepia(0.25)',

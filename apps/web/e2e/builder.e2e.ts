@@ -513,6 +513,18 @@ test('estilos visuales: preset cyberpunk en el tema', async ({ page }) => {
   // Volver a limpio: el atributo desaparece.
   await page.getByRole('combobox', { name: 'Estilo visual' }).selectOption('clean');
   await expect(preview(page).locator('.dsg-root')).not.toHaveAttribute('data-style', /./);
+
+  // Iluminación fotográfica: hora dorada pinta su capa sobre el diseño.
+  await page.getByRole('combobox', { name: 'Iluminación' }).selectOption('golden-hour');
+  await expect(preview(page).locator('.dsg-root')).toHaveAttribute('data-lighting', 'golden-hour');
+
+  // Y rembrandt: otra luz, mismo mecanismo.
+  await page.getByRole('combobox', { name: 'Iluminación' }).selectOption('rembrandt');
+  await expect(preview(page).locator('.dsg-root')).toHaveAttribute('data-lighting', 'rembrandt');
+
+  // Volver a none: el atributo desaparece.
+  await page.getByRole('combobox', { name: 'Iluminación' }).selectOption('none');
+  await expect(preview(page).locator('.dsg-root')).not.toHaveAttribute('data-lighting', /./);
 });
 
 test('película con scroll: los fotogramas avanzan con el scroll', async ({ page }) => {

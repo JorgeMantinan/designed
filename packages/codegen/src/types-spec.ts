@@ -654,6 +654,43 @@ export interface ThemeSpec {
     | 'glass'
     | 'aero'
     | 'webcore';
+  /** Photographic lighting preset painted over the whole design. */
+  lighting?:
+    | 'none'
+    | 'high-key'
+    | 'low-key'
+    | 'rembrandt'
+    | 'butterfly'
+    | 'split-light'
+    | 'loop-light'
+    | 'broad-light'
+    | 'short-light'
+    | 'chiaroscuro'
+    | 'silhouette'
+    | 'rim-light'
+    | 'hard-light'
+    | 'soft-light'
+    | 'bounce-light'
+    | 'top-light'
+    | 'underlight'
+    | 'golden-hour'
+    | 'blue-hour'
+    | 'day-for-night'
+    | 'moonlight'
+    | 'window-light'
+    | 'practical-light'
+    | 'firelight'
+    | 'venetian-blinds'
+    | 'dappled-light'
+    | 'volumetric-light'
+    | 'flat-light'
+    | 'neon-light'
+    | 'teal-orange'
+    | 'monochrome-red'
+    | 'screen-glow'
+    | 'passing-light'
+    | 'strobe-light'
+    | 'theatrical-light';
   typography?: Record<string, string | number>;
   spacing?: Record<string, number>;
   radius?: Record<string, number>;

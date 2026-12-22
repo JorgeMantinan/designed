@@ -1675,8 +1675,80 @@ p { margin: 0 0 var(--space-sm); }
 }
 .dsg-search-button:hover { filter: brightness(0.94); }
 ${visualStyleCss(design.theme.style)}
+${lightingCss(design.theme.lighting ?? 'none')}
 `;
 }
+
+/**
+ * Capa de iluminación fotográfica para el HTML plano: `body` se vuelve
+ * relativo y un `body::before` pinta el gradiente del preset (sin atributo,
+ * porque el CSS ya sale solo para el diseño activo).
+ */
+export function lightingCss(lighting: string): string {
+  if (lighting === 'none' || !LIGHTING_BACKGROUND[lighting]) return '';
+  return `
+/* ── Iluminación: ${lighting} ─────────────────────────────────────────────── */
+body { position: relative; }
+body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: ${LIGHTING_BACKGROUND[lighting]};
+}
+`;
+}
+
+/** Gradientes de los34 presets de iluminación (mismo CSS que global.scss). */
+const LIGHTING_BACKGROUND: Record<string, string> = {
+  'high-key': 'linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.05))',
+  'low-key': 'radial-gradient(120% 85% at 50% 35%, transparent 35%, rgb(0 0 0 / 0.55))',
+  rembrandt:
+    'linear-gradient(135deg, rgb(255 236 204 / 0.32) 0%, transparent 45%), radial-gradient(38% 30% at 72% 22%, rgb(255 226 178 / 0.35), transparent 70%), linear-gradient(315deg, rgb(0 0 0 / 0.4), transparent 55%)',
+  butterfly: 'radial-gradient(70% 55% at 50% 8%, rgb(255 246 230 / 0.4), transparent 70%)',
+  'split-light': 'linear-gradient(90deg, rgb(255 244 224 / 0.3) 0 50%, rgb(0 0 0 / 0.5) 50% 100%)',
+  'loop-light': 'linear-gradient(90deg, rgb(255 240 220 / 0.28), transparent 55%)',
+  'broad-light': 'linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.12))',
+  'short-light':
+    'linear-gradient(270deg, rgb(255 235 205 / 0.25), transparent 45%), rgb(0 0 0 / 0.22)',
+  chiaroscuro:
+    'radial-gradient(65% 55% at 30% 25%, rgb(255 240 210 / 0.4), transparent 55%), linear-gradient(315deg, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.15) 70%)',
+  silhouette: 'radial-gradient(80% 70% at 50% 30%, transparent 30%, rgb(0 0 0 / 0.55))',
+  'rim-light': 'radial-gradient(closest-side at 50% 50%, transparent 62%, rgb(255 250 235 / 0.45))',
+  'hard-light':
+    'linear-gradient(135deg, rgb(255 255 255 / 0.22) 0 35%, rgb(0 0 0 / 0.45) 35% 100%)',
+  'soft-light': 'linear-gradient(160deg, rgb(255 255 255 / 0.18), rgb(0 0 0 / 0.22))',
+  'bounce-light': 'linear-gradient(0deg, rgb(255 245 230 / 0.3), transparent 55%)',
+  'top-light': 'linear-gradient(180deg, rgb(255 255 255 / 0.3), transparent 60%)',
+  underlight: 'linear-gradient(0deg, rgb(210 235 255 / 0.35), transparent 60%)',
+  'golden-hour': 'linear-gradient(140deg, rgb(255 176 82 / 0.32), rgb(120 60 0 / 0.28))',
+  'blue-hour': 'linear-gradient(140deg, rgb(70 110 200 / 0.35), rgb(10 20 60 / 0.4))',
+  'day-for-night': 'rgb(30 60 140 / 0.4)',
+  moonlight:
+    'radial-gradient(60% 50% at 70% 15%, rgb(200 220 255 / 0.3), transparent 70%), rgb(8 14 40 / 0.42)',
+  'window-light': 'linear-gradient(75deg, rgb(255 250 235 / 0.42) 0 28%, transparent 60%)',
+  'practical-light': 'radial-gradient(45% 40% at 65% 60%, rgb(255 190 110 / 0.4), transparent 70%)',
+  firelight: 'radial-gradient(80% 55% at 50% 110%, rgb(255 120 40 / 0.45), transparent 70%)',
+  'venetian-blinds':
+    'repeating-linear-gradient(0deg, rgb(0 0 0 / 0.35) 0 1.4rem, transparent 1.4rem 3.2rem)',
+  'dappled-light':
+    'radial-gradient(18% 14% at 25% 30%, rgb(255 250 220 / 0.4), transparent), radial-gradient(15% 12% at 70% 20%, rgb(255 250 220 / 0.35), transparent), radial-gradient(20% 16% at 55% 65%, rgb(255 250 220 / 0.3), transparent), radial-gradient(14% 11% at 20% 75%, rgb(255 250 220 / 0.32), transparent), rgb(0 0 0 / 0.18)',
+  'volumetric-light':
+    'linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.18) 46%, transparent 52%), linear-gradient(75deg, transparent 55%, rgb(255 255 255 / 0.14) 61%, transparent 67%), linear-gradient(180deg, rgb(255 255 255 / 0.12), transparent 45%)',
+  'flat-light': 'rgb(255 255 255 / 0.14)',
+  'neon-light':
+    'radial-gradient(50% 45% at 15% 20%, rgb(255 45 149 / 0.3), transparent), radial-gradient(50% 45% at 85% 80%, rgb(0 240 255 / 0.28), transparent), rgb(4 6 16 / 0.35)',
+  'teal-orange': 'linear-gradient(140deg, rgb(255 140 60 / 0.28), rgb(0 90 110 / 0.38))',
+  'monochrome-red': 'rgb(200 20 40 / 0.42)',
+  'screen-glow': 'radial-gradient(75% 60% at 50% 45%, rgb(120 190 255 / 0.28), rgb(4 8 20 / 0.4))',
+  'passing-light':
+    'linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.3) 46%, transparent 62%)',
+  'strobe-light':
+    'repeating-linear-gradient(115deg, rgb(255 255 255 / 0.22) 0 3rem, rgb(0 0 0 / 0.28) 3rem 6rem)',
+  'theatrical-light':
+    'radial-gradient(60% 55% at 10% 10%, rgb(255 60 90 / 0.32), transparent), radial-gradient(60% 55% at 90% 90%, rgb(60 90 255 / 0.32), transparent), rgb(0 0 0 / 0.3)',
+};
 
 /**
  * Reglas del preset de estilo visual para el HTML plano (y sus derivados

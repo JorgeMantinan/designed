@@ -161,7 +161,7 @@ export const DEFAULT_STATES = {
 /**
  * Visual style presets layered on top of the palette: they change the finish
  * (casing, radii, shadows, photo treatment, type feel) but never the colors —
- * the palette stays the user's. Twelve looks, from clean to gothic.
+ * the palette stays the user's. Sixteen looks, from clean to webcore.
  */
 export const VISUAL_STYLES = [
   'clean',
@@ -182,11 +182,55 @@ export const VISUAL_STYLES = [
   'webcore',
 ] as const;
 
+/**
+ * Photographic lighting presets (34 + none): each paints a light over the
+ * whole design — direction, tint and contrast of a real photo set.
+ */
+export const LIGHTING_STYLES = [
+  'none',
+  'high-key',
+  'low-key',
+  'rembrandt',
+  'butterfly',
+  'split-light',
+  'loop-light',
+  'broad-light',
+  'short-light',
+  'chiaroscuro',
+  'silhouette',
+  'rim-light',
+  'hard-light',
+  'soft-light',
+  'bounce-light',
+  'top-light',
+  'underlight',
+  'golden-hour',
+  'blue-hour',
+  'day-for-night',
+  'moonlight',
+  'window-light',
+  'practical-light',
+  'firelight',
+  'venetian-blinds',
+  'dappled-light',
+  'volumetric-light',
+  'flat-light',
+  'neon-light',
+  'teal-orange',
+  'monochrome-red',
+  'screen-glow',
+  'passing-light',
+  'strobe-light',
+  'theatrical-light',
+] as const;
+
 /** Global theme of a design. Only `palette` is mandatory. */
 export const themeSchema = z.object({
   palette: paletteSchema,
   /** Visual preset applied over the palette (see VISUAL_STYLES). */
   style: z.enum(VISUAL_STYLES).default('clean'),
+  /** Photographic lighting preset painted over the whole design. */
+  lighting: z.enum(LIGHTING_STYLES).default('none'),
   typography: typographySchema.default({ ...DEFAULT_TYPOGRAPHY }),
   spacing: spacingSchema.default({ ...DEFAULT_SPACING }),
   radius: radiusSchema.default({ ...DEFAULT_RADIUS }),

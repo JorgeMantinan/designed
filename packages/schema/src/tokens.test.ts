@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FONT_STACK, VISUAL_STYLES, paletteSchema, themeSchema } from './tokens';
+import { FONT_STACK, LIGHTING_STYLES, VISUAL_STYLES, paletteSchema, themeSchema } from './tokens';
 
 const validPalette = {
   primary: '#6C5CE7',
@@ -61,6 +61,22 @@ describe('themeSchema', () => {
     expect(themeSchema.safeParse({ palette: validPalette, style: 'steampunk' }).success).toBe(
       false,
     );
+  });
+
+  it('acepta los34 presets de iluminación y rechaza desconocidos', () => {
+    expect(LIGHTING_STYLES).toHaveLength(35); //34 luces + none
+
+    for (const lighting of LIGHTING_STYLES) {
+      const result = themeSchema.safeParse({ palette: validPalette, lighting });
+      expect(result.success, lighting).toBe(true);
+      if (result.success) expect(result.data.lighting).toBe(lighting);
+    }
+
+    expect(themeSchema.safeParse({ palette: validPalette, lighting: 'stage-light' }).success).toBe(
+      false,
+    );
+    // Apagado por defecto.
+    expect(themeSchema.parse({ palette: validPalette }).lighting).toBe('none');
   });
 
   it('permite sobreescribir tokens parciales', () => {
