@@ -2,16 +2,18 @@
 
 import { PALETTES } from '@designed/palettes';
 import type { Palette } from '@designed/palettes';
+import { VISUAL_STYLES } from '@designed/schema';
 import { useState } from 'react';
 
 import { TEMPLATE_TAGS, TEMPLATES } from '../lib/templates';
+import { styleShortLabel } from '../lib/style-labels';
 
 import s from './builder.module.scss';
 
 interface TemplateGalleryProps {
   savedDesignName?: string;
-  onPick: (templateId: string, palette: Palette) => void;
-  onBlank: (palette: Palette) => void;
+  onPick: (templateId: string, palette: Palette, style: string) => void;
+  onBlank: (palette: Palette, style: string) => void;
   onResume?: () => void;
   onDiscardSaved?: () => void;
   /** Instala una plantilla desde un enlace raw; devuelve null o el error. */
@@ -20,8 +22,10 @@ interface TemplateGalleryProps {
 
 /**
  * First screen of the builder: templates filtered by preference tags plus a
- * palette strip (all51 palettes), with resume/discard for the local save and
- * the community marketplace (install a shared design from a raw URL).
+ * palette strip (all51 palettes) and a style strip (the visual presets, so
+ * the design is born already finished), with resume/discard for the local
+ * save and the community marketplace (install a shared design from a raw
+ * URL).
  */
 export function TemplateGallery({
   savedDesignName,
@@ -33,6 +37,7 @@ export function TemplateGallery({
 }: TemplateGalleryProps) {
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [paletteId, setPaletteId] = useState(PALETTES[0]?.id ?? '');
+  const [styleId, setStyleId] = useState<string>('clean');
   const [installUrl, setInstallUrl] = useState('');
   const [installing, setInstalling] = useState(false);
   const [installError, setInstallError] = useState<string | null>(null);
@@ -116,6 +121,29 @@ export function TemplateGallery({
       </section>
 
       <section className={s.gallerySection}>
+        <h2 className={s.gallerySectionTitle}>Estilo</h2>
+        <div className={s.tagRow} role="listbox" aria-label="Estilos">
+          {VISUAL_STYLES.map((style) => (
+            <button
+              key={style}
+              type="button"
+              role="option"
+              aria-selected={style === styleId}
+              className={style === styleId ? s.tagActive : s.tag}
+              onClick={() => setStyleId(style)}
+              title={style}
+            >
+              {styleShortLabel(style)}
+            </button>
+          ))}
+        </div>
+        <p className={s.galleryHint}>
+          El estilo es una capa de acabado sobre la paleta: cambia tipografía, radios, sombras y
+          fotos, pero nunca los colores. Todo se puede cambiar después.
+        </p>
+      </section>
+
+      <section className={s.gallerySection}>
         <h2 className={s.gallerySectionTitle}>Plantillas</h2>
 
         <div className={s.tagRow}>
@@ -142,7 +170,7 @@ export function TemplateGallery({
               key={template.id}
               type="button"
               className={s.templateCard}
-              onClick={() => onPick(template.id, palette)}
+              onClick={() => onPick(template.id, palette, styleId)}
             >
               {/* Miniatura: wireframe en miniatura teñido con la paleta elegida */}
               <span className={s.templateMini} aria-hidden="true">
@@ -179,7 +207,11 @@ export function TemplateGallery({
             </button>
           ))}
 
-          <button type="button" className={s.templateCardBlank} onClick={() => onBlank(palette)}>
+          <button
+            type="button"
+            className={s.templateCardBlank}
+            onClick={() => onBlank(palette, styleId)}
+          >
             <span className={s.templateMini} aria-hidden="true">
               <i className={s.miniHeader} style={{ background: palette.colors.surface }} />
               <i className={s.miniHero} style={{ background: palette.colors.surface }} />

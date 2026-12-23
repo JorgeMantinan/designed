@@ -43,6 +43,12 @@ test('galería: plantillas filtrables y tira de paletas', async ({ page }) => {
 
   // Tira de paletas (catálogo amplio).
   expect(await page.getByRole('option').count()).toBeGreaterThan(40);
+
+  // Categoría "Estilo": la web nace ya acabada con el preset elegido.
+  await expect(page.getByRole('listbox', { name: 'Estilos' })).toBeVisible();
+  await page.getByRole('option', { name: 'Pop art', exact: true }).click();
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+  await expect(preview(page).locator('.dsg-root')).toHaveAttribute('data-style', 'pop-art');
 });
 
 test('flujo completo: template → editor → propiedades → deshacer', async ({ page }) => {

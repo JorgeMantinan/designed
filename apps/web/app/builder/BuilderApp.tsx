@@ -2,7 +2,7 @@
 
 import type { Palette } from '@designed/palettes';
 import type { DesignSpec } from '@designed/schema';
-import { parseDesignSpec } from '@designed/schema';
+import { parseDesignSpec, VISUAL_STYLES } from '@designed/schema';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { LayersTree } from '../../components/LayersTree';
@@ -22,6 +22,17 @@ import {
 import { BuilderProvider, useBuilder } from '../../lib/store';
 import { buildSiteType, SITE_TYPES } from '../../lib/site-types';
 import { buildBlankDesign, buildTemplate } from '../../lib/templates';
+
+/**
+ * Aplica el preset de estilo visual elegido en la galería al diseño recién
+ * creado (defensa en profundidad: solo valores del catálogo).
+ */
+function withStyle(spec: DesignSpec, style: string): DesignSpec {
+  if (VISUAL_STYLES.includes(style as (typeof VISUAL_STYLES)[number])) {
+    spec.theme.style = style as DesignSpec['theme']['style'];
+  }
+  return spec;
+}
 
 function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -200,12 +211,12 @@ export function BuilderApp({ starterId }: { starterId?: string | null } = {}) {
     setEditing(true);
   };
 
-  const handlePick = (templateId: string, palette: Palette): void => {
-    start(buildTemplate(templateId, palette));
+  const handlePick = (templateId: string, palette: Palette, style: string): void => {
+    start(withStyle(buildTemplate(templateId, palette), style));
   };
 
-  const handleBlank = (palette: Palette): void => {
-    start(buildBlankDesign(palette));
+  const handleBlank = (palette: Palette, style: string): void => {
+    start(withStyle(buildBlankDesign(palette), style));
   };
 
   const handleResume = (): void => {
