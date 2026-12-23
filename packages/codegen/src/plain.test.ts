@@ -435,6 +435,21 @@ describe('plainFiles (export HTML plano)', () => {
       glass: 'backdrop-filter: blur(10px)',
       aero: 'brightness(1.05)',
       webcore: "'Times New Roman', Times, serif",
+      minimalism: '--shadow-md: 0 1px 3px',
+      maximalism: '6px 6px 0 var(--color-secondary)',
+      futuristic: 'clip-path: polygon',
+      'vector-art': 'saturate(1.3) contrast(1.15)',
+      'collage-art': 'rotate: -1.2deg',
+      'pop-art': 'background-size: 10px 10px',
+      clay: 'inset 0 -5px 0',
+      'pixel-art': 'image-rendering: pixelated',
+      editorial: 'border-bottom: 2px solid currentColor',
+      surreal: 'hue-rotate(-18deg)',
+      bohemian: '2px dashed',
+      victorian: '4px double',
+      graffiti: '6px 6px 0 color-mix',
+      aurora: 'background-size: 220% auto',
+      handwritten: 'Segoe Print',
     };
 
     for (const [style, marker] of Object.entries(markers)) {
@@ -482,6 +497,21 @@ function styleLabel(style: string): string {
     glass: 'glass',
     aero: 'Frutiger Aero',
     webcore: 'web retro90s',
+    minimalism: 'minimalismo',
+    maximalism: 'maximalismo',
+    futuristic: 'futurista',
+    'vector-art': 'arte vectorial',
+    'collage-art': 'collage',
+    'pop-art': 'pop art',
+    clay: 'clay',
+    'pixel-art': 'pixel art',
+    editorial: 'editorial',
+    surreal: 'surreal',
+    bohemian: 'bohemio',
+    victorian: 'victoriano',
+    graffiti: 'graffiti',
+    aurora: 'aurora',
+    handwritten: 'manuscrito',
   };
   return labels[style] ?? style;
 }

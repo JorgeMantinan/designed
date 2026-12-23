@@ -161,7 +161,7 @@ export const DEFAULT_STATES = {
 /**
  * Visual style presets layered on top of the palette: they change the finish
  * (casing, radii, shadows, photo treatment, type feel) but never the colors —
- * the palette stays the user's. Sixteen looks, from clean to webcore.
+ * the palette stays the user's. Thirty-one looks, from clean to handwritten.
  */
 export const VISUAL_STYLES = [
   'clean',
@@ -180,6 +180,22 @@ export const VISUAL_STYLES = [
   'glass',
   'aero',
   'webcore',
+  // ── Diseño gráfico (tanda nueva) ──────────────────────────────────────────
+  'minimalism',
+  'maximalism',
+  'futuristic',
+  'vector-art',
+  'collage-art',
+  'pop-art',
+  'clay',
+  'pixel-art',
+  'editorial',
+  'surreal',
+  'bohemian',
+  'victorian',
+  'graffiti',
+  'aurora',
+  'handwritten',
 ] as const;
 
 /**

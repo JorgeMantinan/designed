@@ -1926,6 +1926,107 @@ body, h1, h2, h3 { font-family: 'Times New Roman', Times, serif; }
 h1, h2, h3 { letter-spacing: 0; text-transform: none; font-weight: 700; }
 a { text-decoration: underline; }
 `;
+    case 'minimalism':
+      return `
+/* ── Estilo visual: minimalismo ────────────────────────────────────── */
+:root { --shadow-sm: none; --shadow-md: 0 1px 3px rgb(0 0 0 / 0.08); --shadow-lg: 0 8px 24px rgb(0 0 0 / 0.1); --radius-sm: 0; --radius-md: 2px; --radius-lg: 4px; }
+h1, h2, h3 { font-weight: 300; letter-spacing: 0.01em; text-transform: none; }
+`;
+    case 'maximalism':
+      return `
+/* ── Estilo visual: maximalismo ────────────────────────────────────── */
+:root { --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --shadow-sm: 3px 3px 0 var(--color-primary); --shadow-md: 6px 6px 0 var(--color-secondary), 12px 12px 0 var(--color-accent); --shadow-lg: 10px 10px 0 var(--color-primary), 20px 20px 0 var(--color-secondary); }
+h1, h2, h3 { text-transform: uppercase; font-weight: 900; letter-spacing: -0.02em; text-shadow: 4px 4px 0 var(--color-accent); }
+`;
+    case 'futuristic':
+      return `
+/* ── Estilo visual: futurista ──────────────────────────────────────── */
+:root { --radius-sm: 0; --radius-md: 0; --radius-lg: 0; }
+h1, h2, h3 { text-transform: uppercase; letter-spacing: 0.18em; text-shadow: 0 0 18px color-mix(in srgb, var(--color-primary) 55%, transparent), 0 0 48px color-mix(in srgb, var(--color-accent) 30%, transparent); }
+[class*='card' i] { border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent); clip-path: polygon(0 0, calc(100% - 1.2rem) 0, 100% 1.2rem, 100% 100%, 1.2rem 100%, 0 calc(100% - 1.2rem)); }
+`;
+    case 'vector-art':
+      return `
+/* ── Estilo visual: arte vectorial ─────────────────────────────────── */
+:root { --radius-sm: 0; --radius-md: 4px; --radius-lg: 6px; --shadow-sm: 3px 3px 0 rgb(0 0 0 / 0.9); --shadow-md: 5px 5px 0 rgb(0 0 0 / 0.9); --shadow-lg: 8px 8px 0 rgb(0 0 0 / 0.9); }
+[class*='card' i] { border: 2px solid rgb(0 0 0 / 0.9); }
+img { filter: saturate(1.3) contrast(1.15); }
+`;
+    case 'collage-art':
+      return `
+/* ── Estilo visual: collage ────────────────────────────────────────── */
+[class*='card' i]:nth-child(odd) { rotate: -1.2deg; box-shadow: 4px 6px 0 rgb(0 0 0 / 0.15); }
+[class*='card' i]:nth-child(even) { rotate: 1deg; box-shadow: -4px 6px 0 rgb(0 0 0 / 0.15); }
+h1, h2, h3 { text-transform: uppercase; font-weight: 900; letter-spacing: 0.03em; rotate: -0.6deg; }
+`;
+    case 'pop-art':
+      return `
+/* ── Estilo visual: pop art ────────────────────────────────────────── */
+:root { --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --shadow-sm: 4px 4px 0 rgb(0 0 0 / 0.85); --shadow-md: 7px 7px 0 rgb(0 0 0 / 0.85); --shadow-lg: 11px 11px 0 rgb(0 0 0 / 0.85); }
+[class*='card' i] { border: 3px solid rgb(0 0 0 / 0.85); background-image: radial-gradient(color-mix(in srgb, var(--color-text) 14%, transparent) 1.2px, transparent 1.2px); background-size: 10px 10px; }
+h1, h2, h3 { text-transform: uppercase; font-weight: 900; text-shadow: 5px 5px 0 var(--color-accent); }
+`;
+    case 'clay':
+      return `
+/* ── Estilo visual: clay ───────────────────────────────────────────── */
+:root { --radius-sm: 0.8rem; --radius-md: 1.4rem; --radius-lg: 2rem; --shadow-sm: 0 2px 6px rgb(0 0 0 / 0.12); --shadow-md: inset 0 -5px 0 rgb(0 0 0 / 0.08), 0 12px 26px rgb(0 0 0 / 0.16); --shadow-lg: inset 0 -7px 0 rgb(0 0 0 / 0.08), 0 22px 44px rgb(0 0 0 / 0.2); }
+[class*='card' i] { border: none; border-radius: var(--radius-lg); }
+`;
+    case 'pixel-art':
+      return `
+/* ── Estilo visual: pixel art ──────────────────────────────────────── */
+:root { --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --shadow-sm: 3px 3px 0 rgb(0 0 0 / 0.75); --shadow-md: 5px 5px 0 rgb(0 0 0 / 0.75); --shadow-lg: 8px 8px 0 rgb(0 0 0 / 0.75); }
+img { image-rendering: pixelated; }
+h1, h2, h3 { font-family: 'Courier New', Courier, monospace; text-transform: uppercase; letter-spacing: 0.08em; text-shadow: 3px 3px 0 rgb(0 0 0 / 0.45); }
+`;
+    case 'editorial':
+      return `
+/* ── Estilo visual: editorial ──────────────────────────────────────── */
+:root { --shadow-sm: none; --shadow-md: none; --shadow-lg: 0 14px 30px rgb(0 0 0 / 0.12); --radius-sm: 0; --radius-md: 0; --radius-lg: 0; }
+h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; text-transform: none; letter-spacing: -0.01em; font-weight: 700; border-bottom: 2px solid currentColor; padding-bottom: 0.25em; }
+`;
+    case 'surreal':
+      return `
+/* ── Estilo visual: surreal ────────────────────────────────────────── */
+h1, h2, h3 { font-style: italic; letter-spacing: 0.04em; rotate: -1.5deg; }
+img { filter: hue-rotate(-18deg) saturate(1.25) contrast(1.05); }
+[class*='card' i] { border-radius: 45% 55% 52% 48% / 55% 48% 52% 45%; }
+`;
+    case 'bohemian':
+      return `
+/* ── Estilo visual: bohemio ────────────────────────────────────────── */
+:root { --radius-sm: 0.6rem; --radius-md: 1.1rem; --radius-lg: 1.6rem; --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.1); --shadow-md: 0 10px 24px rgb(0 0 0 / 0.14); --shadow-lg: 0 18px 40px rgb(0 0 0 / 0.18); }
+[class*='card' i] { border: 2px dashed color-mix(in srgb, var(--color-text) 35%, transparent); }
+h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; font-style: italic; text-transform: none; letter-spacing: 0.02em; }
+`;
+    case 'victorian':
+      return `
+/* ── Estilo visual: victoriano ─────────────────────────────────────── */
+:root { --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --shadow-sm: 2px 2px 0 rgb(0 0 0 / 0.35); --shadow-md: 4px 4px 0 rgb(0 0 0 / 0.35), 0 0 0 1px rgb(0 0 0 / 0.35) inset; --shadow-lg: 7px 7px 0 rgb(0 0 0 / 0.35), 0 0 0 3px rgb(0 0 0 / 0.35) inset; }
+[class*='card' i] { border: 4px double color-mix(in srgb, var(--color-text) 60%, transparent); }
+h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; font-variant: small-caps; letter-spacing: 0.08em; text-transform: lowercase; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+`;
+    case 'graffiti':
+      return `
+/* ── Estilo visual: graffiti ───────────────────────────────────────── */
+h1, h2, h3 { text-transform: uppercase; font-weight: 900; font-style: italic; letter-spacing: 0.02em; rotate: -2deg; text-shadow: 3px 3px 0 var(--color-accent), 6px 6px 0 color-mix(in srgb, var(--color-primary) 70%, transparent); }
+[class*='card' i] { border: 3px solid rgb(0 0 0 / 0.85); border-radius: 10px 22px 12px 26px; rotate: -0.8deg; }
+img { filter: contrast(1.15) saturate(1.2); }
+`;
+    case 'aurora':
+      return `
+/* ── Estilo visual: aurora ─────────────────────────────────────────── */
+:root { --radius-sm: 0.5rem; --radius-md: 1rem; --radius-lg: 1.6rem; --shadow-sm: 0 4px 12px color-mix(in srgb, var(--color-primary) 18%, transparent); --shadow-md: 0 14px 32px color-mix(in srgb, var(--color-secondary) 22%, transparent); --shadow-lg: 0 24px 56px color-mix(in srgb, var(--color-accent) 26%, transparent); }
+h1, h2, h3 { background: linear-gradient(110deg, var(--color-primary), var(--color-secondary), var(--color-accent), var(--color-primary)); background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent; }
+`;
+    case 'handwritten':
+      return `
+/* ── Estilo visual: manuscrito ─────────────────────────────────────── */
+body { font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; }
+:root { --radius-sm: 0.3rem; --radius-md: 0.7rem; --radius-lg: 1.2rem; }
+h1, h2, h3 { font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; text-transform: none; font-weight: 700; letter-spacing: 0; rotate: -1deg; }
+[class*='card' i] { border: 2px solid color-mix(in srgb, var(--color-text) 45%, transparent); }
+`;
     default:
       return '';
   }

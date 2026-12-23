@@ -514,6 +514,10 @@ test('estilos visuales: preset cyberpunk en el tema', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Estilo visual' }).selectOption('clean');
   await expect(preview(page).locator('.dsg-root')).not.toHaveAttribute('data-style', /./);
 
+  // Y a Graffiti: etiqueta torcida con sombra de aerosol (tanda nueva).
+  await page.getByRole('combobox', { name: 'Estilo visual' }).selectOption('graffiti');
+  await expect(preview(page).locator('.dsg-root')).toHaveAttribute('data-style', 'graffiti');
+
   // Iluminación fotográfica: hora dorada pinta su capa sobre el diseño.
   await page.getByRole('combobox', { name: 'Iluminación' }).selectOption('golden-hour');
   await expect(preview(page).locator('.dsg-root')).toHaveAttribute('data-lighting', 'golden-hour');

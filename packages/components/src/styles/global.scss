@@ -412,6 +412,349 @@
   text-decoration: underline;
 }
 
+// ── Diseño gráfico: nuevas tendencias ───────────────────────────────────────
+
+// Minimalismo: casi sin sombras, radios pequeños y titulares ligeros —
+// el aire manda.
+[data-style='minimalism'] > * {
+  --shadow-sm: none;
+  --shadow-md: 0 1px 3px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 8px 24px rgb(0 0 0 / 0.1);
+  --radius-sm: 0;
+  --radius-md: 2px;
+  --radius-lg: 4px;
+}
+
+[data-style='minimalism'] h1,
+[data-style='minimalism'] h2,
+[data-style='minimalism'] h3 {
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+// Maximalismo: todo a tope — bordes gruesos, sombras apiladas, patrón de
+// rayas de fondo y titulares con doble sombra offset.
+[data-style='maximalism'] > * {
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-sm: 3px 3px 0 var(--color-primary);
+  --shadow-md: 6px 6px 0 var(--color-secondary), 12px 12px 0 var(--color-accent);
+  --shadow-lg: 10px 10px 0 var(--color-primary), 20px 20px 0 var(--color-secondary);
+}
+
+[data-style='maximalism'] h1,
+[data-style='maximalism'] h2,
+[data-style='maximalism'] h3 {
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-shadow: 4px 4px 0 var(--color-accent);
+}
+
+// Futurista: esquinas a cero, tracking ancho y halo holográfico.
+[data-style='futuristic'] > * {
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+}
+
+[data-style='futuristic'] h1,
+[data-style='futuristic'] h2,
+[data-style='futuristic'] h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  text-shadow:
+    0 0 18px color-mix(in srgb, var(--color-primary) 55%, transparent),
+    0 0 48px color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+[data-style='futuristic'] [class*='card' i] {
+  border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 1.2rem) 0,
+    100% 1.2rem,
+    100% 100%,
+    1.2rem 100%,
+    0 calc(100% - 1.2rem)
+  );
+}
+
+// Arte vectorial: contornos definidos, sombras duras y fotos planas y
+// saturadas (look ilustración).
+[data-style='vector-art'] > * {
+  --radius-sm: 0;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --shadow-sm: 3px 3px 0 rgb(0 0 0 / 0.9);
+  --shadow-md: 5px 5px 0 rgb(0 0 0 / 0.9);
+  --shadow-lg: 8px 8px 0 rgb(0 0 0 / 0.9);
+}
+
+[data-style='vector-art'] [class*='card' i] {
+  border: 2px solid rgb(0 0 0 / 0.9);
+}
+
+[data-style='vector-art'] img {
+  filter: saturate(1.3) contrast(1.15);
+}
+
+// Collage: piezas recortadas y pegadas — rotaciones alternas y sombras
+// de papel levantado.
+[data-style='collage-art'] [class*='card' i]:nth-child(odd) {
+  rotate: -1.2deg;
+  box-shadow: 4px 6px 0 rgb(0 0 0 / 0.15);
+}
+
+[data-style='collage-art'] [class*='card' i]:nth-child(even) {
+  rotate: 1deg;
+  box-shadow: -4px 6px 0 rgb(0 0 0 / 0.15);
+}
+
+[data-style='collage-art'] h1,
+[data-style='collage-art'] h2,
+[data-style='collage-art'] h3 {
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  rotate: -0.6deg;
+}
+
+// Pop art: trama de puntos (halftone), contornos duros y sombras offset
+// de cómic.
+[data-style='pop-art'] > * {
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-sm: 4px 4px 0 rgb(0 0 0 / 0.85);
+  --shadow-md: 7px 7px 0 rgb(0 0 0 / 0.85);
+  --shadow-lg: 11px 11px 0 rgb(0 0 0 / 0.85);
+}
+
+[data-style='pop-art'] [class*='card' i] {
+  border: 3px solid rgb(0 0 0 / 0.85);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-text) 14%, transparent) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 10px 10px;
+}
+
+[data-style='pop-art'] h1,
+[data-style='pop-art'] h2,
+[data-style='pop-art'] h3 {
+  text-transform: uppercase;
+  font-weight: 900;
+  text-shadow: 5px 5px 0 var(--color-accent);
+}
+
+// Clay (claymorphism): volume suave — sombras exteriores e interiores,
+// radios muy redondos y bordes ausentes.
+[data-style='clay'] > * {
+  --radius-sm: 0.8rem;
+  --radius-md: 1.4rem;
+  --radius-lg: 2rem;
+  --shadow-sm: 0 2px 6px rgb(0 0 0 / 0.12);
+  --shadow-md: inset 0 -5px 0 rgb(0 0 0 / 0.08), 0 12px 26px rgb(0 0 0 / 0.16);
+  --shadow-lg: inset 0 -7px 0 rgb(0 0 0 / 0.08), 0 22px 44px rgb(0 0 0 / 0.2);
+}
+
+[data-style='clay'] [class*='card' i] {
+  border: none;
+  border-radius: var(--radius-lg);
+}
+
+// Pixel art: imágenes pixeladas, esquinas a cero y sombras de bloque.
+[data-style='pixel-art'] > * {
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-sm: 3px 3px 0 rgb(0 0 0 / 0.75);
+  --shadow-md: 5px 5px 0 rgb(0 0 0 / 0.75);
+  --shadow-lg: 8px 8px 0 rgb(0 0 0 / 0.75);
+}
+
+[data-style='pixel-art'] img {
+  image-rendering: pixelated;
+}
+
+[data-style='pixel-art'] h1,
+[data-style='pixel-art'] h2,
+[data-style='pixel-art'] h3 {
+  font-family: 'Courier New', Courier, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow: 3px 3px 0 rgb(0 0 0 / 0.45);
+}
+
+// Editorial (revista): titulares serif con filete inferior y metadatos
+// en versalitas — la jerarquía de una publicación impresa.
+[data-style='editorial'] h1,
+[data-style='editorial'] h2,
+[data-style='editorial'] h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 0.25em;
+}
+
+[data-style='editorial'] > * {
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 14px 30px rgb(0 0 0 / 0.12);
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+}
+
+// Surreal: distorsión de sueño — titulares torcidos, fotos viradas en
+// tono y flotación imposible.
+[data-style='surreal'] h1,
+[data-style='surreal'] h2,
+[data-style='surreal'] h3 {
+  font-style: italic;
+  letter-spacing: 0.04em;
+  rotate: -1.5deg;
+}
+
+[data-style='surreal'] img {
+  filter: hue-rotate(-18deg) saturate(1.25) contrast(1.05);
+}
+
+[data-style='surreal'] [class*='card' i] {
+  border-radius: 45% 55% 52% 48% / 55% 48% 52% 45%;
+}
+
+// Bohemiano: bordes punteados, radios redondos y titulares serif en
+// cursiva — hecho a mano, sin prisa.
+[data-style='bohemian'] > * {
+  --radius-sm: 0.6rem;
+  --radius-md: 1.1rem;
+  --radius-lg: 1.6rem;
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 10px 24px rgb(0 0 0 / 0.14);
+  --shadow-lg: 0 18px 40px rgb(0 0 0 / 0.18);
+}
+
+[data-style='bohemian'] [class*='card' i] {
+  border: 2px dashed color-mix(in srgb, var(--color-text) 35%, transparent);
+}
+
+[data-style='bohemian'] h1,
+[data-style='bohemian'] h2,
+[data-style='bohemian'] h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+// Victoriano: doble filete, versalitas ornamentadas y sombras tenues —
+// el lomo de un libro antiguo.
+[data-style='victorian'] > * {
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-sm: 2px 2px 0 rgb(0 0 0 / 0.35);
+  --shadow-md: 4px 4px 0 rgb(0 0 0 / 0.35), 0 0 0 1px rgb(0 0 0 / 0.35) inset;
+  --shadow-lg: 7px 7px 0 rgb(0 0 0 / 0.35), 0 0 0 3px rgb(0 0 0 / 0.35) inset;
+}
+
+[data-style='victorian'] [class*='card' i] {
+  border: 4px double color-mix(in srgb, var(--color-text) 60%, transparent);
+}
+
+[data-style='victorian'] h1,
+[data-style='victorian'] h2,
+[data-style='victorian'] h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+// Graffiti: etiquetas torcidas con sombra de aerosol (offset múltiple),
+// contornos gruesos y fotos con contraste de calle.
+[data-style='graffiti'] h1,
+[data-style='graffiti'] h2,
+[data-style='graffiti'] h3 {
+  text-transform: uppercase;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  rotate: -2deg;
+  text-shadow:
+    3px 3px 0 var(--color-accent),
+    6px 6px 0 color-mix(in srgb, var(--color-primary) 70%, transparent);
+}
+
+[data-style='graffiti'] [class*='card' i] {
+  border: 3px solid rgb(0 0 0 / 0.85);
+  border-radius: 10px 22px 12px 26px;
+  rotate: -0.8deg;
+}
+
+[data-style='graffiti'] img {
+  filter: contrast(1.15) saturate(1.2);
+}
+
+// Aurora: degradados de cielo boreal en los titulares y sombras con
+// brillo de color — suave, envolvente.
+[data-style='aurora'] h1,
+[data-style='aurora'] h2,
+[data-style='aurora'] h3 {
+  background: linear-gradient(
+    110deg,
+    var(--color-primary),
+    var(--color-secondary),
+    var(--color-accent),
+    var(--color-primary)
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-style='aurora'] > * {
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.6rem;
+  --shadow-sm: 0 4px 12px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  --shadow-md: 0 14px 32px color-mix(in srgb, var(--color-secondary) 22%, transparent);
+  --shadow-lg: 0 24px 56px color-mix(in srgb, var(--color-accent) 26%, transparent);
+}
+
+// Manuscrito: letra casual en todo el documento, titulares con guiño
+// informal y radios irregulares.
+[data-style='handwritten'] > * {
+  font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+  --radius-sm: 0.3rem;
+  --radius-md: 0.7rem;
+  --radius-lg: 1.2rem;
+}
+
+[data-style='handwritten'] h1,
+[data-style='handwritten'] h2,
+[data-style='handwritten'] h3 {
+  font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+  text-transform: none;
+  font-weight: 700;
+  letter-spacing: 0;
+  rotate: -1deg;
+}
+
+[data-style='handwritten'] [class*='card' i] {
+  border: 2px solid color-mix(in srgb, var(--color-text) 45%, transparent);
+}
+
 // ── Estilos de iluminación (simulación fotográfica sobre el diseño) ─────────
 // Cada preset pinta una luz sobre TODO el contenido (::before del raíz,
 // pointer-events:none). Son capas de degradado con opacidades bajas para no

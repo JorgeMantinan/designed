@@ -653,7 +653,22 @@ export interface ThemeSpec {
     | 'gothic'
     | 'glass'
     | 'aero'
-    | 'webcore';
+    | 'webcore'
+    | 'minimalism'
+    | 'maximalism'
+    | 'futuristic'
+    | 'vector-art'
+    | 'collage-art'
+    | 'pop-art'
+    | 'clay'
+    | 'pixel-art'
+    | 'editorial'
+    | 'surreal'
+    | 'bohemian'
+    | 'victorian'
+    | 'graffiti'
+    | 'aurora'
+    | 'handwritten';
   /** Photographic lighting preset painted over the whole design. */
   lighting?:
     | 'none'

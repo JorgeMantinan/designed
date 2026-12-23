@@ -145,6 +145,21 @@ const STYLE_LABELS: Record<string, string> = {
   glass: 'Glass — superficies translúcidas con desenfoque',
   aero: 'Frutiger Aero — esquinas burbuja y brillos suaves',
   webcore: 'Web retro90s — Times, esquinas a cero y enlaces subrayados',
+  minimalism: 'Minimalismo — aire, sombras mínimas y titulares ligeros',
+  maximalism: 'Maximalismo — sombras apiladas, bordes duros y titulares densos',
+  futuristic: 'Futurista — esquinas a cero, tracking ancho y halo holográfico',
+  'vector-art': 'Arte vectorial — contornos negros duros y fotos planas y saturadas',
+  'collage-art': 'Collage — piezas rotadas y pegadas con sombra de papel',
+  'pop-art': 'Pop art — trama halftone, contornos duros y sombras de cómic',
+  clay: 'Clay — volumen suave, radios muy redondos y rebajes interiores',
+  'pixel-art': 'Pixel art — imágenes pixeladas, monoespaciada y sombras de bloque',
+  editorial: 'Editorial — serif de revista con filete bajo los titulares',
+  surreal: 'Surreal — titulares torcidos, fotos viradas y tarjetas orgánicas',
+  bohemian: 'Bohemio — bordes punteados, serif en cursiva y radios suaves',
+  victorian: 'Victoriano — doble filete, versalitas ornamentadas y lomo de libro',
+  graffiti: 'Graffiti — etiquetas torcidas con sombra de aerosol y bordes irregular',
+  aurora: 'Aurora — titulares en degradado boreal y sombras con brillo de color',
+  handwritten: 'Manuscrito — letra casual en todo el documento y guiños informales',
 };
 
 const LIGHTING_LABELS: Record<string, string> = {
