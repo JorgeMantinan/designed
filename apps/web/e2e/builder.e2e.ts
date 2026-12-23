@@ -51,6 +51,29 @@ test('galería: plantillas filtrables y tira de paletas', async ({ page }) => {
   await expect(preview(page).locator('.dsg-root')).toHaveAttribute('data-style', 'pop-art');
 });
 
+test('asistente IA: pide la receta y gestiona la respuesta', async ({ page }) => {
+  await page.goto('/builder');
+
+  const ask = page.getByLabel('Describe la web que quieres');
+  await expect(ask).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Buscar opciones' })).toBeDisabled();
+
+  await ask.fill('Una web para mi cafetería de especialidad');
+  await page.getByRole('button', { name: 'Buscar opciones' }).click();
+
+  // Sin ASSISTANT_API_KEY el endpoint responde503 con la guía (la
+  // galería la pinta como alerta accesible); con clave, la receta.
+  // Ojo: el route announcer de Next también es role=alert → acotamos al <p>.
+  const alert = page.locator('p[role="alert"]');
+  const recipe = page.getByText('Receta:');
+  await expect(alert.or(recipe).first()).toBeVisible({ timeout: 30_000 });
+  if (await alert.isVisible()) {
+    await expect(alert).toContainText('ASSISTANT_API_KEY');
+  } else {
+    await expect(page.getByRole('button', { name: 'Crear la web' })).toBeEnabled();
+  }
+});
+
 test('flujo completo: template → editor → propiedades → deshacer', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();

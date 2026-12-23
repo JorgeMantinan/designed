@@ -5,14 +5,15 @@ import type { Palette } from '@designed/palettes';
 import { VISUAL_STYLES } from '@designed/schema';
 import { useState } from 'react';
 
+import type { AssistantSuggestion } from '../lib/assistant';
 import { TEMPLATE_TAGS, TEMPLATES } from '../lib/templates';
-import { styleShortLabel } from '../lib/style-labels';
+import { lightingShortLabel, styleShortLabel } from '../lib/style-labels';
 
 import s from './builder.module.scss';
 
 interface TemplateGalleryProps {
   savedDesignName?: string;
-  onPick: (templateId: string, palette: Palette, style: string) => void;
+  onPick: (templateId: string, palette: Palette, style: string, lighting?: string) => void;
   onBlank: (palette: Palette, style: string) => void;
   onResume?: () => void;
   onDiscardSaved?: () => void;
@@ -41,11 +42,60 @@ export function TemplateGallery({
   const [installUrl, setInstallUrl] = useState('');
   const [installing, setInstalling] = useState(false);
   const [installError, setInstallError] = useState<string | null>(null);
+  const [askText, setAskText] = useState('');
+  const [asking, setAsking] = useState(false);
+  const [askError, setAskError] = useState<string | null>(null);
+  const [suggestion, setSuggestion] = useState<AssistantSuggestion | null>(null);
 
   const palette = PALETTES.find((item) => item.id === paletteId) ?? PALETTES[0]!;
   const visibleTemplates = TEMPLATES.filter((template) =>
     activeTags.every((tag) => template.tags.includes(tag)),
   );
+
+  const templateName = (id: string | null): string =>
+    (id && TEMPLATES.find((template) => template.id === id)?.name) || '—';
+  const paletteName = (id: string | null): string =>
+    (id && PALETTES.find((item) => item.id === id)?.name) || '—';
+
+  /**
+   * Consulta al asistente: la receta validada se pinta en la galería y
+   * preselecciona paleta y estilo para que el usuario vea la propuesta
+   * antes de confirmar con "Crear la web".
+   */
+  const handleAsk = async (): Promise<void> => {
+    const message = askText.trim();
+    if (message.length < 3 || asking) return;
+    setAsking(true);
+    setAskError(null);
+    setSuggestion(null);
+    try {
+      const response = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message }),
+      });
+      const data = (await response.json().catch(() => null)) as AssistantSuggestion & {
+        errors?: string[];
+      };
+      if (!response.ok || typeof data.reply !== 'string') {
+        setAskError(data.errors?.[0] ?? `Error HTTP ${response.status}`);
+        return;
+      }
+      setSuggestion(data);
+      if (data.paletteId) setPaletteId(data.paletteId);
+      if (data.style) setStyleId(data.style);
+    } catch {
+      setAskError('Sin respuesta del servidor. Inténtalo de nuevo.');
+    } finally {
+      setAsking(false);
+    }
+  };
+
+  /** Genera la web con la receta propuesta (o la paleta/estilo elegidos). */
+  const applySuggestion = (): void => {
+    if (!suggestion?.templateId) return;
+    onPick(suggestion.templateId, palette, styleId, suggestion.lighting ?? 'none');
+  };
 
   const toggleTag = (tag: string): void => {
     setActiveTags((tags) =>
@@ -141,6 +191,74 @@ export function TemplateGallery({
           El estilo es una capa de acabado sobre la paleta: cambia tipografía, radios, sombras y
           fotos, pero nunca los colores. Todo se puede cambiar después.
         </p>
+      </section>
+
+      <section className={s.gallerySection}>
+        <h2 className={s.gallerySectionTitle}>Asistente con IA</h2>
+        <p className={s.galleryHint}>
+          Cuéntame qué web quieres y elijo por ti plantilla, paleta, estilo e iluminación del
+          catálogo.
+        </p>
+        <form
+          className={s.installRow}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleAsk();
+          }}
+        >
+          <input
+            className={s.input}
+            type="text"
+            value={askText}
+            placeholder="Una web para mi cafetería de especialidad, cálida y con fotos de los pasteles…"
+            aria-label="Describe la web que quieres"
+            maxLength={600}
+            onChange={(event) => {
+              setAskText(event.target.value);
+              setAskError(null);
+            }}
+          />
+          <button
+            type="submit"
+            className={s.primaryButton}
+            disabled={asking || askText.trim().length < 3}
+          >
+            {asking ? 'Pensando…' : 'Buscar opciones'}
+          </button>
+        </form>
+        {askError && (
+          <p className={s.installError} role="alert">
+            {askError}
+          </p>
+        )}
+        {suggestion && (
+          <div className={s.resumeCard} role="status">
+            <div>
+              <p className={s.galleryHint}>{suggestion.reply}</p>
+              <p className={s.galleryHint}>
+                Receta: <strong>{templateName(suggestion.templateId)}</strong> ·{' '}
+                <strong>{paletteName(suggestion.paletteId)}</strong> ·{' '}
+                <strong>{styleShortLabel(suggestion.style ?? 'clean')}</strong>
+                {suggestion.lighting && suggestion.lighting !== 'none' && (
+                  <>
+                    {' '}
+                    · <strong>{lightingShortLabel(suggestion.lighting)}</strong>
+                  </>
+                )}
+              </p>
+            </div>
+            <div className={s.buttonRow}>
+              <button
+                type="button"
+                className={s.primaryButton}
+                disabled={!suggestion.templateId}
+                onClick={() => applySuggestion()}
+              >
+                Crear la web
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className={s.gallerySection}>

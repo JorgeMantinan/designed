@@ -2,7 +2,7 @@
 
 import type { Palette } from '@designed/palettes';
 import type { DesignSpec } from '@designed/schema';
-import { parseDesignSpec, VISUAL_STYLES } from '@designed/schema';
+import { LIGHTING_STYLES, parseDesignSpec, VISUAL_STYLES } from '@designed/schema';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { LayersTree } from '../../components/LayersTree';
@@ -211,8 +211,17 @@ export function BuilderApp({ starterId }: { starterId?: string | null } = {}) {
     setEditing(true);
   };
 
-  const handlePick = (templateId: string, palette: Palette, style: string): void => {
-    start(withStyle(buildTemplate(templateId, palette), style));
+  const handlePick = (
+    templateId: string,
+    palette: Palette,
+    style: string,
+    lighting = 'none',
+  ): void => {
+    const next = withStyle(buildTemplate(templateId, palette), style);
+    if (LIGHTING_STYLES.includes(lighting as (typeof LIGHTING_STYLES)[number])) {
+      next.theme.lighting = lighting as DesignSpec['theme']['lighting'];
+    }
+    start(next);
   };
 
   const handleBlank = (palette: Palette, style: string): void => {

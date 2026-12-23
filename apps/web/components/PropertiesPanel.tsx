@@ -19,7 +19,7 @@ import { BUTTON_VARIANT_OPTIONS } from '../lib/fields';
 import { mergeDeep, normalizeAnimation, normalizeHover } from '../lib/normalize';
 import { normalizePagePath, sectionsOwner, uniquePagePath } from '../lib/pages';
 import { useBuilder } from '../lib/store';
-import { STYLE_LABELS } from '../lib/style-labels';
+import { LIGHTING_LABELS, STYLE_LABELS } from '../lib/style-labels';
 
 import { AnimationPicker } from './AnimationPicker';
 import {
@@ -127,44 +127,6 @@ const ANIMATABLE_TYPES = new Set(
     (type) => !['badge', 'divider', 'spacer', 'marquee'].includes(type),
   ),
 );
-
-const LIGHTING_LABELS: Record<string, string> = {
-  none: 'Sin iluminación',
-  'high-key': 'Luz alta — todo brillante, sombras mínimas',
-  'low-key': 'Luz baja — foco central, bordes oscuros',
-  rembrandt: 'Rembrandt — luz a45° con triángulo en la mejilla',
-  butterfly: 'Mariposa — foco frontal alto, centrado',
-  'split-light': 'Luz partida — media iluminada, media en sombra',
-  'loop-light': 'Bucle — lateral suave desde un lado',
-  'broad-light': 'Luz ancha — frontal, pareja y brillante',
-  'short-light': 'Luz corta — la cara queda en sombra',
-  chiaroscuro: 'Claroscuro — luz y sombra extremas',
-  silhouette: 'Silueta — contraluz sobre fondo brillante',
-  'rim-light': 'Luz de contorno — halo en los bordes',
-  'hard-light': 'Luz dura — sombras nítidas y marcadas',
-  'soft-light': 'Luz suave — degradado parejo y delicado',
-  'bounce-light': 'Luz de rebote — relleno reflejado desde abajo',
-  'top-light': 'Luz cenital — desde arriba',
-  underlight: 'Luz cenital inversa — desde abajo (terror)',
-  'golden-hour': 'Hora dorada — ámbar cálido de atardecer',
-  'blue-hour': 'Hora azul — crepúsculo frío',
-  'day-for-night': 'Día por noche — día virado a noche',
-  moonlight: 'Luna — azul pálido con foco frío',
-  'window-light': 'Luz de ventana — haz lateral de una ventana',
-  'practical-light': 'Luz práctica — fuente cálida en escena',
-  firelight: 'Luz de fuego — brillo anaranjado desde abajo',
-  'venetian-blinds': 'Persianas — bandas de sombra paralelas',
-  'dappled-light': 'Luz moteada — manchas de dosel de árboles',
-  'volumetric-light': 'Luz volumétrica — rayos de polvo en el aire',
-  'flat-light': 'Luz plana — sin sombras, todo parejo',
-  'neon-light': 'Neón — halo magenta y cian sobre base oscura',
-  'teal-orange': 'Teal & orange — duotono de cine',
-  'monochrome-red': 'Rojo monocromo — gel rojo sobre todo',
-  'screen-glow': 'Resplandor de pantalla — monitor en la oscuridad',
-  'passing-light': 'Rayo que cruza — haz que atraviesa la escena',
-  'strobe-light': 'Estroboscópica — bandas duras de contraste',
-  'theatrical-light': 'Teatral — geles de color en esquinas opuestas',
-};
 
 /** Right panel: contextual editor for the current selection. */
 export function PropertiesPanel() {
