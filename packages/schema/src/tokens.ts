@@ -161,7 +161,7 @@ export const DEFAULT_STATES = {
 /**
  * Visual style presets layered on top of the palette: they change the finish
  * (casing, radii, shadows, photo treatment, type feel) but never the colors —
- * the palette stays the user's. Thirty-one looks, from clean to handwritten.
+ * the palette stays the user's. Thirty-nine looks, from clean to anime.
  */
 export const VISUAL_STYLES = [
   'clean',
@@ -196,6 +196,15 @@ export const VISUAL_STYLES = [
   'graffiti',
   'aurora',
   'handwritten',
+  // ── Estilos ilustrados (tanda de prompts de arte) ─────────────────────────
+  'neon-punk',
+  'ligne-claire',
+  'graphic-noir',
+  'superflat',
+  'cartoon-modern',
+  'constructivism',
+  'caricature',
+  'anime',
 ] as const;
 
 /**

@@ -450,6 +450,14 @@ describe('plainFiles (export HTML plano)', () => {
       graffiti: '6px 6px 0 color-mix',
       aurora: 'background-size: 220% auto',
       handwritten: 'Segoe Print',
+      'neon-punk': '0 0 16px color-mix',
+      'ligne-claire': 'border: 3px solid rgb(0 0 0 / 0.9); border-radius',
+      'graphic-noir': 'border-left: 8px solid',
+      superflat: '-webkit-text-stroke: 2px',
+      'cartoon-modern': 'rotate: -1.5deg; text-shadow: 5px 5px 0 var(--color-secondary)',
+      constructivism: 'border-left: 0.35em solid',
+      caricature: 'border-radius: 1.5rem 0.6rem',
+      anime: '-webkit-text-stroke: 1.5px',
     };
 
     for (const [style, marker] of Object.entries(markers)) {
@@ -512,6 +520,14 @@ function styleLabel(style: string): string {
     graffiti: 'graffiti',
     aurora: 'aurora',
     handwritten: 'manuscrito',
+    'neon-punk': 'neon punk',
+    'ligne-claire': 'ligne claire',
+    'graphic-noir': 'graphic noir',
+    superflat: 'superflat',
+    'cartoon-modern': 'cartoon modern',
+    constructivism: 'constructivismo',
+    caricature: 'caricatura',
+    anime: 'anime',
   };
   return labels[style] ?? style;
 }

@@ -160,6 +160,14 @@ const STYLE_LABELS: Record<string, string> = {
   graffiti: 'Graffiti — etiquetas torcidas con sombra de aerosol y bordes irregular',
   aurora: 'Aurora — titulares en degradado boreal y sombras con brillo de color',
   handwritten: 'Manuscrito — letra casual en todo el documento y guiños informales',
+  'neon-punk': 'Neon punk — grafiti de cómic con halo de neón y trama halftone',
+  'ligne-claire': 'Ligne claire — contornos negros uniformes y todo plano',
+  'graphic-noir': 'Graphic noir — siluetas, paneles inclinados y condensada dura',
+  superflat: 'Superflat — contornos gruesos, formas redondas y trama de puntos',
+  'cartoon-modern': 'Cartoon modern — cartel de los60 con tinta y rotación',
+  constructivism: 'Constructivismo — tipografía en bloque con filete de acento',
+  caricature: 'Caricatura — proporciones exageradas y sombra de tinta',
+  anime: 'Anime — contorno de tinta, diagonales de velocidad y trama manga',
 };
 
 const LIGHTING_LABELS: Record<string, string> = {

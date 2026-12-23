@@ -2027,6 +2027,62 @@ body { font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; }
 h1, h2, h3 { font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; text-transform: none; font-weight: 700; letter-spacing: 0; rotate: -1deg; }
 [class*='card' i] { border: 2px solid color-mix(in srgb, var(--color-text) 45%, transparent); }
 `;
+    case 'neon-punk':
+      return `
+/* ── Estilo visual: neon punk ──────────────────────────────────────── */
+:root { --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --shadow-sm: 4px 4px 0 rgb(0 0 0 / 0.9); --shadow-md: 7px 7px 0 rgb(0 0 0 / 0.9); --shadow-lg: 12px 12px 0 rgb(0 0 0 / 0.9); }
+[class*='card' i] { border: 3px solid rgb(0 0 0 / 0.9); background-image: radial-gradient(color-mix(in srgb, var(--color-text) 12%, transparent) 1.2px, transparent 1.2px); background-size: 9px 9px; }
+h1, h2, h3 { text-transform: uppercase; font-weight: 900; font-style: italic; letter-spacing: 0.03em; text-shadow: 0 0 16px color-mix(in srgb, var(--color-accent) 70%, transparent), 4px 4px 0 rgb(0 0 0 / 0.9); }
+`;
+    case 'ligne-claire':
+      return `
+/* ── Estilo visual: ligne claire ───────────────────────────────────── */
+:root { --radius-sm: 0; --radius-md: 4px; --radius-lg: 6px; --shadow-sm: none; --shadow-md: none; --shadow-lg: none; }
+[class*='card' i] { border: 3px solid rgb(0 0 0 / 0.9); border-radius: var(--radius-md); }
+h1, h2, h3 { text-transform: uppercase; font-weight: 800; letter-spacing: 0.04em; text-shadow: none; }
+img { filter: saturate(1.15) contrast(1.08); }
+`;
+    case 'graphic-noir':
+      return `
+/* ── Estilo visual: graphic noir ───────────────────────────────────── */
+:root { --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --shadow-sm: 5px 5px 0 rgb(0 0 0 / 0.95); --shadow-md: 9px 9px 0 rgb(0 0 0 / 0.95); --shadow-lg: 14px 14px 0 rgb(0 0 0 / 0.95); }
+[class*='card' i] { border: none; border-left: 8px solid rgb(0 0 0 / 0.95); rotate: -1.5deg; }
+h1, h2, h3 { text-transform: uppercase; font-weight: 900; letter-spacing: -0.04em; line-height: 0.95; transform: scaleX(0.92); }
+`;
+    case 'superflat':
+      return `
+/* ── Estilo visual: superflat ──────────────────────────────────────── */
+:root { --radius-sm: 1rem; --radius-md: 1.6rem; --radius-lg: 2.4rem; --shadow-sm: 4px 4px 0 rgb(0 0 0 / 0.9); --shadow-md: 8px 8px 0 rgb(0 0 0 / 0.9); --shadow-lg: 14px 14px 0 rgb(0 0 0 / 0.9); }
+[class*='card' i] { border: 4px solid rgb(0 0 0 / 0.9); }
+h1, h2, h3 { text-transform: uppercase; font-weight: 900; letter-spacing: 0.01em; -webkit-text-stroke: 2px rgb(0 0 0 / 0.9); text-shadow: 6px 6px 0 var(--color-accent); }
+`;
+    case 'cartoon-modern':
+      return `
+/* ── Estilo visual: cartoon modern ─────────────────────────────────── */
+:root { --radius-sm: 0.3rem; --radius-md: 0.8rem; --radius-lg: 1.4rem; --shadow-sm: 4px 4px 0 color-mix(in srgb, var(--color-text) 85%, transparent); --shadow-md: 8px 8px 0 color-mix(in srgb, var(--color-text) 85%, transparent); --shadow-lg: 14px 14px 0 color-mix(in srgb, var(--color-text) 85%, transparent); }
+h1, h2, h3 { text-transform: uppercase; font-weight: 900; letter-spacing: -0.03em; line-height: 0.95; rotate: -1.5deg; text-shadow: 5px 5px 0 var(--color-secondary); }
+`;
+    case 'constructivism':
+      return `
+/* ── Estilo visual: constructivismo ────────────────────────────────── */
+:root { --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --shadow-sm: 4px 4px 0 rgb(0 0 0 / 0.85); --shadow-md: 8px 8px 0 rgb(0 0 0 / 0.85); --shadow-lg: 14px 14px 0 rgb(0 0 0 / 0.85); }
+h1, h2, h3 { text-transform: uppercase; font-weight: 900; letter-spacing: -0.05em; line-height: 0.9; border-left: 0.35em solid var(--color-accent); padding-left: 0.3em; transform: scaleX(0.95); }
+[class*='card' i] { border: none; border-top: 6px solid var(--color-accent); rotate: -1deg; }
+`;
+    case 'caricature':
+      return `
+/* ── Estilo visual: caricatura ─────────────────────────────────────── */
+:root { --radius-sm: 0.5rem; --radius-md: 1rem; --radius-lg: 1.6rem; }
+h1, h2, h3 { text-transform: uppercase; font-weight: 900; font-style: italic; letter-spacing: -0.04em; line-height: 0.9; text-shadow: 3px 3px 0 rgb(0 0 0 / 0.9), 6px 6px 0 var(--color-accent); }
+[class*='card' i] { border: 4px solid rgb(0 0 0 / 0.9); border-radius: 1.5rem 0.6rem 1.5rem 0.6rem; rotate: -1.5deg; }
+`;
+    case 'anime':
+      return `
+/* ── Estilo visual: anime ──────────────────────────────────────────── */
+:root { --radius-sm: 0.4rem; --radius-md: 0.9rem; --radius-lg: 1.4rem; --shadow-sm: 3px 3px 0 rgb(0 0 0 / 0.8); --shadow-md: 6px 6px 0 rgb(0 0 0 / 0.8); --shadow-lg: 10px 10px 0 rgb(0 0 0 / 0.8); }
+[class*='card' i] { border: 2px solid rgb(0 0 0 / 0.8); background-image: repeating-linear-gradient(-45deg, transparent 0 0.7rem, color-mix(in srgb, var(--color-text) 7%, transparent) 0.7rem 0.85rem); }
+h1, h2, h3 { text-transform: uppercase; font-weight: 900; letter-spacing: 0.02em; -webkit-text-stroke: 1.5px rgb(0 0 0 / 0.8); text-shadow: 5px 5px 0 var(--color-primary); rotate: -2deg; }
+`;
     default:
       return '';
   }

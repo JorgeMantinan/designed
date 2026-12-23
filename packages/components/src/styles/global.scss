@@ -755,6 +755,230 @@
   border: 2px solid color-mix(in srgb, var(--color-text) 45%, transparent);
 }
 
+// ── Estilos ilustrados (prompts de arte: cómic, póster y manga) ─────────────
+
+// Neon punk: grafiti de cómic — contornos duros, trama halftone y halo
+// de neón en los titulares.
+[data-style='neon-punk'] > * {
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-sm: 4px 4px 0 rgb(0 0 0 / 0.9);
+  --shadow-md: 7px 7px 0 rgb(0 0 0 / 0.9);
+  --shadow-lg: 12px 12px 0 rgb(0 0 0 / 0.9);
+}
+
+[data-style='neon-punk'] [class*='card' i] {
+  border: 3px solid rgb(0 0 0 / 0.9);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-text) 12%, transparent) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 9px 9px;
+}
+
+[data-style='neon-punk'] h1,
+[data-style='neon-punk'] h2,
+[data-style='neon-punk'] h3 {
+  text-transform: uppercase;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  text-shadow:
+    0 0 16px color-mix(in srgb, var(--color-accent) 70%, transparent),
+    4px 4px 0 rgb(0 0 0 / 0.9);
+}
+
+// Ligne claire: contornos negros uniformes, sin sombras — la línea
+// clara de Tintín: todo plano y legible.
+[data-style='ligne-claire'] > * {
+  --radius-sm: 0;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+}
+
+[data-style='ligne-claire'] [class*='card' i] {
+  border: 3px solid rgb(0 0 0 / 0.9);
+  border-radius: var(--radius-md);
+}
+
+[data-style='ligne-claire'] h1,
+[data-style='ligne-claire'] h2,
+[data-style='ligne-claire'] h3 {
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-shadow: none;
+}
+
+[data-style='ligne-claire'] img {
+  filter: saturate(1.15) contrast(1.08);
+}
+
+// Graphic noir: siluetas planas — altísimo contraste, paneles inclinados
+// y titulares condensados en mayúsculas.
+[data-style='graphic-noir'] > * {
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-sm: 5px 5px 0 rgb(0 0 0 / 0.95);
+  --shadow-md: 9px 9px 0 rgb(0 0 0 / 0.95);
+  --shadow-lg: 14px 14px 0 rgb(0 0 0 / 0.95);
+}
+
+[data-style='graphic-noir'] [class*='card' i] {
+  border: none;
+  border-left: 8px solid rgb(0 0 0 / 0.95);
+  rotate: -1.5deg;
+}
+
+[data-style='graphic-noir'] h1,
+[data-style='graphic-noir'] h2,
+[data-style='graphic-noir'] h3 {
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  transform: scaleX(0.92);
+}
+
+// Superflat: contornos negros gruesos, colores planos (los de la
+// paleta) y trama de puntos — Murakami en una web.
+[data-style='superflat'] > * {
+  --radius-sm: 1rem;
+  --radius-md: 1.6rem;
+  --radius-lg: 2.4rem;
+  --shadow-sm: 4px 4px 0 rgb(0 0 0 / 0.9);
+  --shadow-md: 8px 8px 0 rgb(0 0 0 / 0.9);
+  --shadow-lg: 14px 14px 0 rgb(0 0 0 / 0.9);
+}
+
+[data-style='superflat'] [class*='card' i] {
+  border: 4px solid rgb(0 0 0 / 0.9);
+}
+
+[data-style='superflat'] h1,
+[data-style='superflat'] h2,
+[data-style='superflat'] h3 {
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  -webkit-text-stroke: 2px rgb(0 0 0 / 0.9);
+  text-shadow: 6px 6px 0 var(--color-accent);
+}
+
+// Cartoon modern: póster gráfico de los60 — titulares enormes con
+// contorno, sombras de tinta y ligera rotación de cartel.
+[data-style='cartoon-modern'] > * {
+  --radius-sm: 0.3rem;
+  --radius-md: 0.8rem;
+  --radius-lg: 1.4rem;
+  --shadow-sm: 4px 4px 0 color-mix(in srgb, var(--color-text) 85%, transparent);
+  --shadow-md: 8px 8px 0 color-mix(in srgb, var(--color-text) 85%, transparent);
+  --shadow-lg: 14px 14px 0 color-mix(in srgb, var(--color-text) 85%, transparent);
+}
+
+[data-style='cartoon-modern'] h1,
+[data-style='cartoon-modern'] h2,
+[data-style='cartoon-modern'] h3 {
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  rotate: -1.5deg;
+  text-shadow: 5px 5px 0 var(--color-secondary);
+}
+
+// Constructivismo: composición tipográfica rígida — condensada, en
+// bloque y con filetes rectos.
+[data-style='constructivism'] > * {
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-sm: 4px 4px 0 rgb(0 0 0 / 0.85);
+  --shadow-md: 8px 8px 0 rgb(0 0 0 / 0.85);
+  --shadow-lg: 14px 14px 0 rgb(0 0 0 / 0.85);
+}
+
+[data-style='constructivism'] h1,
+[data-style='constructivism'] h2,
+[data-style='constructivism'] h3 {
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  border-left: 0.35em solid var(--color-accent);
+  padding-left: 0.3em;
+  transform: scaleX(0.95);
+}
+
+[data-style='constructivism'] [class*='card' i] {
+  border: none;
+  border-top: 6px solid var(--color-accent);
+  rotate: -1deg;
+}
+
+// Caricatura: proporciones exageradas — titulares gigantes con contorno
+// y sombra de tinta, tarjetas con borde grueso.
+[data-style='caricature'] h1,
+[data-style='caricature'] h2,
+[data-style='caricature'] h3 {
+  text-transform: uppercase;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  text-shadow:
+    3px 3px 0 rgb(0 0 0 / 0.9),
+    6px 6px 0 var(--color-accent);
+}
+
+[data-style='caricature'] [class*='card' i] {
+  border: 4px solid rgb(0 0 0 / 0.9);
+  border-radius: 1.5rem 0.6rem 1.5rem 0.6rem;
+  rotate: -1.5deg;
+}
+
+[data-style='caricature'] > * {
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.6rem;
+}
+
+// Anime: contorno de tinta, velocidad diagonal y trama de puntos —
+// póster manga con foco en el titular.
+[data-style='anime'] > * {
+  --radius-sm: 0.4rem;
+  --radius-md: 0.9rem;
+  --radius-lg: 1.4rem;
+  --shadow-sm: 3px 3px 0 rgb(0 0 0 / 0.8);
+  --shadow-md: 6px 6px 0 rgb(0 0 0 / 0.8);
+  --shadow-lg: 10px 10px 0 rgb(0 0 0 / 0.8);
+}
+
+[data-style='anime'] [class*='card' i] {
+  border: 2px solid rgb(0 0 0 / 0.8);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 0.7rem,
+    color-mix(in srgb, var(--color-text) 7%, transparent) 0.7rem 0.85rem
+  );
+}
+
+[data-style='anime'] h1,
+[data-style='anime'] h2,
+[data-style='anime'] h3 {
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 1.5px rgb(0 0 0 / 0.8);
+  text-shadow: 5px 5px 0 var(--color-primary);
+  rotate: -2deg;
+}
+
 // ── Estilos de iluminación (simulación fotográfica sobre el diseño) ─────────
 // Cada preset pinta una luz sobre TODO el contenido (::before del raíz,
 // pointer-events:none). Son capas de degradado con opacidades bajas para no

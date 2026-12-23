@@ -668,7 +668,15 @@ export interface ThemeSpec {
     | 'victorian'
     | 'graffiti'
     | 'aurora'
-    | 'handwritten';
+    | 'handwritten'
+    | 'neon-punk'
+    | 'ligne-claire'
+    | 'graphic-noir'
+    | 'superflat'
+    | 'cartoon-modern'
+    | 'constructivism'
+    | 'caricature'
+    | 'anime';
   /** Photographic lighting preset painted over the whole design. */
   lighting?:
     | 'none'
