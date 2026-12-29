@@ -979,6 +979,287 @@
   rotate: -2deg;
 }
 
+// ── Fondos temáticos de los estilos (§77-§78) ──────────────────────────────
+// Capa de fondo en el raíz: patrones y manchas SOLO con vars de la paleta
+// (color-mix) — nunca tocan los colores del usuario. Opacidades bajas
+// (4-14%) para no romper la legibilidad; las secciones con fondo propio
+// la tapan donde apliquen.
+
+// Minimalismo: degradado vertical tenue hacia abajo.
+[data-style='minimalism'] {
+  background-image: linear-gradient(
+    180deg,
+    transparent 55%,
+    color-mix(in srgb, var(--color-primary) 6%, transparent)
+  );
+}
+
+// Maximalismo: rayas diagonales densas.
+[data-style='maximalism'] {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 2rem,
+    color-mix(in srgb, var(--color-text) 4%, transparent) 2rem 4rem
+  );
+}
+
+// Futurista: rejilla técnica con halo del primario.
+[data-style='futuristic'] {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-primary) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-primary) 7%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 48px 48px;
+}
+
+// Arte vectorial: trama de puntos (halftone fino).
+[data-style='vector-art'] {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-text) 10%, transparent) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 20px 20px;
+}
+
+// Collage: manchas de papel en esquinas opuestas.
+[data-style='collage-art'] {
+  background-image:
+    radial-gradient(
+      45% 35% at 12% 18%,
+      color-mix(in srgb, var(--color-surface) 70%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      40% 30% at 88% 82%,
+      color-mix(in srgb, var(--color-surface) 60%, transparent),
+      transparent
+    );
+}
+
+// Pop art: puntos Ben-Day grandes de acento.
+[data-style='pop-art'] {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-accent) 14%, transparent) 2.5px,
+    transparent 2.5px
+  );
+  background-size: 18px 18px;
+}
+
+// Clay: blobs suaves de primario y secundario.
+[data-style='clay'] {
+  background-image:
+    radial-gradient(
+      50% 40% at 20% 10%,
+      color-mix(in srgb, var(--color-primary) 8%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      45% 35% at 85% 90%,
+      color-mix(in srgb, var(--color-secondary) 8%, transparent),
+      transparent
+    );
+}
+
+// Pixel art: cuadrícula fina de píxeles.
+[data-style='pixel-art'] {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-text) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-text) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 16px 16px;
+}
+
+// Editorial: filete vertical central (columna de revista).
+[data-style='editorial'] {
+  background-image: linear-gradient(
+    90deg,
+    transparent calc(50% - 0.5px),
+    color-mix(in srgb, var(--color-text) 8%, transparent) calc(50% - 0.5px) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+
+// Surreal: manchas ondulantes de primario y acento.
+[data-style='surreal'] {
+  background-image:
+    radial-gradient(
+      70% 45% at 18% 12%,
+      color-mix(in srgb, var(--color-primary) 9%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      55% 45% at 85% 88%,
+      color-mix(in srgb, var(--color-accent) 8%, transparent),
+      transparent
+    );
+}
+
+// Bohemio: malla punteada a mano.
+[data-style='bohemian'] {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-text) 12%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+}
+
+// Victoriano: damasco (dos diagonales cruzadas).
+[data-style='victorian'] {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 3rem,
+      color-mix(in srgb, var(--color-text) 5%, transparent) 3rem 3.15rem
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 3rem,
+      color-mix(in srgb, var(--color-text) 5%, transparent) 3rem 3.15rem
+    );
+}
+
+// Graffiti: manchas de spray por todo el lienzo.
+[data-style='graffiti'] {
+  background-image:
+    radial-gradient(
+      18% 14% at 22% 30%,
+      color-mix(in srgb, var(--color-primary) 10%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      15% 12% at 78% 70%,
+      color-mix(in srgb, var(--color-secondary) 10%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      12% 10% at 60% 20%,
+      color-mix(in srgb, var(--color-accent) 9%, transparent),
+      transparent
+    );
+}
+
+// Aurora: bandas diagonales de color.
+[data-style='aurora'] {
+  background-image:
+    linear-gradient(
+      115deg,
+      transparent 25%,
+      color-mix(in srgb, var(--color-primary) 10%, transparent) 42%,
+      transparent 58%
+    ),
+    linear-gradient(
+      75deg,
+      transparent 55%,
+      color-mix(in srgb, var(--color-secondary) 9%, transparent) 70%,
+      transparent 85%
+    );
+}
+
+// Manuscrito: renglones de cuaderno.
+[data-style='handwritten'] {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0 2rem,
+    color-mix(in srgb, var(--color-text) 7%, transparent) 2rem calc(2rem + 1px)
+  );
+}
+
+// ── Estilos ilustrados: fondos ──────────────────────────────────────────────
+
+// Neon punk: mancha de neón + halftone.
+[data-style='neon-punk'] {
+  background-image:
+    radial-gradient(
+      20% 16% at 15% 20%,
+      color-mix(in srgb, var(--color-accent) 12%, transparent),
+      transparent
+    ),
+    radial-gradient(color-mix(in srgb, var(--color-text) 9%, transparent) 1.5px, transparent 1.5px);
+  background-size:
+    auto,
+    14px 14px;
+}
+
+// Ligne claire: franja de cielo plana arriba (línea de horizonte).
+[data-style='ligne-claire'] {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary) 7%, transparent) 0 14%,
+    transparent 14%
+  );
+}
+
+// Graphic noir: paneles inclinados de película.
+[data-style='graphic-noir'] {
+  background-image: repeating-linear-gradient(
+    -12deg,
+    transparent 0 5rem,
+    color-mix(in srgb, var(--color-text) 5%, transparent) 5rem 10rem
+  );
+}
+
+// Superflat: círculos flotantes de colores planos.
+[data-style='superflat'] {
+  background-image:
+    radial-gradient(
+      22% 16% at 12% 22%,
+      color-mix(in srgb, var(--color-accent) 10%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      16% 12% at 82% 18%,
+      color-mix(in srgb, var(--color-primary) 10%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      20% 14% at 70% 80%,
+      color-mix(in srgb, var(--color-secondary) 10%, transparent),
+      transparent
+    );
+}
+
+// Cartoon modern: rayos de sol (sunburst) desde arriba.
+[data-style='cartoon-modern'] {
+  background-image: repeating-conic-gradient(
+    from 0deg at 50% 0%,
+    color-mix(in srgb, var(--color-text) 5%, transparent) 0deg 10deg,
+    transparent 10deg 20deg
+  );
+}
+
+// Constructivismo: diagonales de acento.
+[data-style='constructivism'] {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 4rem,
+    color-mix(in srgb, var(--color-accent) 8%, transparent) 4rem 6rem
+  );
+}
+
+// Caricatura: estallido radial en la esquina.
+[data-style='caricature'] {
+  background-image: repeating-conic-gradient(
+    from 15deg at 82% 12%,
+    color-mix(in srgb, var(--color-accent) 10%, transparent) 0deg 9deg,
+    transparent 9deg 18deg
+  );
+}
+
+// Anime: líneas de velocidad diagonales.
+[data-style='anime'] {
+  background-image: repeating-linear-gradient(
+    115deg,
+    transparent 0 6rem,
+    color-mix(in srgb, var(--color-text) 5%, transparent) 6rem 7.5rem
+  );
+}
+
 // ── Personalización del usuario vs presets ──────────────────────────────────
 // Los tokens viajan como vars INLINE en .dsg-root; los estilos redeclaran
 // --radius-*/--shadow-* en los hijos y esa declaración pisa la herencia.

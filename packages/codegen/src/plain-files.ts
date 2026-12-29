@@ -1740,10 +1740,72 @@ p { margin: 0 0 var(--space-sm); }
 }
 .dsg-search-button:hover { filter: brightness(0.94); }
 ${visualStyleCss(design.theme.style)}
+${styleBackgroundCss(design.theme.style)}
 ${customRadiusShadowCss(design.theme)}
 ${lightingCss(design.theme.lighting ?? 'none', design.theme.lightingIntensity ?? 100)}
 `;
 }
+
+/**
+ * Fondo temático de los estilos nuevos (§77-§78): espejo de las reglas
+ * `[data-style='x']` de global.scss — en el HTML plano van sobre `body`
+ * (el equivalente al raíz del diseño). Solo `background-image`, para no
+ * pisar el `background` de color de la base.
+ */
+function styleBackgroundCss(style: string): string {
+  const background = STYLE_BACKGROUNDS[style];
+  if (!background) return '';
+  return `\n/* Fondo del estilo: ${style}. */\nbody { background-image: ${background}; }\n`;
+}
+
+/** Mismo contenido que las reglas de fondo de global.scss (mantener en paridad). */
+const STYLE_BACKGROUNDS: Record<string, string> = {
+  minimalism:
+    'linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--color-primary) 6%, transparent))',
+  maximalism:
+    'repeating-linear-gradient(45deg, transparent 0 2rem, color-mix(in srgb, var(--color-text) 4%, transparent) 2rem 4rem)',
+  futuristic:
+    'linear-gradient(color-mix(in srgb, var(--color-primary) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 7%, transparent) 1px, transparent 1px)',
+  'vector-art':
+    'radial-gradient(color-mix(in srgb, var(--color-text) 10%, transparent) 1.5px, transparent 1.5px)',
+  'collage-art':
+    'radial-gradient(45% 35% at 12% 18%, color-mix(in srgb, var(--color-surface) 70%, transparent), transparent), radial-gradient(40% 30% at 88% 82%, color-mix(in srgb, var(--color-surface) 60%, transparent), transparent)',
+  'pop-art':
+    'radial-gradient(color-mix(in srgb, var(--color-accent) 14%, transparent) 2.5px, transparent 2.5px)',
+  clay: 'radial-gradient(50% 40% at 20% 10%, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent), radial-gradient(45% 35% at 85% 90%, color-mix(in srgb, var(--color-secondary) 8%, transparent), transparent)',
+  'pixel-art':
+    'linear-gradient(color-mix(in srgb, var(--color-text) 6%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-text) 6%, transparent) 1px, transparent 1px)',
+  editorial:
+    'linear-gradient(90deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--color-text) 8%, transparent) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px))',
+  surreal:
+    'radial-gradient(70% 45% at 18% 12%, color-mix(in srgb, var(--color-primary) 9%, transparent), transparent), radial-gradient(55% 45% at 85% 88%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent)',
+  bohemian:
+    'radial-gradient(color-mix(in srgb, var(--color-text) 12%, transparent) 1px, transparent 1px)',
+  victorian:
+    'repeating-linear-gradient(45deg, transparent 0 3rem, color-mix(in srgb, var(--color-text) 5%, transparent) 3rem 3.15rem), repeating-linear-gradient(-45deg, transparent 0 3rem, color-mix(in srgb, var(--color-text) 5%, transparent) 3rem 3.15rem)',
+  graffiti:
+    'radial-gradient(18% 14% at 22% 30%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent), radial-gradient(15% 12% at 78% 70%, color-mix(in srgb, var(--color-secondary) 10%, transparent), transparent), radial-gradient(12% 10% at 60% 20%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent)',
+  aurora:
+    'linear-gradient(115deg, transparent 25%, color-mix(in srgb, var(--color-primary) 10%, transparent) 42%, transparent 58%), linear-gradient(75deg, transparent 55%, color-mix(in srgb, var(--color-secondary) 9%, transparent) 70%, transparent 85%)',
+  handwritten:
+    'repeating-linear-gradient(0deg, transparent 0 2rem, color-mix(in srgb, var(--color-text) 7%, transparent) 2rem calc(2rem + 1px))',
+  'neon-punk':
+    'radial-gradient(20% 16% at 15% 20%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent), radial-gradient(color-mix(in srgb, var(--color-text) 9%, transparent) 1.5px, transparent 1.5px)',
+  'ligne-claire':
+    'linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 7%, transparent) 0 14%, transparent 14%)',
+  'graphic-noir':
+    'repeating-linear-gradient(-12deg, transparent 0 5rem, color-mix(in srgb, var(--color-text) 5%, transparent) 5rem 10rem)',
+  superflat:
+    'radial-gradient(22% 16% at 12% 22%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent), radial-gradient(16% 12% at 82% 18%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent), radial-gradient(20% 14% at 70% 80%, color-mix(in srgb, var(--color-secondary) 10%, transparent), transparent)',
+  'cartoon-modern':
+    'repeating-conic-gradient(from 0deg at 50% 0%, color-mix(in srgb, var(--color-text) 5%, transparent) 0deg 10deg, transparent 10deg 20deg)',
+  constructivism:
+    'repeating-linear-gradient(-45deg, transparent 0 4rem, color-mix(in srgb, var(--color-accent) 8%, transparent) 4rem 6rem)',
+  caricature:
+    'repeating-conic-gradient(from 15deg at 82% 12%, color-mix(in srgb, var(--color-accent) 10%, transparent) 0deg 9deg, transparent 9deg 18deg)',
+  anime:
+    'repeating-linear-gradient(115deg, transparent 0 6rem, color-mix(in srgb, var(--color-text) 5%, transparent) 6rem 7.5rem)',
+};
 
 /**
  * Re-emisión de esquinas/sombras personalizadas DESPUÉS del preset: en el

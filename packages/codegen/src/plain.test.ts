@@ -472,6 +472,49 @@ describe('plainFiles (export HTML plano)', () => {
     expect(html).toContain('--hover-intensity: 0.8');
   });
 
+  it('los23 estilos nuevos pintan fondo (paridad global.scss ↔ HTML plano)', () => {
+    const newStyles = [
+      'minimalism',
+      'maximalism',
+      'futuristic',
+      'vector-art',
+      'collage-art',
+      'pop-art',
+      'clay',
+      'pixel-art',
+      'editorial',
+      'surreal',
+      'bohemian',
+      'victorian',
+      'graffiti',
+      'aurora',
+      'handwritten',
+      'neon-punk',
+      'ligne-claire',
+      'graphic-noir',
+      'superflat',
+      'cartoon-modern',
+      'constructivism',
+      'caricature',
+      'anime',
+    ];
+
+    for (const style of newStyles) {
+      const css = contentOf(
+        plainFiles(
+          buildSpec((input) => {
+            input.theme = { ...(input.theme as Record<string, unknown>), style };
+          }),
+        ),
+        'styles.css',
+      );
+      expect(css, style).toContain('Fondo del estilo');
+      expect(css, style).toContain('body { background-image:');
+      // El fondo NO pisa el color de fondo de la base.
+      expect(css, style).not.toMatch(/body \{ background: /);
+    }
+  });
+
   it('reemite esquinas/sombras del usuario DESPUÉS del preset (HTML plano)', () => {
     const files = plainFiles(
       buildSpec((input) => {
