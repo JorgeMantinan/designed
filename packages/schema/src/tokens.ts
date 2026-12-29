@@ -256,6 +256,8 @@ export const themeSchema = z.object({
   style: z.enum(VISUAL_STYLES).default('clean'),
   /** Photographic lighting preset painted over the whole design. */
   lighting: z.enum(LIGHTING_STYLES).default('none'),
+  /** Lighting layer strength in percent (0-100;100 = tal cual el preset). */
+  lightingIntensity: z.number().min(0).max(100).default(100),
   typography: typographySchema.default({ ...DEFAULT_TYPOGRAPHY }),
   spacing: spacingSchema.default({ ...DEFAULT_SPACING }),
   radius: radiusSchema.default({ ...DEFAULT_RADIUS }),

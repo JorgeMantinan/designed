@@ -1013,6 +1013,8 @@
   inset: 0;
   z-index: 5;
   pointer-events: none;
+  /* Fuerza de la capa (slider "Intensidad"): multiplica el preset. */
+  opacity: var(--lighting-opacity, 1);
 }
 
 // Luz alta: todo brillante, sombras mínimas.

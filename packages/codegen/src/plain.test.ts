@@ -392,6 +392,21 @@ describe('plainFiles (export HTML plano)', () => {
     const plain = contentOf(plainFiles(buildSpec()), 'styles.css');
     expect(plain).not.toContain('body::before');
     expect(plain).not.toContain('Iluminación:');
+
+    // Intensidad: la capa se emite con la opacidad pedida (espejo del slider).
+    const dim = contentOf(
+      plainFiles(
+        buildSpec((input) => {
+          input.theme = {
+            ...(input.theme as Record<string, unknown>),
+            lighting: 'golden-hour',
+            lightingIntensity: 60,
+          };
+        }),
+      ),
+      'styles.css',
+    );
+    expect(dim).toContain('opacity: 0.6');
   });
 
   it('emite las reglas de varios presets de iluminación del catálogo', () => {

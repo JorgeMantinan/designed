@@ -677,6 +677,8 @@ export interface ThemeSpec {
     | 'constructivism'
     | 'caricature'
     | 'anime';
+  /** Lighting layer strength in percent (0-100). */
+  lightingIntensity?: number;
   /** Photographic lighting preset painted over the whole design. */
   lighting?:
     | 'none'

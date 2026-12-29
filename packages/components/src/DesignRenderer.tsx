@@ -70,6 +70,14 @@ export function DesignRenderer({ spec, pageId }: DesignRendererProps) {
     design.theme.shadow !== undefined &&
     (['sm', 'md', 'lg'] as const).some((key) => design.theme.shadow?.[key] !== DEFAULT_SHADOW[key]);
 
+  // Fuerza de la capa de luz (slider "Intensidad" del panel): fracción0-1.
+  const lightingVars: CSSProperties =
+    design.theme.lighting !== 'none'
+      ? ({
+          '--lighting-opacity': String((design.theme.lightingIntensity ?? 100) / 100),
+        } as CSSProperties)
+      : {};
+
   // Layout-aware root classes: fixed sidebars/bottom bar reserve space.
   const layoutClasses = cx(
     `dsg-nav-${design.header.layout}`,
@@ -81,7 +89,7 @@ export function DesignRenderer({ spec, pageId }: DesignRendererProps) {
     <DesignLangProvider lang={design.meta.lang}>
       <div
         className={cx('dsg-root', layoutClasses)}
-        style={cssVariables}
+        style={{ ...cssVariables, ...lightingVars }}
         data-style={design.theme.style === 'clean' ? undefined : design.theme.style}
         data-lighting={design.theme.lighting === 'none' ? undefined : design.theme.lighting}
         data-custom-radius={customRadius || undefined}

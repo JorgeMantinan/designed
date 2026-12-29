@@ -79,6 +79,19 @@ describe('themeSchema', () => {
     expect(themeSchema.parse({ palette: validPalette }).lighting).toBe('none');
   });
 
+  it('la intensidad de iluminación va de0 a100 con default100', () => {
+    expect(themeSchema.parse({ palette: validPalette }).lightingIntensity).toBe(100);
+    expect(themeSchema.safeParse({ palette: validPalette, lightingIntensity: 40 }).success).toBe(
+      true,
+    );
+    expect(themeSchema.safeParse({ palette: validPalette, lightingIntensity: 101 }).success).toBe(
+      false,
+    );
+    expect(themeSchema.safeParse({ palette: validPalette, lightingIntensity: -1 }).success).toBe(
+      false,
+    );
+  });
+
   it('permite sobreescribir tokens parciales', () => {
     const theme = themeSchema.parse({
       palette: validPalette,

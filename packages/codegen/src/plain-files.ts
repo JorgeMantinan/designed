@@ -1741,7 +1741,7 @@ p { margin: 0 0 var(--space-sm); }
 .dsg-search-button:hover { filter: brightness(0.94); }
 ${visualStyleCss(design.theme.style)}
 ${customRadiusShadowCss(design.theme)}
-${lightingCss(design.theme.lighting ?? 'none')}
+${lightingCss(design.theme.lighting ?? 'none', design.theme.lightingIntensity ?? 100)}
 `;
 }
 
@@ -1782,9 +1782,10 @@ function customRadiusShadowCss(theme: DesignSpec['theme']): string {
 /**
  * Capa de iluminación fotográfica para el HTML plano: `body` se vuelve
  * relativo y un `body::before` pinta el gradiente del preset (sin atributo,
- * porque el CSS ya sale solo para el diseño activo).
+ * porque el CSS ya sale solo para el diseño activo). `intensity` (0-100)
+ * ajusta la fuerza de la capa — espejo del slider del panel.
  */
-export function lightingCss(lighting: string): string {
+export function lightingCss(lighting: string, intensity = 100): string {
   if (lighting === 'none' || !LIGHTING_BACKGROUND[lighting]) return '';
   return `
 /* ── Iluminación: ${lighting} ─────────────────────────────────────────────── */
@@ -1795,6 +1796,7 @@ body::before {
   inset: 0;
   z-index: 5;
   pointer-events: none;
+  opacity: ${Math.round(Math.min(100, Math.max(0, intensity))) / 100};
   background: ${LIGHTING_BACKGROUND[lighting]};
 }
 `;

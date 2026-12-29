@@ -492,6 +492,20 @@ function DesignSettingsPanel() {
             update((draft) => void (draft.theme.lighting = value as typeof draft.theme.lighting))
           }
         />
+        {(state.spec.theme.lighting ?? 'none') !== 'none' && (
+          <SliderNumberField
+            label="Intensidad"
+            value={state.spec.theme.lightingIntensity ?? 100}
+            min={0}
+            max={100}
+            step={5}
+            unit="%"
+            hint="Cuánto se nota la luz sobre tu paleta:0 la apaga,100 la deja tal cual el preset."
+            onChange={(value) =>
+              update((draft) => void (draft.theme.lightingIntensity = value ?? 100))
+            }
+          />
+        )}
       </PanelSection>
 
       <PanelSection title="Tipografía">

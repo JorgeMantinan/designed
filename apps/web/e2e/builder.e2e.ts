@@ -616,6 +616,30 @@ test('collage con parallax desde el catálogo de secciones', async ({ page }) =>
   ).toBeVisible();
 });
 
+test('iluminación: el slider de intensidad baja la capa de luz', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+  await page.getByRole('button', { name: /Diseño —/ }).click();
+
+  await page.getByRole('combobox', { name: 'Iluminación' }).selectOption('golden-hour');
+  const root = preview(page).locator('.dsg-root');
+  const opacity = () =>
+    root.evaluate((el) => getComputedStyle(el).getPropertyValue('--lighting-opacity').trim());
+
+  // Default: plena intensidad.
+  await expect.poll(opacity).toBe('1');
+
+  // Bajar a50% → la capa se pinta al0.5 (el preset multiplica por esto).
+  const slider = page.locator('label').filter({ hasText: 'Intensidad' }).getByRole('slider');
+  await slider.fill('50');
+  await slider.evaluate((el) => el.blur()); // SliderNumberField confirma en blur
+  await expect.poll(opacity).toBe('0.5');
+
+  // Sin iluminación no se emite la variable.
+  await page.getByRole('combobox', { name: 'Iluminación' }).selectOption('none');
+  await expect.poll(opacity).toBe('');
+});
+
 test('buscador por tono en paletas: filtra y ordena por cercanía', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();
