@@ -118,11 +118,17 @@ export async function POST(request: Request): Promise<Response> {
 
   const apiKey = process.env.TRANSLATE_API_KEY ?? '';
   if (!apiKey) {
+    // `errors` es lo que ve el usuario (siempre amable); `hint` es el
+    // detalle técnico para el operador, que además queda en el log.
+    const hint =
+      'añade TRANSLATE_API_KEY al entorno del servidor (opcional: TRANSLATE_API_URL y TRANSLATE_MODEL)';
+    console.warn('[translate] IA no configurada:', hint);
     return Response.json(
       {
         errors: [
-          'La traducción con IA no está configurada: añade TRANSLATE_API_KEY al entorno del servidor (opcional: TRANSLATE_API_URL y TRANSLATE_MODEL).',
+          'La traducción con IA no está disponible en este momento. Puedes traducir los campos manualmente.',
         ],
+        hint,
       },
       { status: 503 },
     );

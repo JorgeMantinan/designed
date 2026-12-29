@@ -1,4 +1,5 @@
 import { flattenTokens } from '@designed/tokens';
+import { DEFAULT_RADIUS, DEFAULT_SHADOW } from '@designed/schema';
 import type { DesignSpec } from '@designed/schema';
 import type { CSSProperties } from 'react';
 
@@ -56,6 +57,19 @@ export function DesignRenderer({ spec, pageId }: DesignRendererProps) {
   const activePath = page ? page.path : '/';
   const cssVariables = cssVariablesFor(design);
 
+  // Personalización de esquinas/sombras: los estilos visuales redeclaran
+  // --radius-*/--shadow-* en los hijos (`[data-style] > *`) y esa declaración
+  // directa pisa la HERENCIA desde el raíz (donde van los tokens inline) —
+  // el ajuste del usuario nunca llegaría. El raíz marca el conflicto con
+  // `data-custom-*` y global.scss re-propaga el valor del usuario en los
+  // hijos (ganando por orden de fuente a igual especificidad).
+  const customRadius =
+    design.theme.radius !== undefined &&
+    (['sm', 'md', 'lg'] as const).some((key) => design.theme.radius?.[key] !== DEFAULT_RADIUS[key]);
+  const customShadow =
+    design.theme.shadow !== undefined &&
+    (['sm', 'md', 'lg'] as const).some((key) => design.theme.shadow?.[key] !== DEFAULT_SHADOW[key]);
+
   // Layout-aware root classes: fixed sidebars/bottom bar reserve space.
   const layoutClasses = cx(
     `dsg-nav-${design.header.layout}`,
@@ -70,6 +84,8 @@ export function DesignRenderer({ spec, pageId }: DesignRendererProps) {
         style={cssVariables}
         data-style={design.theme.style === 'clean' ? undefined : design.theme.style}
         data-lighting={design.theme.lighting === 'none' ? undefined : design.theme.lighting}
+        data-custom-radius={customRadius || undefined}
+        data-custom-shadow={customShadow || undefined}
       >
         {/* Filtro SVG compartido: lo usa el hover "líquido"
             (data-hover='liquid' → filter: url('#dsg-liquid')). */}

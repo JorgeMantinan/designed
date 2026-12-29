@@ -1,5 +1,6 @@
 import { applyTranslations } from '@designed/components/translations';
 import type {
+  AnimationInput,
   BackgroundSpec,
   ButtonSpec,
   ColumnSpec,
@@ -12,6 +13,7 @@ import type {
   RowSpec,
   SectionSpec,
 } from '@designed/schema';
+import { DEFAULT_RADIUS, DEFAULT_SHADOW } from '@designed/schema';
 import { flattenTokens } from '@designed/tokens';
 
 import type { ExportedFile } from './index';
@@ -222,6 +224,37 @@ const HEADING_SIZE_CLASS: Record<string, string> = {
 };
 
 function componentHtml(component: ComponentSpec, files: Map<string, string>): string {
+  // Algunos tipos (badge, divider…) no llevan `animation` en el schema.
+  const animation = 'animation' in component ? component.animation : undefined;
+  return withHover(componentHtmlInner(component, files), animation);
+}
+
+/**
+ * Espejo de `useMotion` en React: inyecta `data-hover` + variables de
+ * timing (`--hover-*`) en la PRIMERA etiqueta del HTML — el elemento raíz
+ * del componente — fusionándolas con un `style` existente (sin duplicar
+ * el atributo). Sin hover configurado, el HTML queda intacto.
+ */
+function withHover(html: string, animation: AnimationInput | undefined): string {
+  const hover = animation?.hover;
+  if (!hover || hover.type === 'none') return html;
+  const vars = `--hover-duration: ${hover.durationMs ?? 200}ms; --hover-easing: ${hover.easing ?? 'ease'}; --hover-intensity: ${hover.intensity ?? 0.5}`;
+  const tagEnd = html.indexOf('>');
+  if (tagEnd === -1 || !html.startsWith('<')) return html;
+
+  const tag = html.slice(0, tagEnd);
+  const rest = html.slice(tagEnd);
+  const hoverAttr = ` data-hover="${esc(hover.type)}"`;
+  const styleIndex = tag.indexOf(' style="');
+  if (styleIndex !== -1) {
+    // ` style="` tiene8 caracteres: fusionamos tras la comilla de apertura.
+    const merged = `${tag.slice(0, styleIndex)} style="${vars}; ${tag.slice(styleIndex + 8)}`;
+    return `${merged}${hoverAttr}${rest}`;
+  }
+  return `${tag}${hoverAttr} style="${vars}"${rest}`;
+}
+
+function componentHtmlInner(component: ComponentSpec, files: Map<string, string>): string {
   switch (component.type) {
     case 'heading': {
       const level = Math.min(6, Math.max(1, component.level));
@@ -901,6 +934,19 @@ export function headerHtml(header: HeaderSpec, files: Map<string, string>): stri
   const linkStyle = header.linkColor ? ` style="color: ${header.linkColor}"` : '';
   const brandStyle = header.brandColor ? ` style="color: ${header.brandColor}"` : '';
 
+  // Hover de los enlaces del menú (espejo de Header.tsx: data-hover + vars).
+  const itemHover =
+    header.itemAnimation && header.itemAnimation.type !== 'none' ? header.itemAnimation : undefined;
+  const hoverVars = itemHover
+    ? `--hover-duration: ${itemHover.durationMs ?? 200}ms; --hover-easing: ${itemHover.easing ?? 'ease'}; --hover-intensity: ${itemHover.intensity ?? 0.5}; `
+    : '';
+  const navLinkStyle = [hoverVars.trimEnd(), header.linkColor ? `color: ${header.linkColor}` : '']
+    .filter(Boolean)
+    .join('; ');
+  const navLinkAttrs = `${navLinkStyle ? ` style="${navLinkStyle}"` : ''}${
+    itemHover ? ` data-hover="${itemHover.type}"` : ''
+  }`;
+
   const items = header.items
     .map((item) => {
       const href = esc(rewriteHref(item.href, files));
@@ -914,12 +960,12 @@ export function headerHtml(header: HeaderSpec, files: Map<string, string>): stri
           .join('');
         return (
           `<li class="nav-item"><details class="nav-sub"><summary>` +
-          `<a href="${href}">${esc(item.label)}</a></summary>` +
+          `<a href="${href}"${navLinkAttrs}>${esc(item.label)}</a></summary>` +
           `<ul class="nav-sublist">${children}</ul></details></li>`
         );
       }
       // Los hijos despliegan su badge dentro del submenú: el item padre no tiene.
-      return `<li class="nav-item"><a class="nav-link" href="${href}"${linkStyle}>${esc(item.label)}</a></li>`;
+      return `<li class="nav-item"><a class="nav-link" href="${href}"${navLinkAttrs}>${esc(item.label)}</a></li>`;
     })
     .join('');
 
@@ -942,6 +988,19 @@ export function headerHtml(header: HeaderSpec, files: Map<string, string>): stri
 
 export function footerHtml(footer: FooterSpec, files: Map<string, string>): string {
   const styles = backgroundCss(footer.background);
+  // Hover de los enlaces (espejo de Footer.tsx: data-hover con el tipo
+  // propio o el fallback del grupo; vars solo si hay itemAnimation).
+  const itemHover =
+    footer.itemAnimation && footer.itemAnimation.type !== 'none' ? footer.itemAnimation : undefined;
+  const hoverVars = itemHover
+    ? `--hover-duration: ${itemHover.durationMs ?? 200}ms; --hover-easing: ${itemHover.easing ?? 'ease'}; --hover-intensity: ${itemHover.intensity ?? 0.5}; `
+    : '';
+  const hoverAttr = (fallback: string): string =>
+    ` data-hover="${itemHover ? itemHover.type : fallback}"`;
+  const hoverStyle = (extra?: string): string => {
+    const parts = [hoverVars.trimEnd(), extra].filter(Boolean);
+    return parts.length ? ` style="${parts.join('; ')}"` : '';
+  };
   const layoutClass =
     footer.layout === 'centered'
       ? ' site-footer--centered'
@@ -965,7 +1024,8 @@ export function footerHtml(footer: FooterSpec, files: Map<string, string>): stri
             .map(
               (link) =>
                 `<li><a href="${esc(rewriteHref(link.href, files))}"` +
-                `${footer.linkColor ? ` style="color: ${footer.linkColor}"` : ''}>${esc(link.label)}</a></li>`,
+                `${hoverStyle(footer.linkColor ? `color: ${footer.linkColor}` : '')}` +
+                `${hoverAttr('underline')}>${esc(link.label)}</a></li>`,
             )
             .join('');
           return (
@@ -982,7 +1042,8 @@ export function footerHtml(footer: FooterSpec, files: Map<string, string>): stri
     ? `<ul class="social-list">${footer.social
         .map(
           (link) =>
-            `<li><a href="${esc(rewriteHref(link.href, files))}" rel="noopener noreferrer">` +
+            `<li><a href="${esc(rewriteHref(link.href, files))}" rel="noopener noreferrer"` +
+            `${hoverStyle()}${hoverAttr('scale')}>` +
             `${esc(link.platform)}</a></li>`,
         )
         .join('')}</ul>`
@@ -1000,7 +1061,11 @@ export function footerHtml(footer: FooterSpec, files: Map<string, string>): stri
 
   const legal = footer.legal.length
     ? `<nav class="footer-legal" aria-label="Legal">${footer.legal
-        .map((link) => `<a href="${esc(rewriteHref(link.href, files))}">${esc(link.label)}</a>`)
+        .map(
+          (link) =>
+            `<a href="${esc(rewriteHref(link.href, files))}"${hoverStyle()}${hoverAttr('underline')}>` +
+            `${esc(link.label)}</a>`,
+        )
         .join('')}</nav>`
     : '';
 
@@ -1675,8 +1740,43 @@ p { margin: 0 0 var(--space-sm); }
 }
 .dsg-search-button:hover { filter: brightness(0.94); }
 ${visualStyleCss(design.theme.style)}
+${customRadiusShadowCss(design.theme)}
 ${lightingCss(design.theme.lighting ?? 'none')}
 `;
+}
+
+/**
+ * Re-emisión de esquinas/sombras personalizadas DESPUÉS del preset: en el
+ * HTML plano todo va en `:root` y el preset (que va después de los tokens)
+ * pisaría el valor del usuario. Mismo criterio que DesignRenderer: solo si
+ * difiere de los valores por defecto (si no, manda el preset).
+ */
+function customRadiusShadowCss(theme: DesignSpec['theme']): string {
+  const { radius, shadow } = theme;
+  const customRadius = (['sm', 'md', 'lg'] as const).some(
+    (key) => radius[key] !== DEFAULT_RADIUS[key],
+  );
+  const customShadow = (['sm', 'md', 'lg'] as const).some(
+    (key) => shadow[key] !== DEFAULT_SHADOW[key],
+  );
+  if (!customRadius && !customShadow) return '';
+
+  const lines: string[] = [];
+  if (customRadius) {
+    lines.push(
+      `  --radius-sm: ${radius.sm}px;`,
+      `  --radius-md: ${radius.md}px;`,
+      `  --radius-lg: ${radius.lg}px;`,
+    );
+  }
+  if (customShadow) {
+    lines.push(
+      `  --shadow-sm: ${shadow.sm};`,
+      `  --shadow-md: ${shadow.md};`,
+      `  --shadow-lg: ${shadow.lg};`,
+    );
+  }
+  return `\n/* Esquinas/sombras elegidas por el usuario: ganan al preset. */\n:root {\n${lines.join('\n')}\n}\n`;
 }
 
 /**

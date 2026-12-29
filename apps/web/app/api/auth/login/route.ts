@@ -14,12 +14,13 @@ export async function GET(request: Request): Promise<Response> {
   const clientId = process.env.GITHUB_CLIENT_ID;
   const clientSecret = process.env.GITHUB_CLIENT_SECRET;
   if (!clientId || !clientSecret || !process.env.SESSION_SECRET) {
+    // `errors` es lo que ve el usuario (siempre amable); `hint` es el
+    // detalle técnico para el operador, que además queda en el log.
+    const hint =
+      'añade GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET y SESSION_SECRET al .env (OAuth App con callback /api/auth/callback)';
+    console.warn('[auth] GitHub OAuth no configurado:', hint);
     return Response.json(
-      {
-        errors: [
-          'GitHub OAuth sin configurar: añade GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET y SESSION_SECRET al .env (crea una OAuth App en GitHub → Settings → Developer settings con callback /api/auth/callback).',
-        ],
-      },
+      { errors: ['El inicio de sesión con GitHub no está disponible en este momento.'], hint },
       { status: 503 },
     );
   }

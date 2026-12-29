@@ -749,4 +749,15 @@ export interface PageSpec {
   path: string;
   sections: SectionSpec[];
 }
+
+// ── Valores por defecto (espejo del paquete schema: tokens) ─────────────────
+// DesignRenderer los usa para detectar esquinas/sombras personalizadas.
+
+export const DEFAULT_RADIUS = { sm: 4, md: 8, lg: 16, pill: 999 } as const;
+
+export const DEFAULT_SHADOW = {
+  sm: '0 1px 2px rgb(0 0 0 / 0.08)',
+  md: '0 4px 12px rgb(0 0 0 / 0.10)',
+  lg: '0 12px 32px rgb(0 0 0 / 0.14)',
+} as const;
 `;

@@ -40,8 +40,10 @@ describe('POST /api/assistant', () => {
     const response = await POST(assistantRequest('Una web para mi cafetería'));
 
     expect(response.status).toBe(503);
-    const payload = (await response.json()) as { errors: string[] };
-    expect(payload.errors[0]).toContain('ASSISTANT_API_KEY');
+    const payload = (await response.json()) as { errors: string[]; hint?: string };
+    // Mensaje amable para el usuario; el detalle técnico en `hint`.
+    expect(payload.errors[0]).toContain('no está disponible');
+    expect(payload.hint).toContain('ASSISTANT_API_KEY');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

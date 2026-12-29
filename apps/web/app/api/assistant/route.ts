@@ -83,11 +83,17 @@ export async function POST(request: Request): Promise<Response> {
 
   const apiKey = process.env.ASSISTANT_API_KEY ?? process.env.TRANSLATE_API_KEY ?? '';
   if (!apiKey) {
+    // `errors` es lo que ve el usuario (siempre amable); `hint` es el
+    // detalle técnico para el operador, que además queda en el log.
+    const hint =
+      'añade ASSISTANT_API_KEY al entorno del servidor (opcional: ASSISTANT_API_URL y ASSISTANT_API_MODEL)';
+    console.warn('[assistant] IA no configurada:', hint);
     return Response.json(
       {
         errors: [
-          'El asistente con IA no está configurado: añade ASSISTANT_API_KEY al entorno del servidor (opcional: ASSISTANT_API_URL y ASSISTANT_API_MODEL).',
+          'El asistente con IA no está disponible en este momento. Mientras tanto, puedes elegir la plantilla, la paleta y el estilo a mano.',
         ],
+        hint,
       },
       { status: 503 },
     );

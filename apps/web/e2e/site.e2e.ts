@@ -157,8 +157,10 @@ test('api/translate: valida la entrada y responde503 sin clave', async ({ reques
     data: { source: 'es', target: 'en', texts: [{ key: 'saludo', text: 'Hola' }] },
   });
   if (valid.status() === 503) {
-    const validBody = (await valid.json()) as { errors: string[] };
-    expect(validBody.errors[0]).toContain('TRANSLATE_API_KEY');
+    const validBody = (await valid.json()) as { errors: string[]; hint?: string };
+    // Al usuario, mensaje amable; el detalle técnico va en `hint`.
+    expect(validBody.errors[0]).toContain('no está disponible');
+    expect(validBody.hint).toContain('TRANSLATE_API_KEY');
   } else {
     // Con clave configurada el endpoint debe poder hablar con el proveedor.
     expect([200, 502]).toContain(valid.status());
@@ -217,12 +219,14 @@ test('auth GitHub: sin sesión las APIs responden401 y el botón guía', async (
   expect((await request.get('/api/designs')).status()).toBe(401);
   expect((await request.get('/api/designs/abc123')).status()).toBe(401);
 
-  // Sin configurar, el login explica qué variables faltan (503 con guía).
+  // Sin configurar, el login explica que la función no está disponible
+  // (503 con mensaje amable; el detalle técnico va en `hint`).
   if (!body.configured) {
     const login = await request.get('/api/auth/login');
     expect(login.status()).toBe(503);
-    const data = (await login.json()) as { errors: string[] };
-    expect(data.errors[0]).toContain('GITHUB_CLIENT_ID');
+    const data = (await login.json()) as { errors: string[]; hint?: string };
+    expect(data.errors[0]).toContain('no está disponible');
+    expect(data.hint).toContain('GITHUB_CLIENT_ID');
   }
 
   // El TopBar (y su botón de GitHub) aparece con un diseño cargado.

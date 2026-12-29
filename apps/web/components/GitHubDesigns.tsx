@@ -174,7 +174,7 @@ export function GitHubDesigns() {
         type="button"
         className={s.ghostButton}
         disabled
-        title="GitHub sin configurar: añade GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET y SESSION_SECRET al .env (OAuth App con callback /api/auth/callback)."
+        title="La función de GitHub no está disponible en este momento."
       >
         ☁ GitHub
       </button>

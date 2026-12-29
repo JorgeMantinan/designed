@@ -979,6 +979,25 @@
   rotate: -2deg;
 }
 
+// ── Personalización del usuario vs presets ──────────────────────────────────
+// Los tokens viajan como vars INLINE en .dsg-root; los estilos redeclaran
+// --radius-*/--shadow-* en los hijos y esa declaración pisa la herencia.
+// Si el usuario personalizó esquinas/sombras (DesignRenderer lo marca con
+// data-custom-*), estos selectores —que van DESPUÉS de todos los presets,
+// a igual especificidad gana el orden de fuente— re-propagan el valor del
+// usuario desde el raíz con `inherit`.
+[data-custom-radius] > * {
+  --radius-sm: inherit;
+  --radius-md: inherit;
+  --radius-lg: inherit;
+}
+
+[data-custom-shadow] > * {
+  --shadow-sm: inherit;
+  --shadow-md: inherit;
+  --shadow-lg: inherit;
+}
+
 // ── Estilos de iluminación (simulación fotográfica sobre el diseño) ─────────
 // Cada preset pinta una luz sobre TODO el contenido (::before del raíz,
 // pointer-events:none). Son capas de degradado con opacidades bajas para no

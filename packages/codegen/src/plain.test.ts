@@ -418,6 +418,68 @@ describe('plainFiles (export HTML plano)', () => {
     }
   });
 
+  it('emite data-hover en los enlaces del header y del footer', () => {
+    // buildSpec clona exampleDesignSpec (header.itemAnimation = shine) + pages.
+    const indexHtml = contentOf(plainFiles(buildSpec()), 'index.html');
+    expect(indexHtml).toContain('data-hover="shine"');
+    // Las variables de timing viajan junto al atributo.
+    expect(indexHtml).toContain('--hover-duration');
+
+    // Footer: sin itemAnimation → fallback por grupo (columnas: underline).
+    expect(indexHtml).toContain('data-hover="underline"');
+    // No se inyecta dos veces el atributo (withHover toca una sola etiqueta).
+    expect(indexHtml).not.toContain('data-hover="shine" data-hover');
+  });
+
+  it('inyecta data-hover + vars en los componentes con animation.hover', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        const sections = input.sections as Array<{
+          rows: Array<{ columns: Array<{ components: Array<Record<string, unknown>> }> }>;
+        }>;
+        // Solo los tipos con `animation` en el schema la conservan al parsear
+        // (zod la striparía de tipos como badge).
+        for (const row of sections[0]?.rows ?? []) {
+          for (const column of row.columns) {
+            const target = column.components.find((item) => item.type === 'heading');
+            if (target) {
+              target.animation = { hover: { type: 'glow', durationMs: 350, intensity: 0.8 } };
+              break;
+            }
+          }
+        }
+      }),
+    );
+    const html = contentOf(files, 'index.html');
+
+    expect(html).toContain('data-hover="glow"');
+    expect(html).toContain('--hover-duration: 350ms');
+    expect(html).toContain('--hover-intensity: 0.8');
+  });
+
+  it('reemite esquinas/sombras del usuario DESPUÉS del preset (HTML plano)', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        input.theme = {
+          ...(input.theme as Record<string, unknown>),
+          style: 'cyberpunk',
+          radius: { sm: 6, md: 12, lg: 20, pill: 999 },
+        };
+      }),
+    );
+    const css = contentOf(files, 'styles.css');
+
+    const presetAt = css.indexOf('Estilo visual: cyberpunk');
+    const customAt = css.indexOf('Esquinas/sombras elegidas por el usuario');
+    expect(presetAt).toBeGreaterThan(-1);
+    expect(customAt).toBeGreaterThan(presetAt); // el ajuste del usuario gana por orden
+    expect(css).toContain('--radius-md: 12px');
+
+    // Sin personalizar: no se reemite nada (manda el preset).
+    const clean = contentOf(plainFiles(buildSpec()), 'styles.css');
+    expect(clean).not.toContain('Esquinas/sombras elegidas por el usuario');
+  });
+
   it('emite las reglas de cada estilo del catálogo', () => {
     const markers: Record<string, string> = {
       vintage: 'sepia(0.25)',

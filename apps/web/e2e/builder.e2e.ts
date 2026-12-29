@@ -61,17 +61,102 @@ test('asistente IA: pide la receta y gestiona la respuesta', async ({ page }) =>
   await ask.fill('Una web para mi cafetería de especialidad');
   await page.getByRole('button', { name: 'Buscar opciones' }).click();
 
-  // Sin ASSISTANT_API_KEY el endpoint responde503 con la guía (la
-  // galería la pinta como alerta accesible); con clave, la receta.
+  // Sin ASSISTANT_API_KEY el endpoint responde503 con un mensaje amable
+  // (la galería lo pinta como alerta accesible); con clave, la receta.
   // Ojo: el route announcer de Next también es role=alert → acotamos al <p>.
   const alert = page.locator('p[role="alert"]');
   const recipe = page.getByText('Receta:');
   await expect(alert.or(recipe).first()).toBeVisible({ timeout: 30_000 });
   if (await alert.isVisible()) {
-    await expect(alert).toContainText('ASSISTANT_API_KEY');
+    await expect(alert).toContainText('no está disponible');
+    // Nunca se filtran variables de entorno al usuario final.
+    await expect(alert).not.toContainText('API_KEY');
   } else {
     await expect(page.getByRole('button', { name: 'Crear la web' })).toBeEnabled();
   }
+});
+
+test('esquinas/sombras del usuario ganan al estilo y los hovers de enlaces funcionan', async ({
+  page,
+}) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // ── Esquinas: el preset del estilo NO pisa el ajuste del usuario ──
+  await page.getByRole('button', { name: /Diseño —/ }).click();
+  await page.getByRole('combobox', { name: 'Estilo visual' }).selectOption('cyberpunk'); // radius0
+  await page
+    .locator('div[role="radiogroup"][aria-label="Redondeo"]')
+    .getByRole('radio', { name: 'Redondeado', exact: true })
+    .click();
+
+  const card = preview(page).locator('[class*="card" i]').first();
+  await expect
+    .poll(() => card.evaluate((el) => getComputedStyle(el).borderRadius).catch(() => ''), {
+      timeout: 10_000,
+    })
+    .not.toBe('0px');
+
+  // ── Sombras: ídem con brutalist (preset de sombra dura) ──
+  await page.getByRole('combobox', { name: 'Estilo visual' }).selectOption('brutalist');
+  await page
+    .locator('div[role="radiogroup"][aria-label="Estilo de sombra"]')
+    .getByRole('radio', { name: 'Equilibrada' })
+    .click();
+
+  // El preset redeclara --shadow-* en los hijos directos del raíz: ahí
+  // debe ganar el valor del usuario (Equilibrada), no el de brutalist.
+  const rootChild = preview(page).locator('.dsg-root > *').first();
+  await expect
+    .poll(
+      () =>
+        rootChild
+          .evaluate((el) => getComputedStyle(el).getPropertyValue('--shadow-md'))
+          .catch(() => ''),
+      { timeout: 10_000 },
+    )
+    .toContain('0 8px 20px');
+
+  // ── Hovers de enlaces (layout top):3 tipos con efecto visible ──
+  await page.getByRole('button', { name: /Menú superior/ }).click();
+  const burger = preview(page).locator('button[aria-controls="dsg-nav"]');
+  if (await burger.isVisible()) await burger.click();
+  const link = preview(page).locator('#dsg-nav a').first();
+  await expect(link).toBeVisible();
+
+  const expectHoverChange = async (
+    target: typeof link,
+    type: string,
+    prop: 'transform' | 'boxShadow' | 'backgroundSize',
+  ): Promise<void> => {
+    await page.getByRole('combobox', { name: /Animación de los enlaces/ }).selectOption(type);
+    await expect(target).toHaveAttribute('data-hover', type, { timeout: 10_000 });
+    const before = await target.evaluate((el, p) => getComputedStyle(el)[p], prop);
+    await target.hover({ timeout: 5_000 });
+    await page.waitForTimeout(450);
+    const after = await target.evaluate((el, p) => getComputedStyle(el)[p], prop);
+    expect(after, `hover ${type}: ${before} → ${after}`).not.toBe(before);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(250);
+  };
+
+  await expectHoverChange(link, 'lift', 'transform');
+  await expectHoverChange(link, 'glow', 'boxShadow');
+  await expectHoverChange(link, 'underline', 'backgroundSize');
+
+  // ── El mismo hover en el template con layout ANGLED ──
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Menú esquinado/ }).click();
+  await page.getByRole('button', { name: /Menú superior/ }).click();
+  // Esperar a que el preview renderice antes de tocar el burger.
+  await expect(preview(page).locator('#dsg-nav')).toBeAttached({ timeout: 15_000 });
+  const burger2 = preview(page).locator('button[aria-controls="dsg-nav"]');
+  if (await burger2.isVisible()) await burger2.click();
+  const link2 = preview(page).locator('#dsg-nav a').first();
+  await expect(link2).toBeVisible();
+
+  await expectHoverChange(link2, 'lift', 'transform');
+  await expectHoverChange(link2, 'underline', 'backgroundSize');
 });
 
 test('flujo completo: template → editor → propiedades → deshacer', async ({ page }) => {
@@ -1152,9 +1237,10 @@ test('traducción con IA: avisa cuando no está configurada', async ({ page }) =
   const aiButton = page.getByRole('button', { name: /Traducir \d+ pendientes con IA/ });
   await expect(aiButton).toBeVisible();
 
-  // Sin TRANSLATE_API_KEY en el entorno: mensaje de configuración claro.
+  // Sin TRANSLATE_API_KEY en el entorno: mensaje amable (sin variables
+  // de entorno) y la traducción manual sigue disponible.
   await aiButton.click();
-  await expect(page.getByText(/TRANSLATE_API_KEY/)).toBeVisible();
+  await expect(page.getByText('La traducción con IA no está disponible')).toBeVisible();
 });
 
 test('visor de CSS: variables del tema, copiar y descargar', async ({ page }) => {
