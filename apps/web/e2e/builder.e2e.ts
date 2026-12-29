@@ -616,15 +616,49 @@ test('collage con parallax desde el catálogo de secciones', async ({ page }) =>
   ).toBeVisible();
 });
 
+test('buscador por tono en paletas: filtra y ordena por cercanía', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+  await page.getByRole('button', { name: 'Paletas', exact: true }).click();
+
+  const cards = page.locator('[class*="paletteGrid"] button');
+  const total = await cards.count();
+  expect(total).toBeGreaterThan(10);
+
+  // Chips de tono del arcoíris (tonos reales del catálogo).
+  const group = page.getByRole('group', { name: 'Tonalidades del catálogo' });
+  await expect(group.getByRole('button', { name: 'rojo', exact: true })).toBeVisible();
+
+  // Filtrar por rojo: menos paletas (hay sin rojo) y chip activo.
+  await group.getByRole('button', { name: 'rojo', exact: true }).click();
+  const filtered = await cards.count();
+  expect(filtered).toBeGreaterThan(0);
+  expect(filtered).toBeLessThan(total);
+  await expect(group.getByRole('button', { name: 'rojo', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+
+  // Quitar el tono → vuelve al catálogo completo.
+  await group.getByRole('button', { name: 'quitar tono ✕' }).click();
+  expect(await cards.count()).toBe(total);
+});
+
 test('estilos visuales: preset cyberpunk en el tema', async ({ page }) => {
   await page.goto('/builder');
   await page.getByRole('button', { name: /Landing clásica/ }).click();
 
-  // El panel global incluye el preset de acabado (capa sobre la paleta).
+  // El selector vive en la barra de pestañas: visible sin abrir ninguna.
   await page.getByRole('combobox', { name: 'Estilo visual' }).selectOption('cyberpunk');
   await expect(preview(page).locator('.dsg-root')).toHaveAttribute('data-style', 'cyberpunk');
 
+  // Sigue visible en otras pestañas del panel global (no está escondido
+  // detrás de "Diseño").
+  await page.getByRole('button', { name: 'Paletas', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Estilo visual' })).toBeVisible();
+
   // Volver a limpio: el atributo desaparece.
+  await page.getByRole('button', { name: 'Diseño', exact: true }).click();
   await page.getByRole('combobox', { name: 'Estilo visual' }).selectOption('clean');
   await expect(preview(page).locator('.dsg-root')).not.toHaveAttribute('data-style', /./);
 

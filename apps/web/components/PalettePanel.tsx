@@ -5,6 +5,7 @@ import type { Palette, PaletteTag } from '@designed/palettes';
 import { useState } from 'react';
 
 import { PaletteSwatches } from './controls';
+import { palettesByTone, toneChips } from '../lib/color-search';
 import { useBuilder } from '../lib/store';
 
 import s from './builder.module.scss';
@@ -51,6 +52,10 @@ const TAG_LABELS: Record<PaletteTag, string> = {
 export function PalettePanel() {
   const { state, dispatch } = useBuilder();
   const [activeTags, setActiveTags] = useState<PaletteTag[]>([]);
+  /** Tono seleccionado en el buscador arcoíris (null = sin filtro). */
+  const [tone, setTone] = useState<string | null>(null);
+  const chips = toneChips();
+  const selectedChip = chips.find((chip) => chip.name === tone) ?? null;
 
   const palette = state.spec.theme.palette;
   const currentLevel = validatePalette({
@@ -66,7 +71,10 @@ export function PalettePanel() {
     },
   }).level;
 
-  const visible = PALETTES.filter((item) => activeTags.every((tag) => item.tags.includes(tag)));
+  const byTags = PALETTES.filter((item) => activeTags.every((tag) => item.tags.includes(tag)));
+  // Con tono elegido: solo las que lo contienen, de más a menos cercanas
+  // (el orden arcoíris que pidió el usuario).
+  const visible = selectedChip ? palettesByTone(byTags, selectedChip) : byTags;
 
   const applyPalette = (item: Palette): void => {
     dispatch({
@@ -163,6 +171,34 @@ export function PalettePanel() {
             </button>
           )}
         </div>
+      </PanelSection>
+
+      <PanelSection title="Buscar por color">
+        <div className={s.chipGrid} role="group" aria-label="Tonalidades del catálogo">
+          {chips.map((chip) => (
+            <button
+              key={chip.name}
+              type="button"
+              className={chip.name === tone ? s.chipActive : s.chip}
+              aria-pressed={chip.name === tone}
+              title={`Paletas que contienen el tono ${chip.name}`}
+              onClick={() => setTone(chip.name === tone ? null : chip.name)}
+            >
+              <span className={s.toneDot} style={{ background: chip.hex }} aria-hidden="true" />
+              {chip.name}
+            </button>
+          ))}
+          {tone && (
+            <button type="button" className={s.chip} onClick={() => setTone(null)}>
+              quitar tono ✕
+            </button>
+          )}
+        </div>
+        <p className={s.hint}>
+          {tone
+            ? `Paletas con el tono «${tone}»: van de más a menos cercanas al tono elegido.`
+            : 'Elige un tono del arcoíris y verás solo las paletas que lo contienen.'}
+        </p>
       </PanelSection>
 
       <PanelSection title={`Paletas (${visible.length})`}>

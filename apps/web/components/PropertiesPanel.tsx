@@ -19,7 +19,7 @@ import { BUTTON_VARIANT_OPTIONS } from '../lib/fields';
 import { mergeDeep, normalizeAnimation, normalizeHover } from '../lib/normalize';
 import { normalizePagePath, sectionsOwner, uniquePagePath } from '../lib/pages';
 import { useBuilder } from '../lib/store';
-import { LIGHTING_LABELS, STYLE_LABELS } from '../lib/style-labels';
+import { LIGHTING_LABELS, styleShortLabel } from '../lib/style-labels';
 
 import { AnimationPicker } from './AnimationPicker';
 import {
@@ -185,6 +185,8 @@ function moveItem<T>(items: T[], index: number, delta: number): void {
 
 function GlobalPanel() {
   const [tab, setTab] = useState<'diseno' | 'paletas' | 'historial' | 'css' | 'traducir'>('diseno');
+  const { state } = useBuilder();
+  const update = useUpdate('Estilo visual');
 
   return (
     <>
@@ -224,6 +226,31 @@ function GlobalPanel() {
         >
           Traducir
         </button>
+        {/* Estilo visual SIEMPRE visible en la barra: cambia todo el look
+            y no debería esconderse detrás de una pestaña. */}
+        <label
+          className={s.tabStyle}
+          title="Capa de acabado sobre tu paleta: cambia tipografía, radios, sombras y fotos, pero nunca los colores."
+        >
+          <span className={s.tabStyleLabel}>Estilo</span>
+          <select
+            className={s.select}
+            aria-label="Estilo visual"
+            value={state.spec.theme.style}
+            onChange={(event) =>
+              update(
+                (draft) =>
+                  void (draft.theme.style = event.target.value as DesignSpec['theme']['style']),
+              )
+            }
+          >
+            {VISUAL_STYLES.map((style) => (
+              <option key={style} value={style}>
+                {styleShortLabel(style)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {tab === 'diseno' && <DesignSettingsPanel />}
@@ -449,20 +476,8 @@ function DesignSettingsPanel() {
         </p>
       </PanelSection>
 
-      <PanelSection title="Estilo visual">
-        <SelectField
-          label="Estilo visual"
-          value={state.spec.theme.style}
-          options={VISUAL_STYLES.map((style) => ({
-            value: style,
-            label: STYLE_LABELS[style] ?? style,
-          }))}
-          hint="Capa de acabado sobre tu paleta: cambia tipografía, radios, sombras y fotos, pero nunca los colores."
-          onChange={(value) =>
-            update((draft) => void (draft.theme.style = value as typeof draft.theme.style))
-          }
-        />
-      </PanelSection>
+      {/* El selector de estilo vive en la barra de pestañas (tabRow):
+          siempre visible, cambia todo el look. */}
 
       <PanelSection title="Iluminación">
         <SelectField
