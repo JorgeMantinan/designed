@@ -1,5 +1,7 @@
 import type { ComponentSpec, ComponentType } from '@designed/schema';
-import { SOCIAL_PLATFORMS } from '@designed/schema';
+import { LIGHTING_STYLES, SOCIAL_PLATFORMS } from '@designed/schema';
+
+import { LIGHTING_LABELS } from './style-labels';
 
 /**
  * Declarative field descriptors: each component type declares its editable
@@ -279,6 +281,12 @@ export const BUTTON_VARIANT_OPTIONS: SelectOption[] = [
   { value: 'brutal', label: 'Brutalista (sombra dura)' },
 ];
 
+/** Presets de iluminación como opciones de select (compartido: botones…). */
+export const LIGHTING_OPTIONS: SelectOption[] = LIGHTING_STYLES.map((value) => ({
+  value,
+  label: LIGHTING_LABELS[value] ?? value,
+}));
+
 const BUTTON_ITEM_FIELDS: FieldDescriptor[] = [
   { key: 'label', kind: 'text', label: 'Texto' },
   { key: 'href', kind: 'text', label: 'Enlace', placeholder: '#seccion' },
@@ -305,6 +313,13 @@ const BUTTON_ITEM_FIELDS: FieldDescriptor[] = [
   { key: 'color', kind: 'buttonColor', label: 'Color del botón (vacío = paleta)' },
   { key: 'hoverColor', kind: 'color', label: 'Color al pasar el ratón (opcional)' },
   { key: 'icon', kind: 'icon', label: 'Icono' },
+  {
+    key: 'lighting',
+    kind: 'select',
+    label: 'Iluminación (luz sobre el botón)',
+    options: LIGHTING_OPTIONS,
+    hint: 'Pinta una luz fotográfica solo en este botón; se combina con la global.',
+  },
 ];
 
 /** Editable fields for every component type of the union. */

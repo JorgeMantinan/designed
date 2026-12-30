@@ -635,9 +635,36 @@ test('iluminación: el slider de intensidad baja la capa de luz', async ({ page 
   await slider.evaluate((el) => el.blur()); // SliderNumberField confirma en blur
   await expect.poll(opacity).toBe('0.5');
 
-  // Sin iluminación no se emite la variable.
+  // Sin iluminación global desaparece el atributo del raíz, pero la
+  // variable queda: la heredan las luces por sección/botón.
   await page.getByRole('combobox', { name: 'Iluminación' }).selectOption('none');
-  await expect.poll(opacity).toBe('');
+  await expect(root).not.toHaveAttribute('data-lighting', /./);
+  await expect.poll(opacity).toBe('0.5');
+});
+
+test('iluminación por sección: la luz se aplica solo a esa sección', async ({ page }) => {
+  await page.goto('/builder');
+  await page.getByRole('button', { name: /Landing clásica/ }).click();
+
+  // Seleccionar la primera sección en el árbol.
+  await page.getByRole('button', { name: /^Sección 1/ }).click();
+  const select = page.getByRole('combobox', { name: 'Luz sobre esta sección' });
+  await expect(select).toBeVisible();
+
+  const section = preview(page).locator('[data-node="section"]').first();
+  await expect(section).not.toHaveAttribute('data-lighting', /./);
+
+  await select.selectOption('golden-hour');
+  await expect(section).toHaveAttribute('data-lighting', 'golden-hour');
+
+  // Otras secciones no reciben la luz.
+  const others = preview(page).locator('[data-node="section"]');
+  expect(await others.count()).toBeGreaterThan(1);
+  await expect(others.nth(1)).not.toHaveAttribute('data-lighting', /./);
+
+  // Volver a none → el atributo desaparece.
+  await select.selectOption('none');
+  await expect(section).not.toHaveAttribute('data-lighting', /./);
 });
 
 test('buscador por tono en paletas: filtra y ordena por cercanía', async ({ page }) => {

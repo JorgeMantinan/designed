@@ -4,6 +4,7 @@ import { animationSchema } from './animation';
 import { backgroundSchema } from './background';
 import { componentSchema } from './components';
 import { idSchema, pxSchema, verticalAlignSchema } from './common';
+import { LIGHTING_STYLES } from './tokens';
 
 /**
  * Layout tree: sections → rows → columns → components.
@@ -80,6 +81,8 @@ export const sectionSchema = z.object({
   parallax: z.boolean().default(false),
   /** Entrance animation applied to the whole section. */
   animation: animationSchema.optional(),
+  /** Photographic light painted ONLY over this section (see LIGHTING_STYLES). */
+  lighting: z.enum(LIGHTING_STYLES).default('none'),
 });
 
 export type SectionKind = (typeof SECTION_KINDS)[number];

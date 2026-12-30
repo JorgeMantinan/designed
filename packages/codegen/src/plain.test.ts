@@ -515,6 +515,31 @@ describe('plainFiles (export HTML plano)', () => {
     }
   });
 
+  it('emite data-lighting en secciones y botones con luz propia', () => {
+    const files = plainFiles(
+      buildSpec((input) => {
+        const sections = input.sections as Array<Record<string, unknown>>;
+        if (sections[0]) sections[0].lighting = 'golden-hour';
+        const header = input.header as Record<string, unknown> | undefined;
+        if (header?.cta) header.cta = { ...(header.cta as object), lighting: 'neon-light' };
+      }),
+    );
+    const html = contentOf(files, 'index.html');
+    const css = contentOf(files, 'styles.css');
+
+    // Sección y botón CTA llevan su propia luz…
+    expect(html).toContain('data-lighting="golden-hour"');
+    expect(html).toContain('data-lighting="neon-light"');
+    // …y el CSS trae el mecanismo genérico (espejo de global.scss).
+    expect(css).toContain("[data-lighting='golden-hour']::before { background:");
+    expect(css).toContain('border-radius: inherit');
+    expect(css).toContain('opacity: var(--lighting-opacity, 1);');
+
+    // Sin luz por elemento no se emiten attrs (el default es none).
+    const bare = contentOf(plainFiles(buildSpec()), 'index.html');
+    expect(bare).not.toContain('data-lighting=');
+  });
+
   it('reemite esquinas/sombras del usuario DESPUÉS del preset (HTML plano)', () => {
     const files = plainFiles(
       buildSpec((input) => {

@@ -4,6 +4,7 @@ import { animationSchema } from './animation';
 import { alignSchema, cssUrlSchema, hexColorSchema, idSchema, pxSchema } from './common';
 import { SOCIAL_PLATFORMS } from './common';
 import { imageOverlaySchema } from './overlay';
+import { LIGHTING_STYLES } from './tokens';
 
 /**
  * Components: the atoms the user drags into columns.
@@ -57,6 +58,8 @@ export const buttonSchema = z.object({
   /** Opacity of the hover color (0-1). Only applies with a custom color. */
   hoverOpacity: z.number().min(0).max(1).optional(),
   animation: animationSchema.optional(),
+  /** Photographic light painted over the button (see LIGHTING_STYLES). */
+  lighting: z.enum(LIGHTING_STYLES).default('none'),
 });
 
 export const headingSchema = z.object({

@@ -188,9 +188,11 @@ function buttonHtml(button: ButtonSpec, files: Map<string, string>): string {
   }
   const target = button.newTab ? ' target="_blank" rel="noopener noreferrer"' : '';
   const icon = button.icon ? `<span aria-hidden="true">${esc(button.icon)}</span>` : '';
+  const lighting =
+    button.lighting && button.lighting !== 'none' ? ` data-lighting="${button.lighting}"` : '';
   return (
     `<a class="${classes.join(' ')}" href="${esc(rewriteHref(button.href, files))}"${target}` +
-    `${styleAttr(styles)}>${icon}${esc(button.label)}</a>`
+    `${lighting}${styleAttr(styles)}>${icon}${esc(button.label)}</a>`
   );
 }
 
@@ -923,8 +925,10 @@ export function sectionHtml(section: SectionSpec, files: Map<string, string>): s
   const layer = overlayHtml(
     section.background?.type === 'image' ? section.background.overlay : undefined,
   );
+  const lighting =
+    section.lighting && section.lighting !== 'none' ? ` data-lighting="${section.lighting}"` : '';
   return (
-    `<section class="dsg-section"${styleAttr(styles)}>` +
+    `<section class="dsg-section"${styleAttr(styles)}${lighting}>` +
     `<div class="${containerClass}">${rows}</div>${layer}</section>`
   );
 }
@@ -1743,6 +1747,35 @@ ${visualStyleCss(design.theme.style)}
 ${styleBackgroundCss(design.theme.style)}
 ${customRadiusShadowCss(design.theme)}
 ${lightingCss(design.theme.lighting ?? 'none', design.theme.lightingIntensity ?? 100)}
+${lightingElementsCss(design.theme.lightingIntensity ?? 100)}
+`;
+}
+
+/**
+ * Capa de iluminación POR ELEMENTO (secciones y botones): espejo de las
+ * reglas genéricas `[data-lighting]` de global.scss. Los presets salen
+ * del mismo LIGHTING_BACKGROUND que usa body::before, y la opacidad
+ * global (slider "Intensidad") viaja en :root cuando difiere del100%.
+ */
+function lightingElementsCss(intensity: number): string {
+  const opacity = Math.round(Math.min(100, Math.max(0, intensity))) / 100;
+  const rootVar = opacity === 1 ? '' : `\n:root { --lighting-opacity: ${opacity}; }\n`;
+  const presets = Object.entries(LIGHTING_BACKGROUND)
+    .map(([key, background]) => `[data-lighting='${key}']::before { background: ${background}; }`)
+    .join('\n');
+  return `${rootVar}
+/* ── Iluminación por elemento (secciones y botones) ───────────────── */
+[data-lighting] { position: relative; }
+[data-lighting]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--lighting-opacity, 1);
+}
+${presets}
 `;
 }
 

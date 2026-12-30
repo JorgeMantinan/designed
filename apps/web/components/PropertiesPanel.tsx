@@ -15,7 +15,7 @@ import {
   newId,
   reassignIds,
 } from '../lib/fields';
-import { BUTTON_VARIANT_OPTIONS } from '../lib/fields';
+import { BUTTON_VARIANT_OPTIONS, LIGHTING_OPTIONS } from '../lib/fields';
 import { mergeDeep, normalizeAnimation, normalizeHover } from '../lib/normalize';
 import { normalizePagePath, sectionsOwner, uniquePagePath } from '../lib/pages';
 import { useBuilder } from '../lib/store';
@@ -896,6 +896,21 @@ function HeaderForm() {
                 )
               }
             />
+            <SelectField
+              label="Iluminación (luz sobre el botón)"
+              value={header.cta.lighting ?? 'none'}
+              options={LIGHTING_OPTIONS}
+              hint="Pinta una luz fotográfica solo en este botón; se combina con la global."
+              onChange={(value) =>
+                update(
+                  (d) =>
+                    d.header.cta &&
+                    void (d.header.cta.lighting = value as NonNullable<
+                      typeof d.header.cta
+                    >['lighting']),
+                )
+              }
+            />
             <ColorField
               label="Color del botón"
               hint="Así se ve hoy. Vacío = color de tu paleta (sigue los cambios automáticamente)."
@@ -996,6 +1011,7 @@ function HeaderForm() {
                       size: 'md',
                       shape: 'theme',
                       newTab: false,
+                      lighting: 'none',
                     }),
                 )
               }
@@ -1507,6 +1523,21 @@ function SectionForm({ sectionId }: { sectionId: string }) {
         onChange={(next) => patch((target) => void (target.background = next))}
         title="Fondo de la sección — color, degradado, imagen o interactivo"
       />
+
+      <PanelSection title="Iluminación de la sección">
+        <SelectField
+          label="Luz sobre esta sección"
+          value={section.lighting ?? 'none'}
+          options={LIGHTING_STYLES.map((lighting) => ({
+            value: lighting,
+            label: LIGHTING_LABELS[lighting] ?? lighting,
+          }))}
+          hint="Pinta una luz fotográfica SOLO en esta sección (encima de su contenido). Se combina con la iluminación global del sitio."
+          onChange={(value) =>
+            patch((target) => void (target.lighting = value as SectionDraft['lighting']))
+          }
+        />
+      </PanelSection>
 
       <PanelSection title={`Filas (${section.rows.length})`}>
         <div className={s.rowList}>

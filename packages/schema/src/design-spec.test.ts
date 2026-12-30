@@ -74,6 +74,58 @@ describe('parseDesignSpec', () => {
     }
   });
 
+  it('acepta iluminación por sección y por botón (default none)', () => {
+    const input = cloneMinimal();
+    input.sections = [
+      {
+        id: 's-luz',
+        lighting: 'rembrandt',
+        rows: [
+          {
+            id: 'fila',
+            columns: [
+              {
+                id: 'col',
+                components: [
+                  {
+                    type: 'buttonGroup' as const,
+                    id: 'grupo',
+                    buttons: [{ id: 'btn', label: 'Ir', lighting: 'golden-hour' }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    input.header = {
+      ...(input.header ?? {}),
+      cta: { id: 'cta', label: 'Go', lighting: 'neon-light' },
+    };
+
+    const ok = parseDesignSpec(input);
+    expect(ok.success).toBe(true);
+    if (!ok.success) return;
+    expect(ok.data.sections[0]?.lighting).toBe('rembrandt');
+    const group = ok.data.sections[0]?.rows[0]?.columns[0]?.components[0];
+    expect(group?.type).toBe('buttonGroup');
+    if (group?.type === 'buttonGroup') expect(group.buttons[0]?.lighting).toBe('golden-hour');
+    expect(ok.data.header.cta?.lighting).toBe('neon-light');
+
+    // Defaults: none cuando nadie pide luz.
+    const bare = parseDesignSpec(minimalDesignSpec);
+    expect(bare.success).toBe(true);
+    if (bare.success) expect(bare.data.sections[0]?.lighting).toBe('none');
+
+    // Preset desconocido → rechazado.
+    const bad = parseDesignSpec({
+      ...cloneMinimal(),
+      sections: [{ id: 's-x', lighting: 'stage-light', rows: [] }],
+    });
+    expect(bad.success).toBe(false);
+  });
+
   it('acepta minHeight screen y rechaza alturas desconocidas', () => {
     const rows = [
       {

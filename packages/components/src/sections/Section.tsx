@@ -43,6 +43,7 @@ export function Section({
   minHeight,
   parallax,
   animation,
+  lighting,
   className,
 }: SectionProps) {
   const ref = useRef<HTMLElement>(null);
@@ -64,6 +65,7 @@ export function Section({
       )}
       data-kind={kind}
       data-effect={interactiveEffect}
+      data-lighting={lighting && lighting !== 'none' ? lighting : undefined}
       data-node="section"
       data-id={id}
       style={{

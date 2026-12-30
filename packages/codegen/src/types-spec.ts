@@ -79,6 +79,44 @@ export interface ImageOverlayInput {
   intensity?: number;
 }
 
+/** Presets de iluminación fotográfica (35 con none). */
+export type LightingStyle =
+  | 'none'
+  | 'high-key'
+  | 'low-key'
+  | 'rembrandt'
+  | 'butterfly'
+  | 'split-light'
+  | 'loop-light'
+  | 'broad-light'
+  | 'short-light'
+  | 'chiaroscuro'
+  | 'silhouette'
+  | 'rim-light'
+  | 'hard-light'
+  | 'soft-light'
+  | 'bounce-light'
+  | 'top-light'
+  | 'underlight'
+  | 'golden-hour'
+  | 'blue-hour'
+  | 'day-for-night'
+  | 'moonlight'
+  | 'window-light'
+  | 'practical-light'
+  | 'firelight'
+  | 'venetian-blinds'
+  | 'dappled-light'
+  | 'volumetric-light'
+  | 'flat-light'
+  | 'neon-light'
+  | 'teal-orange'
+  | 'monochrome-red'
+  | 'screen-glow'
+  | 'passing-light'
+  | 'strobe-light'
+  | 'theatrical-light';
+
 export interface ButtonInput {
   id: string;
   label: string;
@@ -100,6 +138,8 @@ export interface ButtonInput {
   hoverColor?: string;
   hoverOpacity?: number;
   animation?: AnimationInput;
+  /** Photographic light painted over the button. */
+  lighting?: LightingStyle;
 }
 
 export interface GradientSpec {
@@ -557,6 +597,8 @@ export interface SectionSpec {
   /** Rows drift at different speeds while scrolling (CSS scroll-driven parallax). */
   parallax?: boolean;
   animation?: AnimationInput;
+  /** Photographic light painted only over this section. */
+  lighting?: LightingStyle;
 }
 
 export interface NavChild {
@@ -680,42 +722,7 @@ export interface ThemeSpec {
   /** Lighting layer strength in percent (0-100). */
   lightingIntensity?: number;
   /** Photographic lighting preset painted over the whole design. */
-  lighting?:
-    | 'none'
-    | 'high-key'
-    | 'low-key'
-    | 'rembrandt'
-    | 'butterfly'
-    | 'split-light'
-    | 'loop-light'
-    | 'broad-light'
-    | 'short-light'
-    | 'chiaroscuro'
-    | 'silhouette'
-    | 'rim-light'
-    | 'hard-light'
-    | 'soft-light'
-    | 'bounce-light'
-    | 'top-light'
-    | 'underlight'
-    | 'golden-hour'
-    | 'blue-hour'
-    | 'day-for-night'
-    | 'moonlight'
-    | 'window-light'
-    | 'practical-light'
-    | 'firelight'
-    | 'venetian-blinds'
-    | 'dappled-light'
-    | 'volumetric-light'
-    | 'flat-light'
-    | 'neon-light'
-    | 'teal-orange'
-    | 'monochrome-red'
-    | 'screen-glow'
-    | 'passing-light'
-    | 'strobe-light'
-    | 'theatrical-light';
+  lighting?: LightingStyle;
   typography?: Record<string, string | number>;
   spacing?: Record<string, number>;
   radius?: Record<string, number>;

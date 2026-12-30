@@ -2,7 +2,7 @@
 
 import { useMotion } from '@designed/animations';
 import { useRef } from 'react';
-import type { AnimationInput } from '@designed/schema';
+import type { AnimationInput, LightingStyle } from '@designed/schema';
 import type { CSSProperties } from 'react';
 import { cx } from '../cx';
 import { Icon } from '../icons';
@@ -32,6 +32,8 @@ export interface ButtonProps {
   /** Hover color opacity (0-1). Only applies with a custom color. */
   hoverOpacity?: number;
   animation?: AnimationInput;
+  /** Photographic light painted over the button. */
+  lighting?: LightingStyle;
   className?: string;
 }
 
@@ -85,6 +87,7 @@ export function Button({
   hoverColor,
   hoverOpacity,
   animation,
+  lighting,
   className,
 }: ButtonProps) {
   const ref = useRef<HTMLAnchorElement>(null);
@@ -113,6 +116,7 @@ export function Button({
         className,
       )}
       data-hover={motion.hoverType}
+      data-lighting={lighting && lighting !== 'none' ? lighting : undefined}
       style={
         {
           '--btn-color': color,

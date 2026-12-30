@@ -249,6 +249,9 @@ export const LIGHTING_STYLES = [
   'theatrical-light',
 ] as const;
 
+/** Tipado de un preset de iluminación (para props de componentes). */
+export type LightingStyle = (typeof LIGHTING_STYLES)[number];
+
 /** Global theme of a design. Only `palette` is mandatory. */
 export const themeSchema = z.object({
   palette: paletteSchema,

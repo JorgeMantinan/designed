@@ -70,13 +70,12 @@ export function DesignRenderer({ spec, pageId }: DesignRendererProps) {
     design.theme.shadow !== undefined &&
     (['sm', 'md', 'lg'] as const).some((key) => design.theme.shadow?.[key] !== DEFAULT_SHADOW[key]);
 
-  // Fuerza de la capa de luz (slider "Intensidad" del panel): fracción0-1.
-  const lightingVars: CSSProperties =
-    design.theme.lighting !== 'none'
-      ? ({
-          '--lighting-opacity': String((design.theme.lightingIntensity ?? 100) / 100),
-        } as CSSProperties)
-      : {};
+  // Fuerza de las capas de luz (slider "Intensidad"): fracción0-1,
+  // siempre presente — la heredan la global, las de sección y las de
+  // botón (en HTML plano se emite el mismo valor en :root).
+  const lightingVars = {
+    '--lighting-opacity': String((design.theme.lightingIntensity ?? 100) / 100),
+  } as CSSProperties;
 
   // Layout-aware root classes: fixed sidebars/bottom bar reserve space.
   const layoutClasses = cx(
