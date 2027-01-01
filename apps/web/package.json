@@ -18,20 +18,20 @@
     "@designed/palettes": "workspace:*",
     "@designed/schema": "workspace:*",
     "@designed/tokens": "workspace:*",
-    "@vercel/blob": "^3.0.0",
+    "@vercel/blob": "^3.0.1",
     "archiver": "^8",
     "jose": "^6.3.1",
-    "next": "^16.5.1",
+    "next": "^16.5.3",
     "react": "^19",
     "react-dom": "^19"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.64.1",
+    "@playwright/test": "^1.66.1",
     "@types/archiver": "^8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "axe-core": "^4.14.1",
-    "sass": "^1"
+    "sass": "^2"
   }
 }
